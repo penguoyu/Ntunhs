@@ -1,4 +1,4 @@
-import { changePassword } from '../data/users';
+import { verifyAndHashNewPassword } from '../data/users';
 import React, { useState } from 'react';
 import { UserAccount, StudentProfile } from '../types';
 
@@ -70,7 +70,7 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
       return;
     }
     if (!currentUser) return;
-    const result = await changePassword(currentUser, oldPassword, newPassword);
+    const result = await verifyAndHashNewPassword(currentUser, oldPassword, newPassword);
     if (!result.ok) {
       showToast(result.message);
       return;

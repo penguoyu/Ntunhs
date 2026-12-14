@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { UserAccount } from '../types';
-import { DEMO_PASSWORD, sha256Hex, verifyPassword } from '../data/users';
+import { DEMO_PASSWORD, hashPassword, verifyPassword } from '../data/users';
 import { MockSsoLogin } from './MockSsoLogin';
 import { clearToken, decodeJwt, loadToken } from '../lib/mockOAuth';
 
@@ -118,7 +118,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
       showToast('此學號或 Email 已被註冊');
       return;
     }
-    const passwordHash = await sha256Hex(regPassword);
+    const passwordHash = await hashPassword(regPassword);
 
     const newId = `usr_${Date.now()}`;
     const newUser: UserAccount = {

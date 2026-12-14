@@ -93,11 +93,47 @@ export const INITIAL_USERS: UserAccount[] = [
  */
 export const DEMO_PASSWORD: string = (import.meta.env.VITE_DEMO_PASSWORD ?? '').trim();
 
-export const sha256Hex = async (text: string): Promise<string> => {
-  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
-  return Array.from(new Uint8Array(buf))
-    .map(b => b.toString(16).padStart(2, '0'))
-    .join('');
+const enc = new TextEncoder();
+const toHex = (bytes: Uint8Array) => Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
+const fromHex = (hex: string) => Uint8Array.from(hex.match(/.{2}/g) ?? [], h => parseInt(h, 16));
+
+/** 舊版（2026-12 以前）註冊的帳號用的是未加鹽的 SHA-256，仍可登入 */
+const legacySha256Hex = async (text: string): Promise<string> =>
+  toHex(new Uint8Array(await crypto.subtle.digest('SHA-256', enc.encode(text))));
+
+const PBKDF2_ITERATIONS = 210_000;
+
+const pbkdf2 = async (password: string, salt: Uint8Array<ArrayBuffer>, iterations: number) => {
+  const key = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations }, key, 256);
+  return toHex(new Uint8Array(bits));
+};
+
+/**
+ * 產生密碼雜湊：PBKDF2-SHA256、每個帳號各自 16 bytes 隨機鹽、210,000 次迭代（OWASP 建議值）。
+ * 存下的格式為 pbkdf2$迭代次數$鹽$雜湊，不保存密碼本身。
+ */
+export const hashPassword = async (password: string): Promise<string> => {
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  return `pbkdf2$${PBKDF2_ITERATIONS}$${toHex(salt)}$${await pbkdf2(password, salt, PBKDF2_ITERATIONS)}`;
+};
+
+/** 固定時間比較兩個字串，避免從比對時間推測雜湊內容 */
+const sameText = (a: string, b: string) => {
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+};
+
+const matchesHash = async (password: string, stored: string): Promise<boolean> => {
+  const parts = stored.split('$');
+  if (parts.length === 4 && parts[0] === 'pbkdf2') {
+    const iterations = Number(parts[1]);
+    if (!Number.isInteger(iterations) || iterations < 1) return false;
+    return sameText(await pbkdf2(password, fromHex(parts[2]), iterations), parts[3]);
+  }
+  return sameText(await legacySha256Hex(password), stored);
 };
 
 /**
@@ -105,14 +141,14 @@ export const sha256Hex = async (text: string): Promise<string> => {
  * 示範帳號比對 VITE_DEMO_PASSWORD（未設定時一律不通過）。
  */
 export const verifyPassword = async (user: UserAccount, password: string): Promise<boolean> => {
-  if (user.passwordHash) return (await sha256Hex(password)) === user.passwordHash;
-  return DEMO_PASSWORD !== '' && password === DEMO_PASSWORD;
+  if (user.passwordHash) return matchesHash(password, user.passwordHash);
+  return DEMO_PASSWORD !== '' && sameText(password, DEMO_PASSWORD);
 };
 
 export const DEFAULT_STUDENT_USER = INITIAL_USERS[0];
 
-/** 修改密碼：先驗證原密碼，通過後回傳新密碼的雜湊；失敗回傳錯誤訊息 */
-export const changePassword = async (
+/** 修改密碼：先驗證原密碼，通過後只回傳新密碼的加鹽雜湊（不回傳密碼本身）；失敗回傳錯誤訊息 */
+export const verifyAndHashNewPassword = async (
   user: UserAccount,
   oldPassword: string,
   newPassword: string
@@ -122,5 +158,5 @@ export const changePassword = async (
   }
   if (newPassword.length < 8) return { ok: false, message: '新密碼至少需要 8 個字元' };
   if (newPassword === oldPassword) return { ok: false, message: '新密碼不能和原密碼相同' };
-  return { ok: true, passwordHash: await sha256Hex(newPassword) };
+  return { ok: true, passwordHash: await hashPassword(newPassword) };
 };

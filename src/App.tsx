@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { randomId } from './lib/random';
 import { ActiveTab, Course, UserAccount, StudentProfile, WaitlistEntry, AppNotification } from './types';
 import { COURSES_DATA } from './data/courses';
 import { StudentPlan, GUEST_PLAN_KEY, emptyPlan, defaultPlanFor } from './data/studentPlans';
@@ -143,7 +144,7 @@ export default function App() {
   /** 新增一則通知（每位學生各自保存，最多留 20 則） */
   const notify = (n: Omit<AppNotification, 'id' | 'at' | 'read'>) =>
     updatePlan('notifications', prev =>
-      [{ ...n, id: `n${Date.now()}${Math.random().toString(36).slice(2, 6)}`, at: new Date().toISOString() }, ...(prev ?? [])].slice(0, 20)
+      [{ ...n, id: `n${Date.now()}${randomId(4)}`, at: new Date().toISOString() }, ...(prev ?? [])].slice(0, 20)
     );
   const markAllNotificationsRead = () =>
     updatePlan('notifications', prev => (prev ?? []).map(n => (n.read ? n : { ...n, read: true })));

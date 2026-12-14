@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { randomId } from '../lib/random';
 import { History, RotateCcw, Search, Trash2, X } from 'lucide-react';
 import { DAY_LABELS } from '../lib/schedule';
 
@@ -71,7 +72,7 @@ export const useRecentSearches = (storageKey: string) => {
       const entry: RecentSearch = {
         ...snap,
         keyword: snap.keyword.trim(),
-        id: `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`,
+        id: `${Date.now().toString(36)}${randomId(4)}`,
         at: new Date().toISOString(),
       };
       return [entry, ...rest].slice(0, MAX_RECENT);
