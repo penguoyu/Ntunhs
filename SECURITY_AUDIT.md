@@ -10,7 +10,7 @@
 | 工具 | 類型 | 修正前 | 修正後 |
 |---|---|---|---|
 | npm audit（npm 10.9） | 相依套件弱點（SCA） | 3 High、1 Moderate | **0** |
-| Semgrep 1.189（483 條規則） | 原始碼與設定檔（SAST） | 1 ERROR、14 WARNING | **0** |
+| Semgrep 1.189（483 條規則） | 原始碼與設定檔（SAST） | 1 ERROR、15 WARNING | **0** |
 | GitHub CodeQL（security-extended） | 原始碼（SAST），JS/TS、Python、Actions | 首次啟用 | **0 alert**（見 Security 分頁） |
 | gitleaks 8.28（目前檔案） | 硬編碼金鑰 | 1 筆 | **0** |
 | gitleaks 8.28（完整 git 歷史） | 硬編碼金鑰 | 1 筆 | **0**（1 筆已修正的歷史紀錄列入例外，見 3.2） |
@@ -67,7 +67,7 @@ git 歷史：初版 commit `0fdf640` 仍含上述示範密碼雜湊。該密碼�
 | 規則 | 嚴重度 | 位置 | 修正 |
 |---|---|---|---|
 | `dockerfile.security.missing-user` | ERROR | Dockerfile | 執行階段改用非 root 的 `node` 帳號 |
-| `html-in-template-string`、`unknown-value-with-script-tag` | WARNING ×10 | `GraduationAudit.tsx` 學分核算單 | 不再用 `document.write` 拼接 HTML，改以 DOM API 與 `textContent` 寫入，移除內嵌 `<script>` 與 `onclick` |
+| `html-in-template-string`、`unknown-value-with-script-tag` | WARNING ×11 | `GraduationAudit.tsx` 學分核算單 | 不再用 `document.write` 拼接 HTML，改以 DOM API 與 `textContent` 寫入，移除內嵌 `<script>` 與 `onclick` |
 | `github-actions-mutable-action-tag` | WARNING ×4 | `deploy-pages.yml` | 所有 Actions 改釘 commit SHA，並設定 `persist-credentials: false` |
 | `dockerfile-source-not-pinned` | INFO ×2 | Dockerfile | 基底映像釘選 digest |
 
