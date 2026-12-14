@@ -413,12 +413,11 @@ export const CourseSelection: React.FC<CourseSelectionProps> = ({
     setDays(s.days);
     setTimeOfDay(s.timeOfDay as TimeFilter);
     setCredits(s.credits);
-    // 有餘額／不衝堂／EMI／收藏 篩選已從畫面移除，舊紀錄裡的這些條件不再套用
-    setOnlyAvailable(false);
-    setOnlyNoConflict(false);
+    setOnlyAvailable(s.onlyAvailable);
+    setOnlyNoConflict(s.onlyNoConflict);
     setOnlyPrereqMet(s.onlyPrereqMet);
-    setOnlyEMI(false);
-    setOnlyFavorites(false);
+    setOnlyEMI(s.onlyEMI);
+    setOnlyFavorites(s.onlyFavorites);
     setHistoryOpen(false);
     record(s);
   };
@@ -663,7 +662,11 @@ export const CourseSelection: React.FC<CourseSelectionProps> = ({
       </div>
 
       <div className="space-y-2.5 pt-1">
-        <Toggle checked={onlyPrereqMet} onChange={setOnlyPrereqMet} label="只看符合先修" />
+        <Toggle checked={onlyAvailable} onChange={setOnlyAvailable} label="有餘額" />
+        <Toggle checked={onlyNoConflict} onChange={setOnlyNoConflict} label="不衝堂" />
+        <Toggle checked={onlyPrereqMet} onChange={setOnlyPrereqMet} label="符合先修" />
+        <Toggle checked={onlyEMI} onChange={setOnlyEMI} label="全英語授課 (EMI)" />
+        <Toggle checked={onlyFavorites} onChange={setOnlyFavorites} label="收藏" />
       </div>
 
       <button

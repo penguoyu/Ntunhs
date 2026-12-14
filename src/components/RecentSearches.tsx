@@ -105,11 +105,11 @@ export const snapshotChips = (s: SearchSnapshot): { label: string; tone: ChipTon
   if (s.days.length) chips.push({ label: [...s.days].sort().map(d => `週${DAY_LABELS[d - 1]}`).join('・'), tone: 'plain' });
   if (s.timeOfDay !== '全部') chips.push({ label: s.timeOfDay, tone: 'plain' });
   if (s.credits !== '全部') chips.push({ label: `${s.credits} 學分`, tone: 'plain' });
-  if (s.onlyAvailable) chips.push({ label: '只看有餘額', tone: 'plain' });
+  if (s.onlyAvailable) chips.push({ label: '有餘額', tone: 'plain' });
   if (s.onlyNoConflict) chips.push({ label: '不衝堂', tone: 'plain' });
   if (s.onlyPrereqMet) chips.push({ label: '符合先修', tone: 'plain' });
   if (s.onlyEMI) chips.push({ label: 'EMI', tone: 'plain' });
-  if (s.onlyFavorites) chips.push({ label: '只看收藏', tone: 'plain' });
+  if (s.onlyFavorites) chips.push({ label: '收藏', tone: 'plain' });
   if (!chips.length) chips.push({ label: '全部課程', tone: 'plain' });
   return chips;
 };
