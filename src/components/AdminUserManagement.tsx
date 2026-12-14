@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import { randomInt } from '../lib/random';
 import { UserAccount, UserRole } from '../types';
 
 interface AdminUserManagementProps {
@@ -61,7 +62,7 @@ export const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
   }, [users, searchQuery, roleFilter, statusFilter]);
 
   const openAddUser = () => {
-    setFormUsername(`111${Math.floor(20000 + Math.random() * 9000)}`);
+    setFormUsername(`111${randomInt(20000, 29000)}`);
     setFormName('');
     setFormEmail('');
     setFormRole('student');

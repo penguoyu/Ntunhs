@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react';
+import { randomInt } from '../lib/random';
 import { Course, CourseCategory } from '../types';
 import { CAMPUS_BUILDINGS, OFF_CAMPUS } from '../lib/campus';
 import { formatCourseTime } from '../lib/schedule';
@@ -101,8 +102,8 @@ export const AdminCourseManagement: React.FC<AdminCourseManagementProps> = ({
   const visibleCourses = filteredCourses.slice(0, visibleCount);
 
   const openAddModal = () => {
-    setFormId(`IM${Math.floor(3000 + Math.random() * 900)}`);
-    setFormCode(`1132-${Math.floor(1000 + Math.random() * 900)}`);
+    setFormId(`IM${randomInt(3000, 3900)}`);
+    setFormCode(`1132-${randomInt(1000, 1900)}`);
     setFormName('');
     setFormEnglishName('');
     setFormCredits(2.0);
@@ -207,7 +208,7 @@ export const AdminCourseManagement: React.FC<AdminCourseManagementProps> = ({
       // Create new
       const newCourse: Course = {
         id: formId.trim() || `C${Date.now().toString().slice(-4)}`,
-        code: formCode.trim() || `1132-${Math.floor(1000 + Math.random() * 900)}`,
+        code: formCode.trim() || `1132-${randomInt(1000, 1900)}`,
         name: formName,
         englishName: formEnglishName,
         credits: formCredits,

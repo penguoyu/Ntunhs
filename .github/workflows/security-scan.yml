@@ -15,6 +15,20 @@ permissions:
   contents: read
 
 jobs:
+  build:
+    name: 型別檢查與打包
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+      - run: npm ci --legacy-peer-deps
+      - run: npm run lint
+      - run: npm run build
+
   npm-audit:
     name: npm audit（中風險以上即失敗）
     runs-on: ubuntu-latest

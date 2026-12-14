@@ -3,8 +3,9 @@
 name: CodeQL 原始碼掃描
 
 on:
+  # 所有分支的 push 都做完整掃描（PR 的掃描只回報改動到的程式碼，可能漏掉既有問題）
   push:
-    branches: [main]
+    branches: ['**']
   pull_request:
     branches: [main]
   schedule:
@@ -60,7 +61,12 @@ jobs:
                       sev = float(sev)
                       key = 'critical' if sev >= 9 else 'high' if sev >= 7 else 'medium' if sev >= 4 else 'low'
                       counts[key] += 1
-                      print(f"{key}: {res['ruleId']} {res['locations'][0]['physicalLocation']['artifactLocation']['uri']}")
+                      loc = res['locations'][0]['physicalLocation']
+                      uri = loc['artifactLocation']['uri']
+                      line = loc.get('region', {}).get('startLine', 1)
+                      msg = res['message']['text'].replace('\n', ' ')[:300]
+                      level = 'error' if key in ('critical', 'high', 'medium') else 'warning'
+                      print(f"::{level} file={uri},line={line},title={key}: {res['ruleId']}::{msg}")
           summary = ', '.join(f'{k}={v}' for k, v in counts.items())
           print(f'::notice title=CodeQL 結果 (${{ matrix.language }})::{summary}')
           sys.exit(1 if counts['critical'] + counts['high'] + counts['medium'] else 0)
