@@ -38,7 +38,7 @@ export const StudentAccountCenter: React.FC<StudentAccountCenterProps> = ({
   const [phone, setPhone] = useState(currentUser?.phone || '0912-345-678');
   const [department, setDepartment] = useState(currentUser?.department || student.department);
   const [address, setAddress] = useState('台北市北投區明德路365號 (北護宿舍A棟)');
-  const [emergencyContact, setEmergencyContact] = useState('張父 • 0920-111-222');
+  const [emergencyContact, setEmergencyContact] = useState(`${(currentUser?.name || student.name).charAt(0)}父 • 0920-111-222`);
 
   // Password form
   const [oldPassword, setOldPassword] = useState('');

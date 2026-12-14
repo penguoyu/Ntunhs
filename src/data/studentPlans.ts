@@ -51,15 +51,15 @@ export const emptyPlan = (user?: UserAccount): StudentPlan => ({
 
 /** 示範學生的預設課表（課表不衝堂；預選清單刻意放一門衝堂或未符先修的課方便展示提醒） */
 const DEMO_PLANS: Record<string, StudentPlan> = {
-  // 資管系 張哲宇
+  // 資管系 彭國瑜
   usr_stu_1: {
     profile: CURRENT_STUDENT,
     ...generated('usr_stu_1'),
   },
-  // 護理系 林思妤
+  // 護理系 林季蓁
   usr_stu_2: {
     profile: {
-      name: '林思妤',
+      name: '林季蓁',
       studentId: '11112045',
       department: '護理系 四年級乙班',
       grade: '四年級',
@@ -71,15 +71,15 @@ const DEMO_PLANS: Record<string, StudentPlan> = {
       microDegreeCredits: 10,
       microDegreeTarget: 15,
       passedCourses: demoPlans.usr_stu_2.passedCourses,
-      email: 'lin.sy@ntunhs.edu.tw',
+      email: 'lin.jz@ntunhs.edu.tw',
       phone: '0928-876-543',
     },
     ...generated('usr_stu_2'),
   },
-  // 生死系 王若庭
+  // 生死系 葛欣妤
   usr_stu_3: {
     profile: {
-      name: '王若庭',
+      name: '葛欣妤',
       studentId: '11135012',
       department: '生死與健康心理諮商系 二年級',
       grade: '二年級',
@@ -91,15 +91,15 @@ const DEMO_PLANS: Record<string, StudentPlan> = {
       microDegreeCredits: 4,
       microDegreeTarget: 12,
       passedCourses: demoPlans.usr_stu_3.passedCourses,
-      email: 'wang.rt@ntunhs.edu.tw',
+      email: 'ko.hy@ntunhs.edu.tw',
       phone: '0933-210-987',
     },
     ...generated('usr_stu_3'),
   },
-  // 健管系 郭政儒
+  // 健管系 吳晉全
   usr_stu_4: {
     profile: {
-      name: '郭政儒',
+      name: '吳晉全',
       studentId: '11141088',
       department: '健康事業管理系 三年級',
       grade: '三年級',
@@ -111,7 +111,7 @@ const DEMO_PLANS: Record<string, StudentPlan> = {
       microDegreeCredits: 6,
       microDegreeTarget: 15,
       passedCourses: demoPlans.usr_stu_4.passedCourses,
-      email: 'kuo.cr@ntunhs.edu.tw',
+      email: 'wu.cc@ntunhs.edu.tw',
       phone: '0955-443-322',
     },
     ...generated('usr_stu_4'),
