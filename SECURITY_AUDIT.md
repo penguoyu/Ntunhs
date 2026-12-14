@@ -2,7 +2,7 @@
 
 - 專案：北護課程通 NTUNHS Course Master（第 5 組）
 - 儲存庫：<https://github.com/penguoyu/Ntunhs>
-- 檢測日期：2026-12-14
+- 檢測日期：2026-12-14（同日 CodeQL 完整掃描後再修正一次）
 - 證明文件（含截圖）：[docs/第5組_原始碼檢測與弱點掃描證明.pdf](docs/第5組_原始碼檢測與弱點掃描證明.pdf)
 - 結論：**無 Critical、High、Medium 風險 issue；原始碼中無硬編碼金鑰或憑證**
 
@@ -12,7 +12,7 @@
 |---|---|---|---|
 | npm audit（npm 10.9） | 相依套件弱點（SCA） | 3 High、1 Moderate | **0** |
 | Semgrep 1.189（483 條規則） | 原始碼與設定檔（SAST） | 1 ERROR、15 WARNING | **0** |
-| GitHub CodeQL（security-extended） | 原始碼（SAST），JS/TS、Python、Actions | 首次啟用 | **0 alert**（見 Security 分頁） |
+| GitHub CodeQL（security-extended） | 原始碼（SAST），JS/TS、Python、Actions | 4 High | **0** |
 | gitleaks 8.28（目前檔案） | 硬編碼金鑰 | 1 筆 | **0** |
 | gitleaks 8.28（完整 git 歷史） | 硬編碼金鑰 | 1 筆 | **0**（1 筆已修正的歷史紀錄列入例外，見 3.2） |
 
@@ -63,7 +63,18 @@ GitHub 上的自動掃描（每次 push、PR 與每週一）：
 
 git 歷史：初版 commit `0fdf640` 仍含上述示範密碼雜湊。該密碼原本就公開顯示在登入畫面，屬示範資料而非真實憑證，目前程式已不使用寫死的值。為保留完整的團隊 commit 紀錄，不改寫 git 歷史，只在 `.gitleaksignore` 列出這一筆並註明原因。舊版的示範簽章金鑰已停用（現在每個瀏覽器各自隨機產生），留在歷史中也無法用來偽造新的權杖。
 
-### 3.3 原始碼與設定檔（Semgrep）
+### 3.3 原始碼（CodeQL 完整掃描）
+
+CodeQL 在 Pull Request 上只回報「這次改動到的程式碼」，所以 PR #16 顯示 0；合併後對 main 的完整掃描找到 4 個既有的 High，已全部修正：
+
+| 規則 | 嚴重度 | 位置 | 修正 |
+|---|---|---|---|
+| `js/clear-text-storage-of-sensitive-data` | High ×3 | `src/App.tsx`（帳號資料存入 localStorage） | 密碼原本以未加鹽的 SHA-256 存放；改為 PBKDF2-SHA256、每個帳號 16 bytes 隨機鹽、210,000 次迭代，修改密碼的函式只回傳加鹽雜湊；比對改用固定時間比較。舊格式的雜湊仍可登入 |
+| `js/insecure-randomness` | High | `src/components/AdminUserManagement.tsx`（新帳號的預設帳號名稱） | 帳號、課號與紀錄 ID 改用 `crypto.getRandomValues`（`src/lib/random.ts`），不再使用 `Math.random` |
+
+為避免再發生，CodeQL 改為「所有分支的 push 都做完整掃描」，且有中風險以上就讓檢查失敗並標出檔案與行號。
+
+### 3.4 原始碼與設定檔（Semgrep）
 
 | 規則 | 嚴重度 | 位置 | 修正 |
 |---|---|---|---|
@@ -93,7 +104,7 @@ INF 31 commits scanned.
 INF no leaks found
 ```
 
-GitHub Actions（PR #16）：CodeQL（javascript-typescript、python、actions）、npm audit、gitleaks 全部通過。
+GitHub Actions：CodeQL 完整掃描（javascript-typescript、python、actions）critical=0、high=0、medium=0、low=0；npm audit、gitleaks 全部通過。
 
 ## 5. 仍需注意的設計限制
 

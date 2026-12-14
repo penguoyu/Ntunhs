@@ -3,8 +3,9 @@
 name: CodeQL 原始碼掃描
 
 on:
+  # 所有分支的 push 都做完整掃描（PR 的掃描只回報改動到的程式碼，可能漏掉既有問題）
   push:
-    branches: [main]
+    branches: ['**']
   pull_request:
     branches: [main]
   schedule:
