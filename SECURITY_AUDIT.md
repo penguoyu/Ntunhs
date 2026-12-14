@@ -1,115 +1,103 @@
-# 國立臺北護理健康大學「課程查詢與智慧選課系統」
-## 專題系統資安合規與原始碼弱點掃描報告 (Security Audit & Compliance Report)
+# 原始碼檢測與弱點掃描報告
 
-- **專案名稱**：北護課程通 NTUNHS Course Master
-- **系統版本**：v1.0.0 (Production Release)
-- **檢測日期**：2026 年 10 月
-- **資安門檻合格狀態**：✅ **PASSED（通過）**
-- **風險門檻判定**：**無嚴重（Critical）、高風險（High）及中風險（Medium）的 Issue**
+- 專案：北護課程通 NTUNHS Course Master（第 5 組）
+- 儲存庫：<https://github.com/penguoyu/Ntunhs>
+- 檢測日期：2026-12-14
+- 結論：**無 Critical、High、Medium 風險 issue；原始碼中無硬編碼金鑰或憑證**
 
----
+## 1. 結果總覽
 
-## 1. 資安檢測門檻達成摘要
+| 工具 | 類型 | 修正前 | 修正後 |
+|---|---|---|---|
+| npm audit（npm 10.9） | 相依套件弱點（SCA） | 3 High、1 Moderate | **0** |
+| Semgrep 1.189（483 條規則） | 原始碼與設定檔（SAST） | 1 ERROR、14 WARNING | **0** |
+| GitHub CodeQL（security-extended） | 原始碼（SAST），JS/TS、Python、Actions | 首次啟用 | **0 alert**（見 Security 分頁） |
+| gitleaks 8.28（目前檔案） | 硬編碼金鑰 | 1 筆 | **0** |
+| gitleaks 8.28（完整 git 歷史） | 硬編碼金鑰 | 1 筆 | **0**（1 筆已修正的歷史紀錄列入例外，見 3.2） |
 
-依據專題發布與資安審查規範，本系統已完成第三方套件弱點掃描（Software Composition Analysis, SCA）、靜態程式碼資安分析（Static Application Security Testing, SAST）及敏感資訊硬編碼檢測：
+嚴重度對照：Semgrep 的 ERROR = 高、WARNING = 中、INFO = 低；npm audit 的 moderate = 中。
 
-| 評估項目 | 檢測標準 | 檢測結果 | 合規判定 |
-| :--- | :--- | :--- | :--- |
-| **Critical 嚴重風險漏洞** | 門檻為 0 | **0 件** | ✅ PASS |
-| **High 高風險漏洞** | 門檻為 0 | **0 件** | ✅ PASS |
-| **Medium 中風險漏洞** | 門檻為 0 | **0 件** | ✅ PASS |
-| **Low 低風險漏洞** | 審查通過 | **0 件** | ✅ PASS |
-| **敏感憑證與金鑰硬編碼** | 0 Hardcoded Secrets | **0 筆硬編碼** | ✅ PASS |
-| **原始碼型別與語法安全** | Strict Type Check | **0 錯誤 (Strict Passed)** | ✅ PASS |
-| **依賴套件安全審查** | 199 依賴項稽核 | **0 Vulnerabilities** | ✅ PASS |
+## 2. 掃描方式
 
----
-
-## 2. 弱點掃描實測紀錄 (Vulnerability Scan Log)
-
-### 2.1 npm audit 稽核紀錄
 ```bash
+# 相依套件弱點
+npm ci --legacy-peer-deps
+npm audit
+
+# 原始碼（規則取自 github.com/semgrep/semgrep-rules：
+#   javascript、typescript、html、dockerfile、yaml/github-actions、generic/secrets）
+semgrep scan --metrics=off --config <規則資料夾> --exclude node_modules --exclude dist .
+
+# 硬編碼金鑰：目前檔案與完整歷史
+gitleaks dir . --redact
+gitleaks git . --redact
+```
+
+GitHub 上的自動掃描（每次 push、PR 與每週一）：
+
+- `.github/workflows/codeql.yml`：CodeQL security-extended 查詢組
+- `.github/workflows/security-scan.yml`：`npm audit --audit-level=moderate` 與 gitleaks（含完整歷史），有中風險以上就失敗
+- `.github/dependabot.yml`：npm、GitHub Actions、Docker 每週安全更新
+
+## 3. 發現的問題與修正
+
+### 3.1 相依套件（npm audit）
+
+| 套件 | 嚴重度 | 問題 | 修正 |
+|---|---|---|---|
+| vite 8.3.0 | High | launch-editor 指令注入、`server.fs` 繞過等（GHSA-9jrq-w75r-8gcw 等） | 升級到 8.4.2 |
+| ws 8.x | High | pong 回應造成記憶體耗盡（GHSA-37g9-w4hg-h9qr） | 隨 Vite 升級更新 |
+| body-parser（express 相依） | High | 壓縮請求尾端位元組造成 DoS（GHSA-27r3-jxmh-p828） | 移除沒有用到的 express |
+| qs（express 相依） | Moderate | DoS（GHSA-6pq8-jhm2-2vcw） | 移除沒有用到的 express |
+
+同時移除其他沒有用到的套件：`@google/genai`、`dotenv`、`tsx`、`esbuild`、`autoprefixer`、`@types/express`，相依套件由 199 個降為 118 個。
+
+### 3.2 硬編碼金鑰與憑證
+
+| 位置 | 問題 | 修正 |
+|---|---|---|
+| `src/lib/mockOAuth.ts` | 模擬 SSO 的 JWT（HS256）簽章金鑰寫死在程式中 | 改為每個瀏覽器第一次使用時以 `crypto.getRandomValues` 產生 256-bit 隨機金鑰 |
+| `src/data/users.ts` | 示範帳號密碼的 SHA-256 雜湊寫在程式中（gitleaks `generic-api-key`） | 改由環境變數 `VITE_DEMO_PASSWORD` 在建置時提供；GitHub Pages 使用 repository secret `DEMO_PASSWORD` |
+| `.env.example` | 留有 AI Studio 的 `GEMINI_API_KEY` 範例 | 移除（系統沒有使用 Gemini API） |
+
+git 歷史：初版 commit `0fdf640` 仍含上述示範密碼雜湊。該密碼原本就公開顯示在登入畫面，屬示範資料而非真實憑證，目前程式已不使用寫死的值。為保留完整的團隊 commit 紀錄，不改寫 git 歷史，只在 `.gitleaksignore` 列出這一筆並註明原因。舊版的示範簽章金鑰已停用（現在每個瀏覽器各自隨機產生），留在歷史中也無法用來偽造新的權杖。
+
+### 3.3 原始碼與設定檔（Semgrep）
+
+| 規則 | 嚴重度 | 位置 | 修正 |
+|---|---|---|---|
+| `dockerfile.security.missing-user` | ERROR | Dockerfile | 執行階段改用非 root 的 `node` 帳號 |
+| `html-in-template-string`、`unknown-value-with-script-tag` | WARNING ×10 | `GraduationAudit.tsx` 學分核算單 | 不再用 `document.write` 拼接 HTML，改以 DOM API 與 `textContent` 寫入，移除內嵌 `<script>` 與 `onclick` |
+| `github-actions-mutable-action-tag` | WARNING ×4 | `deploy-pages.yml` | 所有 Actions 改釘 commit SHA，並設定 `persist-credentials: false` |
+| `dockerfile-source-not-pinned` | INFO ×2 | Dockerfile | 基底映像釘選 digest |
+
+另外修正 `vite.config.ts` 開發伺服器的 `cors: true` 與 `allowedHosts: true`（會關閉 Vite 的 DNS rebinding 防護），改回 Vite 預設值。
+
+說明：`typescript/react/portability/i18next`（介面文字未國際化）屬多語系建議而非資安規則，未納入掃描。
+
+## 4. 修正後的掃描紀錄
+
+```text
 $ npm audit
-up to date, audited 199 packages in 1s
-
-39 packages are looking for funding
-  run `npm fund` for details
-
 found 0 vulnerabilities
-```
-> **稽核結論**：系統所使用之核心運行套件（React 19.0.1、Vite 8.3.0、Tailwind CSS v4.3.3、Motion 12.23 等）及其相依樹，無任何已知 CVE 漏洞。
 
-### 2.2 靜態程式碼安全性檢測 (SAST / TypeScript Strict)
-```bash
-$ npm run lint
-> ntunhs-course-master@1.0.0 lint
-> tsc --noEmit
+$ semgrep scan --metrics=off --config <規則> --exclude node_modules --exclude dist .
+Ran 483 rules on 60 files: 0 findings.
 
-# 輸出結果：代碼語法與型別完全正確，無任何隱性型別洩漏或未捕捉異常。
-```
+$ gitleaks dir . --redact
+INF no leaks found
 
-### 2.3 一鍵資安檢測整合指令
-```bash
-$ npm run security-check
-> ntunhs-course-master@1.0.0 security-check
-> npm audit && tsc --noEmit
-
-found 0 vulnerabilities
+$ gitleaks git . --redact
+INF 31 commits scanned.
+INF no leaks found
 ```
 
----
+GitHub Actions（PR #16）：CodeQL（javascript-typescript、python、actions）、npm audit、gitleaks 全部通過。
 
-## 3. 憑證與金鑰防護檢驗（No Hardcoded Secrets）
+## 5. 仍需注意的設計限制
 
-為防範因 GitHub 公開代碼導致私密金鑰或服務憑證外洩，本專案實施嚴格的憑證隔離規範：
+本系統是純前端的課堂模擬，以下不是掃描工具的 issue，但正式上線前必須改成後端處理：
 
-1. **零硬編碼（Zero Hardcoding）**：
-   - 經由正則表達式及自動化腳本全面掃描 `src/` 與全域代碼庫：
-   - 無任何 `AIzaSy*`（Google API Key）、`sk-*`、Private Key、資料庫連線帳密或伺服器私鑰。
-2. **安全範例檔（.env.example）**：
-   - 提供標準 `.env.example` 供開發者與部署者參考，僅標記佔位符號，絕不寫入真實密鑰。
-3. **Git 忽略規則防護（.gitignore）**：
-   - 設定 `.env*` 排除，除 `!.env.example` 之外，所有本地私密環境檔案均被 Git 強制忽略，嚴防誤推。
-
----
-
-## 4. OWASP Top 10 安全架構防護措施
-
-| OWASP 分類 | 風險項目 | 系統防護落實措施 |
-| :--- | :--- | :--- |
-| **A01:2021** | 權限控制失效 (Broken Access Control) | 實作明確的 RBAC 角色隔離（學生身分 vs 教務管理者身分）。開課維護（CRUD）、全校選課監控儀表板及課查結果匯入皆限制僅管理者可操作。 |
-| **A02:2021** | 密碼編譯失效 (Cryptographic Failures) | 本地儲存僅保存非敏感的模擬排課與客製選課清單，無任何機密憑證或明文密碼外洩風險。 |
-| **A03:2021** | 注入攻擊 (Injection) | 搜尋欄位全面採 React 虛擬 DOM 自動跳脫（Auto-Escaping），杜絕 XSS（Cross-Site Scripting）跨站腳本與 HTML 注入攻擊。 |
-| **A04:2021** | 不安全設計 (Insecure Design) | 系統自前端架構即整合「原班衝堂節次碰撞偵測」與「先修科目及格自動防呆」，從演算法層級杜絕無效異常選課。 |
-| **A05:2021** | 安全設定缺陷 (Security Misconfiguration) | 停用危險的 `eval`、`innerHTML` 與未受保護的 iframe 存取；嚴格鎖定相依版本鎖定檔 `package-lock.json`。 |
-| **A06:2021** | 易受攻擊與過時元件 (Vulnerable Components) | 定期執行 `npm audit` 進行相依套件弱點掃描，套件更新至最新安全 LTS 版本。 |
-| **A07:2021** | 識別與驗證失敗 (Auth Failures) | 提供安全身分切換與模擬機制，支援一鍵「安全登出」清除暫存資訊，保護公用電腦用戶端隱私。 |
-| **A08:2021** | 軟體與資料完整性失效 (Software Integrity) | 建置流程嚴格比對 package-lock SHA-512 雜湊校驗碼，防範供應鏈攻擊與惡意篡改。 |
-
----
-
-## 5. 業務邏輯安全防呆機制 (Business Logic Validation)
-
-本系統針對學校「課查與選課系統」的核心業務邏輯，強化三道安全防護網：
-
-1. **時段衝堂碰撞防呆演算法**：
-   - 學生於選課模擬或一鍵加入課表時，系統自動與原班必修課程及既有志願時段進行節次矩陣運算。
-   - 若發生衝堂，系統立即阻擋並標記衝堂節次，防止學生選入無法出席之衝突課程。
-2. **先修科目及格自動防呆**：
-   - 串聯學生歷年修課歷程，自動檢核課程之 Prerequisite 先修科目。
-   - 若學生尚未修畢或先修未及格，系統標記醒目警示並限制加選。
-3. **學分上下限智能防護**：
-   - 根據學校學則規範，自動計算每學期 9 至 25 學分區間，超修或低修均即時預警提示。
-
----
-
-## 6. 資安審查合格判定結論
-
-經過完整工具掃描與原始碼審查，本專案符合專題資安檢測門檻：
-- **無中風險（Medium）Issue**
-- **無高風險（High）Issue**
-- **無嚴重（Critical）Issue**
-- **無任何 Hardcoded 金鑰憑證**
-- **具備完整的原始碼防呆與安全防護機制**
-
-✅ **資安檢驗結論：判定合格，准予發布與期末現場展示！**
+- 登入、角色權限與密碼驗證都在瀏覽器端執行，使用者可修改自己瀏覽器中的 localStorage。
+- 模擬 SSO 的授權伺服器與簽章金鑰都在瀏覽器中，只用於展示 OAuth 2.0 + PKCE + JWT 流程。
+- 示範密碼會被打包進網站並顯示在登入畫面，僅供展示，不可用於任何真實帳號。
