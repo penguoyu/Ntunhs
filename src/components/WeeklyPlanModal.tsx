@@ -46,7 +46,7 @@ export const WeeklyPlanModal: React.FC<WeeklyPlanModalProps> = ({ course, onClos
             <div className="min-w-0">
               <h3 className="font-semibold text-base sm:text-lg text-primary flex items-center gap-2 flex-wrap">
                 每週上課進度
-                <span className="px-2 py-0.5 rounded-full bg-surface-container text-[11px] font-medium text-text-secondary">模擬</span>
+                <span className="px-2 py-0.5 rounded-full bg-surface-container text-[0.6875rem] font-medium text-text-secondary">模擬</span>
               </h3>
               <p className="text-xs text-text-muted truncate">
                 {course.name} ・ {course.teacher} ・ {formatCourseTime(course)}
@@ -59,7 +59,7 @@ export const WeeklyPlanModal: React.FC<WeeklyPlanModalProps> = ({ course, onClos
         </div>
 
         <div className="overflow-y-auto px-4 sm:px-6 py-4">
-          <p className="text-[11px] text-text-muted leading-relaxed mb-3">
+          <p className="text-[0.6875rem] text-text-muted leading-relaxed mb-3">
             {fromDescription ? '課程進度依課程簡介列出的單元自動排定' : '課程簡介沒有列出單元，先以同類課程的通用進度示意'}
             ；日期以 115/09/07 開學、每週上課第一天推算，遇國定假日依學校行事曆調整。實際內容以老師上傳的教學大綱為準。
           </p>
@@ -81,16 +81,16 @@ export const WeeklyPlanModal: React.FC<WeeklyPlanModalProps> = ({ course, onClos
                 <tr key={r.week} className={r.tag === '期中' || r.tag === '期末' ? 'bg-amber-50/60' : 'odd:bg-surface-card even:bg-surface-container-low'}>
                   <td className="py-2.5 px-3 align-top">
                     <div className="font-semibold text-primary">第{weekLabel(r.week)}週</div>
-                    <div className="text-text-muted font-mono text-[11px] mt-0.5">{r.date}</div>
+                    <div className="text-text-muted font-mono text-[0.6875rem] mt-0.5">{r.date}</div>
                   </td>
                   <td className="py-2.5 px-3 align-top">
-                    <span className={`inline-block px-1.5 py-0.5 rounded text-[10px] font-semibold mr-1.5 ${tagStyle(r.tag)}`}>{r.tag}</span>
+                    <span className={`inline-block px-1.5 py-0.5 rounded text-[0.625rem] font-semibold mr-1.5 ${tagStyle(r.tag)}`}>{r.tag}</span>
                     <span className="font-medium text-on-surface">{r.progress}</span>
                   </td>
                   <td className="py-2.5 px-3 align-top text-text-secondary">{r.content}</td>
                   <td className="py-2.5 px-3 align-top">
                     <div>時數：{r.hours}</div>
-                    <div className="font-mono text-[11px] text-text-muted">{r.periods}</div>
+                    <div className="font-mono text-[0.6875rem] text-text-muted">{r.periods}</div>
                   </td>
                   <td className="py-2.5 px-3 align-top text-text-muted">{r.note}</td>
                   <td className="py-2.5 px-3 align-top text-text-secondary">{teacherShort}</td>
@@ -110,14 +110,14 @@ export const WeeklyPlanModal: React.FC<WeeklyPlanModalProps> = ({ course, onClos
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-semibold text-primary">第{weekLabel(r.week)}週</span>
-                  <span className="font-mono text-[11px] text-text-muted">{r.date}</span>
+                  <span className="font-mono text-[0.6875rem] text-text-muted">{r.date}</span>
                 </div>
                 <div className="mt-1.5 flex items-start gap-1.5">
-                  <span className={`px-1.5 py-0.5 rounded text-[10px] font-semibold shrink-0 ${tagStyle(r.tag)}`}>{r.tag}</span>
+                  <span className={`px-1.5 py-0.5 rounded text-[0.625rem] font-semibold shrink-0 ${tagStyle(r.tag)}`}>{r.tag}</span>
                   <span className="font-medium text-on-surface">{r.progress}</span>
                 </div>
                 <p className="text-text-secondary mt-1">{r.content}</p>
-                <p className="text-[11px] text-text-muted mt-1">
+                <p className="text-[0.6875rem] text-text-muted mt-1">
                   時數 {r.hours} ・ {r.periods}
                   {r.note && ` ・ ${r.note}`}
                 </p>
@@ -127,7 +127,7 @@ export const WeeklyPlanModal: React.FC<WeeklyPlanModalProps> = ({ course, onClos
         </div>
 
         <div className="border-t border-border-subtle px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
-          <span className="text-[11px] text-text-muted">模擬資料・正式版將串接學校教學大綱系統</span>
+          <span className="text-[0.6875rem] text-text-muted">模擬資料・正式版將串接學校教學大綱系統</span>
           <button type="button" onClick={onClose} className="px-4 py-2 rounded-lg bg-primary text-white text-sm font-semibold hover:bg-primary-container whitespace-nowrap">
             返回課程詳情
           </button>

@@ -135,7 +135,7 @@ export const RecentSearchPanel: React.FC<RecentSearchPanelProps> = ({ items, onR
       <div className="flex items-center gap-2 px-4 py-2.5 bg-surface-container-low border-b border-border-subtle">
         <History size={16} className="text-primary" />
         <span className="text-sm font-semibold text-on-surface">最近搜尋紀錄</span>
-        <span className="text-[11px] text-text-muted">最多保留 {MAX_RECENT} 筆</span>
+        <span className="text-[0.6875rem] text-text-muted">最多保留 {MAX_RECENT} 筆</span>
         <button type="button" onClick={onClose} aria-label="關閉最近搜尋" className="ml-auto text-text-muted hover:text-on-surface">
           <X size={16} />
         </button>
@@ -156,12 +156,12 @@ export const RecentSearchPanel: React.FC<RecentSearchPanelProps> = ({ items, onR
                 title="還原這組搜尋條件"
               >
                 {snapshotChips(item).map((c, i) => (
-                  <span key={i} className={`px-2 py-0.5 rounded-full text-[11px] font-semibold max-w-full truncate ${TONE[c.tone]}`}>
+                  <span key={i} className={`px-2 py-0.5 rounded-full text-[0.6875rem] font-semibold max-w-full truncate ${TONE[c.tone]}`}>
                     {c.label}
                   </span>
                 ))}
               </button>
-              <span className="text-[11px] text-text-muted whitespace-nowrap shrink-0">{relativeTime(item.at, now)}</span>
+              <span className="text-[0.6875rem] text-text-muted whitespace-nowrap shrink-0">{relativeTime(item.at, now)}</span>
               <button
                 type="button"
                 onClick={() => onRestore(item)}
@@ -181,7 +181,7 @@ export const RecentSearchPanel: React.FC<RecentSearchPanelProps> = ({ items, onR
           ))}
         </ul>
       )}
-      <div className="flex items-center justify-between gap-2 px-4 py-2 border-t border-border-subtle bg-surface-container-low text-[11px] text-text-muted">
+      <div className="flex items-center justify-between gap-2 px-4 py-2 border-t border-border-subtle bg-surface-container-low text-[0.6875rem] text-text-muted">
         <span>搜尋條件儲存於本機瀏覽器，離線也能用</span>
         {items.length > 0 && (
           <button type="button" onClick={onClear} className="flex items-center gap-1 text-conflict-danger font-medium hover:underline">

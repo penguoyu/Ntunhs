@@ -159,7 +159,7 @@ export const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
         <div>
           <div className="flex items-center gap-2">
             <span className="px-2.5 py-0.5 rounded-full bg-amber-500/10 text-amber-700 text-xs font-medium flex items-center gap-1">
-              <span className="material-symbols-outlined text-[16px]">manage_accounts</span>
+              <span className="material-symbols-outlined text-[1rem]">manage_accounts</span>
               <span>身分與權限控管系統 (RBAC)</span>
             </span>
             <span className="text-text-muted text-xs">•</span>
@@ -177,7 +177,7 @@ export const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
           onClick={openAddUser}
           className="px-5 py-2.5 rounded-xl bg-primary text-white font-semibold text-sm shadow-md hover:bg-primary-container active:scale-95 transition flex items-center gap-2 self-start md:self-auto"
         >
-          <span className="material-symbols-outlined text-[20px]">person_add</span>
+          <span className="material-symbols-outlined text-[1.25rem]">person_add</span>
           <span>手動新增帳號</span>
         </button>
       </section>
@@ -186,7 +186,7 @@ export const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
         <div className="p-4 rounded-2xl bg-surface-card border border-border-subtle shadow-xs flex items-center gap-3.5">
           <div className="w-11 h-11 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
-            <span className="material-symbols-outlined text-[24px]">group</span>
+            <span className="material-symbols-outlined text-[1.5rem]">group</span>
           </div>
           <div>
             <div className="text-xs text-text-muted">全校總使用者</div>
@@ -196,7 +196,7 @@ export const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
 
         <div className="p-4 rounded-2xl bg-surface-card border border-border-subtle shadow-xs flex items-center gap-3.5">
           <div className="w-11 h-11 rounded-xl bg-secondary/10 text-secondary flex items-center justify-center">
-            <span className="material-symbols-outlined text-[24px]">school</span>
+            <span className="material-symbols-outlined text-[1.5rem]">school</span>
           </div>
           <div>
             <div className="text-xs text-text-muted">在校學生帳號</div>
@@ -208,7 +208,7 @@ export const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
 
         <div className="p-4 rounded-2xl bg-surface-card border border-border-subtle shadow-xs flex items-center gap-3.5">
           <div className="w-11 h-11 rounded-xl bg-amber-500/10 text-amber-700 flex items-center justify-center">
-            <span className="material-symbols-outlined text-[24px]">shield_person</span>
+            <span className="material-symbols-outlined text-[1.5rem]">shield_person</span>
           </div>
           <div>
             <div className="text-xs text-text-muted">課程管理員</div>
@@ -220,7 +220,7 @@ export const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
 
         <div className="p-4 rounded-2xl bg-surface-card border border-border-subtle shadow-xs flex items-center gap-3.5">
           <div className="w-11 h-11 rounded-xl bg-emerald-500/10 text-emerald-700 flex items-center justify-center">
-            <span className="material-symbols-outlined text-[24px]">verified_user</span>
+            <span className="material-symbols-outlined text-[1.5rem]">verified_user</span>
           </div>
           <div>
             <div className="text-xs text-text-muted">正常啟用比例</div>
@@ -234,7 +234,7 @@ export const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
       {/* Toolbar / Search */}
       <div className="bg-surface-card rounded-2xl p-4 shadow-xs border border-border-subtle mb-6 flex flex-col md:flex-row items-center justify-between gap-4">
         <div className="relative w-full md:w-96">
-          <span className="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-[20px] text-text-muted">
+          <span className="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-[1.25rem] text-text-muted">
             search
           </span>
           <input
@@ -278,7 +278,7 @@ export const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
               }`}
               title="卡片檢視 (適合手機)"
             >
-              <span className="material-symbols-outlined text-[16px]">grid_view</span>
+              <span className="material-symbols-outlined text-[1rem]">grid_view</span>
               <span>卡片</span>
             </button>
             <button
@@ -290,7 +290,7 @@ export const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
               }`}
               title="表格檢視"
             >
-              <span className="material-symbols-outlined text-[16px]">table_rows</span>
+              <span className="material-symbols-outlined text-[1rem]">table_rows</span>
               <span>表格</span>
             </button>
           </div>
@@ -320,7 +320,7 @@ export const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
                       <div className="font-semibold text-base text-on-surface flex items-center gap-1.5">
                         <span className="truncate">{user.name}</span>
                         {isCurrent && (
-                          <span className="px-1.5 py-0.2 rounded text-[11px] bg-primary text-white font-semibold shrink-0">
+                          <span className="px-1.5 py-0.2 rounded text-[0.6875rem] bg-primary text-white font-semibold shrink-0">
                             您
                           </span>
                         )}
@@ -331,7 +331,7 @@ export const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
                     </div>
                   </div>
 
-                  <span className={`px-2 py-0.5 rounded-full text-[11px] font-semibold shrink-0 ${
+                  <span className={`px-2 py-0.5 rounded-full text-[0.6875rem] font-semibold shrink-0 ${
                     user.role === 'admin'
                       ? 'bg-amber-100 text-amber-900 border border-amber-200'
                       : 'bg-emerald-100 text-emerald-900 border border-emerald-200'
@@ -375,14 +375,14 @@ export const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
                       className="w-8 h-8 rounded-lg bg-surface-container hover:bg-surface-container-high text-text-muted hover:text-primary flex items-center justify-center transition-colors"
                       title="重設密碼"
                     >
-                      <span className="material-symbols-outlined text-[17px]">key</span>
+                      <span className="material-symbols-outlined text-[1.0625rem]">key</span>
                     </button>
                     <button
                       onClick={() => openEditUser(user)}
                       className="w-8 h-8 rounded-lg bg-surface-container hover:bg-primary/10 text-primary flex items-center justify-center transition-colors"
                       title="編輯帳號"
                     >
-                      <span className="material-symbols-outlined text-[17px]">edit</span>
+                      <span className="material-symbols-outlined text-[1.0625rem]">edit</span>
                     </button>
                     <button
                       onClick={() => setDeletingUser(user)}
@@ -394,7 +394,7 @@ export const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
                       }`}
                       title={isCurrent ? '無法刪除自己' : '刪除此帳號'}
                     >
-                      <span className="material-symbols-outlined text-[17px]">delete</span>
+                      <span className="material-symbols-outlined text-[1.0625rem]">delete</span>
                     </button>
                   </div>
                 </div>
@@ -436,12 +436,12 @@ export const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
                             <div className="font-semibold text-sm text-on-surface flex items-center gap-1.5">
                               <span>{user.name}</span>
                               {isCurrent && (
-                                <span className="px-1.5 py-0.2 rounded text-[11px] bg-primary text-white font-semibold">
+                                <span className="px-1.5 py-0.2 rounded text-[0.6875rem] bg-primary text-white font-semibold">
                                   您
                                 </span>
                               )}
                             </div>
-                            <div className="text-[11px] text-text-muted font-mono">
+                            <div className="text-[0.6875rem] text-text-muted font-mono">
                               {user.username} {user.studentId ? `(${user.studentId})` : ''}
                             </div>
                           </div>
@@ -449,7 +449,7 @@ export const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
                       </td>
 
                       <td className="py-3.5 px-4">
-                        <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${
+                        <span className={`px-2.5 py-0.5 rounded-full text-[0.6875rem] font-semibold ${
                           user.role === 'admin'
                             ? 'bg-amber-100 text-amber-900 border border-amber-300'
                             : 'bg-emerald-100 text-emerald-900 border border-emerald-300'
@@ -474,7 +474,7 @@ export const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
                         <button
                           onClick={() => handleToggleStatus(user)}
                           disabled={isCurrent}
-                          className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-semibold transition ${
+                          className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[0.6875rem] font-semibold transition ${
                             user.status === 'active'
                               ? 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
                               : 'bg-rose-50 text-rose-700 hover:bg-rose-100'
@@ -485,7 +485,7 @@ export const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
                         </button>
                       </td>
 
-                      <td className="py-3.5 px-4 text-text-muted font-mono text-[11px]">
+                      <td className="py-3.5 px-4 text-text-muted font-mono text-[0.6875rem]">
                         {user.lastLogin || '從未登入'}
                       </td>
 
@@ -496,14 +496,14 @@ export const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
                             className="p-1.5 rounded-lg hover:bg-surface-container text-text-muted hover:text-primary transition-colors"
                             title="重設密碼"
                           >
-                            <span className="material-symbols-outlined text-[18px]">key</span>
+                            <span className="material-symbols-outlined text-[1.125rem]">key</span>
                           </button>
                           <button
                             onClick={() => openEditUser(user)}
                             className="p-1.5 rounded-lg hover:bg-primary/10 text-primary transition-colors"
                             title="修改帳號資料"
                           >
-                            <span className="material-symbols-outlined text-[18px]">edit</span>
+                            <span className="material-symbols-outlined text-[1.125rem]">edit</span>
                           </button>
                           <button
                             onClick={() => setDeletingUser(user)}
@@ -515,7 +515,7 @@ export const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
                             }`}
                             title={isCurrent ? '無法刪除自己' : '刪除此帳號'}
                           >
-                            <span className="material-symbols-outlined text-[18px]">delete</span>
+                            <span className="material-symbols-outlined text-[1.125rem]">delete</span>
                           </button>
                         </div>
                       </td>
@@ -534,7 +534,7 @@ export const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
           <div className="relative w-full max-w-lg bg-surface-card rounded-3xl shadow-2xl border border-border-subtle overflow-hidden flex flex-col max-h-[90vh]">
             <div className="p-5 bg-primary text-white flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <span className="material-symbols-outlined text-[24px]">
+                <span className="material-symbols-outlined text-[1.5rem]">
                   {editingUser ? 'manage_accounts' : 'person_add'}
                 </span>
                 <h3 className="font-semibold text-lg">
@@ -548,7 +548,7 @@ export const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
                 }}
                 className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white"
               >
-                <span className="material-symbols-outlined text-[18px]">close</span>
+                <span className="material-symbols-outlined text-[1.125rem]">close</span>
               </button>
             </div>
 
@@ -567,7 +567,7 @@ export const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
                         : 'border-border-subtle bg-surface-bg text-text-muted hover:bg-surface-container'
                     }`}
                   >
-                    <span className="material-symbols-outlined text-[16px]">school</span>
+                    <span className="material-symbols-outlined text-[1rem]">school</span>
                     <span>學生 (選課/模擬)</span>
                   </button>
                   <button
@@ -579,7 +579,7 @@ export const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
                         : 'border-border-subtle bg-surface-bg text-text-muted hover:bg-surface-container'
                     }`}
                   >
-                    <span className="material-symbols-outlined text-[16px]">shield_person</span>
+                    <span className="material-symbols-outlined text-[1rem]">shield_person</span>
                     <span>課程管理者 (全權限)</span>
                   </button>
                 </div>
@@ -694,7 +694,7 @@ export const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
                   type="submit"
                   className="px-5 py-2 rounded-xl bg-primary text-white font-medium text-xs shadow-md hover:bg-primary-container active:scale-95 transition flex items-center gap-1.5"
                 >
-                  <span className="material-symbols-outlined text-[18px]">save</span>
+                  <span className="material-symbols-outlined text-[1.125rem]">save</span>
                   <span>{editingUser ? '確認更新帳號' : '建立帳號'}</span>
                 </button>
               </div>
@@ -708,7 +708,7 @@ export const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
           <div className="w-full max-w-md bg-surface-card rounded-3xl p-6 shadow-2xl border border-border-subtle">
             <div className="w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center mb-4">
-              <span className="material-symbols-outlined text-[28px]">person_remove</span>
+              <span className="material-symbols-outlined text-[1.75rem]">person_remove</span>
             </div>
             <h3 className="font-semibold text-lg text-on-surface">確認刪除此使用者帳號？</h3>
             <p className="text-xs text-text-muted mt-2 leading-relaxed">

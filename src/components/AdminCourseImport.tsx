@@ -261,7 +261,7 @@ export const AdminCourseImport: React.FC<AdminCourseImportProps> = ({
         <div>
           <div className="flex items-center gap-2">
             <span className="px-2.5 py-0.5 rounded-full bg-secondary/10 text-secondary text-xs font-medium flex items-center gap-1">
-              <span className="material-symbols-outlined text-[16px]">sync_alt</span>
+              <span className="material-symbols-outlined text-[1rem]">sync_alt</span>
               <span>教務資料介接與串聯</span>
             </span>
             <span className="text-text-muted text-xs">•</span>
@@ -281,14 +281,14 @@ export const AdminCourseImport: React.FC<AdminCourseImportProps> = ({
             onClick={handleExportJson}
             className="px-3.5 py-2 rounded-xl bg-surface-container hover:bg-surface-container-high border border-border-subtle text-xs font-medium text-on-surface flex items-center gap-1.5 transition-colors"
           >
-            <span className="material-symbols-outlined text-[16px]">download</span>
+            <span className="material-symbols-outlined text-[1rem]">download</span>
             <span>匯出 JSON</span>
           </button>
           <button
             onClick={handleExportCsv}
             className="px-3.5 py-2 rounded-xl bg-surface-container hover:bg-surface-container-high border border-border-subtle text-xs font-medium text-on-surface flex items-center gap-1.5 transition-colors"
           >
-            <span className="material-symbols-outlined text-[16px]">table_chart</span>
+            <span className="material-symbols-outlined text-[1rem]">table_chart</span>
             <span>匯出 CSV</span>
           </button>
         </div>
@@ -301,7 +301,7 @@ export const AdminCourseImport: React.FC<AdminCourseImportProps> = ({
           <div className="bg-surface-card rounded-2xl p-5 shadow-xs border border-border-subtle">
             <div className="flex items-center justify-between pb-3 border-b border-border-subtle mb-4">
               <div className="flex items-center gap-2 text-primary font-semibold text-sm">
-                <span className="material-symbols-outlined text-[20px]">upload_file</span>
+                <span className="material-symbols-outlined text-[1.25rem]">upload_file</span>
                 <span>匯入來源選擇與檔案解析</span>
               </div>
               <div className="flex items-center gap-3">
@@ -309,14 +309,14 @@ export const AdminCourseImport: React.FC<AdminCourseImportProps> = ({
                   onClick={handleLoadCsvSample}
                   className="text-xs font-medium text-secondary hover:underline flex items-center gap-1"
                 >
-                  <span className="material-symbols-outlined text-[16px]">table_chart</span>
+                  <span className="material-symbols-outlined text-[1rem]">table_chart</span>
                   <span>載入 CSV 範例</span>
                 </button>
                 <button
                   onClick={handleLoadSample}
                   className="text-xs font-medium text-secondary hover:underline flex items-center gap-1"
                 >
-                  <span className="material-symbols-outlined text-[16px]">data_object</span>
+                  <span className="material-symbols-outlined text-[1rem]">data_object</span>
                   <span>載入 JSON 範例</span>
                 </button>
               </div>
@@ -326,7 +326,7 @@ export const AdminCourseImport: React.FC<AdminCourseImportProps> = ({
             <div className="mb-4">
               <label className="flex flex-col items-center justify-center p-6 border-2 border-dashed border-border-subtle hover:border-primary/50 rounded-2xl cursor-pointer bg-surface-container-low hover:bg-surface-container transition text-center">
                 <div className="w-12 h-12 rounded-full bg-primary/10 text-primary flex items-center justify-center mb-2">
-                  <span className="material-symbols-outlined text-[28px]">file_upload</span>
+                  <span className="material-symbols-outlined text-[1.75rem]">file_upload</span>
                 </div>
                 <span className="text-sm font-semibold text-on-surface">
                   點擊選取課程輸出檔案 (.csv / .json)
@@ -351,7 +351,7 @@ export const AdminCourseImport: React.FC<AdminCourseImportProps> = ({
                 </label>
                 {parsedCourses && (
                   <span className="text-xs font-medium text-secondary flex items-center gap-1">
-                    <span className="material-symbols-outlined text-[16px]">check_circle</span>
+                    <span className="material-symbols-outlined text-[1rem]">check_circle</span>
                     <span>{detectedFormat} 格式正確，已解析 {parsedCourses.length} 門課程</span>
                   </span>
                 )}
@@ -367,14 +367,14 @@ export const AdminCourseImport: React.FC<AdminCourseImportProps> = ({
 
             {csvWarning && !parseError && (
               <div className="p-3 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-800 mt-2 flex items-center gap-2">
-                <span className="material-symbols-outlined text-[18px]">info</span>
+                <span className="material-symbols-outlined text-[1.125rem]">info</span>
                 <span>{csvWarning}</span>
               </div>
             )}
 
             {parseError && (
               <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-700 mt-2 flex items-center gap-2">
-                <span className="material-symbols-outlined text-[18px]">error</span>
+                <span className="material-symbols-outlined text-[1.125rem]">error</span>
                 <span>{parseError}</span>
               </div>
             )}
@@ -385,7 +385,7 @@ export const AdminCourseImport: React.FC<AdminCourseImportProps> = ({
         <div className="space-y-4">
           <div className="bg-surface-card rounded-2xl p-5 shadow-xs border border-border-subtle">
             <h4 className="font-semibold text-sm text-primary mb-3 flex items-center gap-1.5">
-              <span className="material-symbols-outlined text-[20px]">difference</span>
+              <span className="material-symbols-outlined text-[1.25rem]">difference</span>
               <span>匯入差異分析與套用設定</span>
             </h4>
 
@@ -416,7 +416,7 @@ export const AdminCourseImport: React.FC<AdminCourseImportProps> = ({
                     />
                     <span>若代碼相同則覆蓋更新原有課程內容</span>
                   </label>
-                  <p className="text-[11px] text-text-muted mt-0.5 pl-6">
+                  <p className="text-[0.6875rem] text-text-muted mt-0.5 pl-6">
                     若取消勾選，遇重複代碼將自動略過保留原課程
                   </p>
                 </div>
@@ -425,17 +425,17 @@ export const AdminCourseImport: React.FC<AdminCourseImportProps> = ({
                   onClick={handleApplyImport}
                   className="w-full py-3 rounded-xl bg-primary text-white font-semibold text-sm shadow-md hover:bg-primary-container active:scale-[0.99] transition flex items-center justify-center gap-2 mt-4"
                 >
-                  <span className="material-symbols-outlined text-[20px]">published_with_changes</span>
+                  <span className="material-symbols-outlined text-[1.25rem]">published_with_changes</span>
                   <span>確認匯入並更新課程庫</span>
                 </button>
               </div>
             ) : (
               <div className="p-6 text-center text-text-muted text-xs">
-                <span className="material-symbols-outlined text-[36px] text-text-muted/60 mb-2">
+                <span className="material-symbols-outlined text-[2.25rem] text-text-muted/60 mb-2">
                   pending_actions
                 </span>
                 <p>請先由左側上傳或貼上課程輸出資料</p>
-                <p className="text-[11px] text-text-muted mt-1">系統將即時計算新舊課程比對差異</p>
+                <p className="text-[0.6875rem] text-text-muted mt-1">系統將即時計算新舊課程比對差異</p>
               </div>
             )}
           </div>
@@ -443,13 +443,13 @@ export const AdminCourseImport: React.FC<AdminCourseImportProps> = ({
           {/* Quick Guidance Box */}
           <div className="bg-primary/5 rounded-2xl p-4 border border-primary/10 text-xs text-primary space-y-2">
             <div className="font-semibold flex items-center gap-1">
-              <span className="material-symbols-outlined text-[16px]">info</span>
+              <span className="material-symbols-outlined text-[1rem]">info</span>
               <span>輸出格式相容說明</span>
             </div>
-            <p className="leading-relaxed text-[11px] text-on-surface-variant">
+            <p className="leading-relaxed text-[0.6875rem] text-on-surface-variant">
               本系統之「匯入課程查詢系統輸出結果」能自動相容解析：
             </p>
-            <ul className="list-disc pl-4 space-y-1 text-[11px] text-on-surface-variant">
+            <ul className="list-disc pl-4 space-y-1 text-[0.6875rem] text-on-surface-variant">
               <li>CSV（Excel「另存為 CSV UTF-8」）：欄位可用 課程代碼、課程名稱、授課教師、學分、類別、系所、星期、節次、上課教室、容量上限、已選人數</li>
               <li>本頁「匯出 CSV」的檔案可直接再匯入</li>
               <li>具備 id、name、teacher、periods 之標準 REST API 資料</li>
@@ -464,7 +464,7 @@ export const AdminCourseImport: React.FC<AdminCourseImportProps> = ({
         <div className="mt-6 bg-surface-card rounded-2xl p-5 shadow-xs border border-border-subtle">
           <div className="flex items-center justify-between pb-3 border-b border-border-subtle mb-3">
             <h4 className="font-semibold text-sm text-primary flex items-center gap-1.5">
-              <span className="material-symbols-outlined text-[20px]">preview</span>
+              <span className="material-symbols-outlined text-[1.25rem]">preview</span>
               <span>即將匯入之課程預覽清單 ({parsedCourses.length} 門)</span>
             </h4>
             <span className="text-xs text-text-muted font-mono">

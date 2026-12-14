@@ -54,7 +54,7 @@ export const AllocationResultModal: React.FC<AllocationResultModalProps> = ({ re
                 <span className="w-5 text-xs font-medium text-text-muted shrink-0">{r.rank}</span>
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-semibold truncate">{r.course.name}</p>
-                  <p className="text-[11px] text-text-muted">
+                  <p className="text-[0.6875rem] text-text-muted">
                     {formatCourseTime(r.course)}
                     {r.chance > 0 && r.chance < 1 && ` ・ 預估機率 ${Math.round(r.chance * 100)}%`}
                   </p>

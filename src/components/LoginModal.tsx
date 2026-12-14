@@ -153,7 +153,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
         <div className="p-6 pb-4 bg-primary text-white flex items-start justify-between relative overflow-hidden">
           <div className="flex items-center gap-3 relative z-10">
             <div className="w-12 h-12 rounded-2xl bg-white/15 flex items-center justify-center text-white border border-white/20">
-              <span className="material-symbols-outlined text-[28px]">lock_person</span>
+              <span className="material-symbols-outlined text-[1.75rem]">lock_person</span>
             </div>
             <div>
               <h3 className="font-semibold text-lg text-white">北護單一入口認證登入</h3>
@@ -166,7 +166,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
             onClick={onClose}
             className="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white transition-colors relative z-10"
           >
-            <span className="material-symbols-outlined text-[18px]">close</span>
+            <span className="material-symbols-outlined text-[1.125rem]">close</span>
           </button>
         </div>
 
@@ -180,7 +180,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                 : 'border-transparent text-text-muted hover:text-on-surface'
             }`}
           >
-            <span className="material-symbols-outlined text-[18px]">shield_person</span>
+            <span className="material-symbols-outlined text-[1.125rem]">shield_person</span>
             <span>SSO 登入</span>
           </button>
           <button
@@ -191,7 +191,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                 : 'border-transparent text-text-muted hover:text-on-surface'
             }`}
           >
-            <span className="material-symbols-outlined text-[18px]">bolt</span>
+            <span className="material-symbols-outlined text-[1.125rem]">bolt</span>
             <span>快速角色體驗</span>
           </button>
           <button
@@ -202,7 +202,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                 : 'border-transparent text-text-muted hover:text-on-surface'
             }`}
           >
-            <span className="material-symbols-outlined text-[18px]">key</span>
+            <span className="material-symbols-outlined text-[1.125rem]">key</span>
             <span>帳號密碼登入</span>
           </button>
           <button
@@ -213,7 +213,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                 : 'border-transparent text-text-muted hover:text-on-surface'
             }`}
           >
-            <span className="material-symbols-outlined text-[18px]">person_add</span>
+            <span className="material-symbols-outlined text-[1.125rem]">person_add</span>
             <span>註冊新帳號</span>
           </button>
         </div>
@@ -225,13 +225,13 @@ export const LoginModal: React.FC<LoginModalProps> = ({
               <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0"></span>
               <span className="text-text-muted">目前登入：</span>
               <span className="font-semibold text-on-surface">{currentUser.name}</span>
-              <span className={`px-2 py-0.2 rounded-full text-[11px] font-semibold ${
+              <span className={`px-2 py-0.2 rounded-full text-[0.6875rem] font-semibold ${
                 currentUser.role === 'admin' ? 'bg-amber-100 text-amber-900' : 'bg-emerald-100 text-emerald-900'
               }`}>
                 {currentUser.role === 'admin' ? '管理者' : '學生'}
               </span>
               {ssoExp && (
-                <span className="text-[11px] text-text-muted">
+                <span className="text-[0.6875rem] text-text-muted">
                   · SSO 權杖到期 {new Date(ssoExp * 1000).toLocaleTimeString('zh-TW', { hour12: false, hour: '2-digit', minute: '2-digit' })}
                 </span>
               )}
@@ -245,7 +245,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                 }}
                 className="px-3 py-1 rounded-lg text-rose-600 hover:bg-rose-50 text-xs font-medium border border-rose-200 transition-colors flex items-center justify-center gap-1 shrink-0"
               >
-                <span className="material-symbols-outlined text-[15px]">logout</span>
+                <span className="material-symbols-outlined text-[0.9375rem]">logout</span>
                 <span>登出目前帳號</span>
               </button>
             )}
@@ -268,7 +268,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
               {/* Course Administrators section */}
               <div>
                 <div className="text-xs font-medium text-text-muted mb-2 flex items-center gap-1">
-                  <span className="material-symbols-outlined text-[16px] text-tertiary">admin_panel_settings</span>
+                  <span className="material-symbols-outlined text-[1rem] text-tertiary">admin_panel_settings</span>
                   <span>課程管理者權限 (Admin)</span>
                 </div>
                 <div className="space-y-2">
@@ -282,14 +282,14 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                       >
                         <div className="flex items-center gap-3">
                           <div className="w-10 h-10 rounded-xl bg-primary text-white flex items-center justify-center font-semibold text-sm shadow-xs">
-                            <span className="material-symbols-outlined text-[20px]">manage_accounts</span>
+                            <span className="material-symbols-outlined text-[1.25rem]">manage_accounts</span>
                           </div>
                           <div>
                             <div className="flex items-center gap-2">
                               <span className="font-semibold text-sm text-on-surface group-hover:text-primary transition-colors">
                                 {u.name}
                               </span>
-                              <span className="px-2 py-0.5 rounded-full bg-primary/10 text-primary text-[11px] font-semibold">
+                              <span className="px-2 py-0.5 rounded-full bg-primary/10 text-primary text-[0.6875rem] font-semibold">
                                 課程管理者
                               </span>
                             </div>
@@ -309,7 +309,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
               {/* Students section */}
               <div className="pt-2">
                 <div className="text-xs font-medium text-text-muted mb-2 flex items-center gap-1">
-                  <span className="material-symbols-outlined text-[16px] text-secondary">school</span>
+                  <span className="material-symbols-outlined text-[1rem] text-secondary">school</span>
                   <span>學生選課身分 (Student)</span>
                 </div>
                 <div className="space-y-2">
@@ -323,7 +323,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                       >
                         <div className="flex items-center gap-3">
                           <div className="w-10 h-10 rounded-xl bg-secondary/15 text-secondary flex items-center justify-center font-semibold text-sm">
-                            <span className="material-symbols-outlined text-[20px]">person</span>
+                            <span className="material-symbols-outlined text-[1.25rem]">person</span>
                           </div>
                           <div>
                             <div className="flex items-center gap-2">
@@ -356,7 +356,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                   校園帳號 / 學號 / 教職員工號 / Email
                 </label>
                 <div className="relative">
-                  <span className="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-[18px] text-text-muted">
+                  <span className="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-[1.125rem] text-text-muted">
                     account_circle
                   </span>
                   <input
@@ -368,7 +368,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                     className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-border-subtle bg-surface-bg text-sm focus:outline-hidden focus:ring-2 focus:ring-primary/20 focus:border-primary"
                   />
                 </div>
-                <p className="text-[11px] text-text-muted mt-1">
+                <p className="text-[0.6875rem] text-text-muted mt-1">
                   管理者預設帳號: <code className="bg-surface-container px-1 py-0.5 rounded font-mono">admin</code>，學生帳號: <code className="bg-surface-container px-1 py-0.5 rounded font-mono">11124026</code>
                 </p>
               </div>
@@ -378,7 +378,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                   密碼
                 </label>
                 <div className="relative">
-                  <span className="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-[18px] text-text-muted">
+                  <span className="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-[1.125rem] text-text-muted">
                     lock
                   </span>
                   <input
@@ -410,7 +410,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                 type="submit"
                 className="w-full py-3 rounded-xl bg-primary text-white font-semibold text-sm shadow-md hover:bg-primary-container active:scale-[0.99] transition flex items-center justify-center gap-2 mt-2"
               >
-                <span className="material-symbols-outlined text-[18px]">login</span>
+                <span className="material-symbols-outlined text-[1.125rem]">login</span>
                 <span>驗證並登入系統</span>
               </button>
             </form>
@@ -418,7 +418,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
 
           {tab === 'register' && (
             <form onSubmit={handleRegisterSubmit} className="space-y-3.5">
-              <p className="text-[11px] text-text-muted bg-surface-container-low rounded-xl px-3 py-2">
+              <p className="text-[0.6875rem] text-text-muted bg-surface-container-low rounded-xl px-3 py-2">
                 自行註冊的帳號為學生身分；課程管理者帳號需由教務處於「帳號管理」建立。
               </p>
 
@@ -495,7 +495,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                 type="submit"
                 className="w-full py-2.5 rounded-xl bg-secondary text-white font-semibold text-sm shadow-md hover:bg-secondary/90 active:scale-[0.99] transition flex items-center justify-center gap-1.5 mt-2"
               >
-                <span className="material-symbols-outlined text-[18px]">how_to_reg</span>
+                <span className="material-symbols-outlined text-[1.125rem]">how_to_reg</span>
                 <span>完成註冊並直接登入</span>
               </button>
             </form>

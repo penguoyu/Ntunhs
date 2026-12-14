@@ -104,7 +104,7 @@ export const CourseDetailModal: React.FC<CourseDetailModalProps> = ({
               className="w-9 h-9 rounded-full bg-surface-container hover:bg-surface-container-high flex items-center justify-center text-primary active:scale-95 transition"
               aria-label="分享課程"
             >
-              <span className="material-symbols-outlined text-[18px]">share</span>
+              <span className="material-symbols-outlined text-[1.125rem]">share</span>
             </button>
             <button
               onClick={() => onToggleFavorite(course.id)}
@@ -112,7 +112,7 @@ export const CourseDetailModal: React.FC<CourseDetailModalProps> = ({
               aria-label="收藏"
             >
               <span
-                className={`material-symbols-outlined text-[20px] ${isFavorite ? 'text-amber-500' : 'text-text-muted'}`}
+                className={`material-symbols-outlined text-[1.25rem] ${isFavorite ? 'text-amber-500' : 'text-text-muted'}`}
                 style={{ fontVariationSettings: isFavorite ? "'FILL' 1" : "'FILL' 0" }}
               >
                 star
@@ -123,7 +123,7 @@ export const CourseDetailModal: React.FC<CourseDetailModalProps> = ({
               className="w-9 h-9 rounded-full bg-surface-container hover:bg-surface-container-high flex items-center justify-center text-text-muted hover:text-on-surface active:scale-95 transition"
               aria-label="關閉"
             >
-              <span className="material-symbols-outlined text-[20px]">close</span>
+              <span className="material-symbols-outlined text-[1.25rem]">close</span>
             </button>
           </div>
         </div>
@@ -137,7 +137,7 @@ export const CourseDetailModal: React.FC<CourseDetailModalProps> = ({
                 <div className="flex items-center gap-1.5 flex-wrap mb-1">
                   {activeSdgsList.length > 0 && (
                     <span className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800 border border-emerald-300 flex items-center gap-1">
-                      <span className="material-symbols-outlined text-[14px]">eco</span>
+                      <span className="material-symbols-outlined text-[0.875rem]">eco</span>
                       SDGs 課程
                     </span>
                   )}
@@ -155,7 +155,7 @@ export const CourseDetailModal: React.FC<CourseDetailModalProps> = ({
               </div>
               <div className="flex flex-col items-end shrink-0">
                 <span className="text-primary font-semibold text-2xl leading-none">{course.credits.toFixed(1)}</span>
-                <span className="text-text-muted text-[11px] mt-0.5 font-semibold">學分 (週{course.credits}h)</span>
+                <span className="text-text-muted text-[0.6875rem] mt-0.5 font-semibold">學分 (週{course.credits}h)</span>
               </div>
             </div>
 
@@ -168,7 +168,7 @@ export const CourseDetailModal: React.FC<CourseDetailModalProps> = ({
                   </div>
                   <div>
                     <span className="font-medium text-xs sm:text-sm text-primary block">{course.teacher}</span>
-                    <span className="text-[11px] text-text-muted">{course.teacherTitle || [course.department, course.className].filter(Boolean).join(' ・ ')}</span>
+                    <span className="text-[0.6875rem] text-text-muted">{course.teacherTitle || [course.department, course.className].filter(Boolean).join(' ・ ')}</span>
                   </div>
                 </div>
                 {course.ratingCount > 0 && (
@@ -186,13 +186,13 @@ export const CourseDetailModal: React.FC<CourseDetailModalProps> = ({
                     className="flex items-center gap-1.5 truncate text-primary font-medium hover:underline"
                     title="查看教室位置與步行時間"
                   >
-                    <span className="material-symbols-outlined text-[16px]">location_on</span>
+                    <span className="material-symbols-outlined text-[1rem]">location_on</span>
                     <span className="truncate">{course.location}</span>
-                    <span className="text-[11px] text-text-muted font-normal">查看位置</span>
+                    <span className="text-[0.6875rem] text-text-muted font-normal">查看位置</span>
                   </button>
                 ) : (
                   <div className="flex items-center gap-1.5 truncate">
-                    <span className="material-symbols-outlined text-text-muted text-[16px]">domain</span>
+                    <span className="material-symbols-outlined text-text-muted text-[1rem]">domain</span>
                     <span className="truncate">{course.location}</span>
                   </div>
                 )}
@@ -203,13 +203,13 @@ export const CourseDetailModal: React.FC<CourseDetailModalProps> = ({
                     className="flex items-center gap-1 text-primary font-semibold hover:underline shrink-0"
                     title="查看每週上課進度"
                   >
-                    <span className="material-symbols-outlined text-[16px]">schedule</span>
+                    <span className="material-symbols-outlined text-[1rem]">schedule</span>
                     <span>{formatCourseTime(course)}</span>
-                    <span className="text-[11px] text-text-muted font-normal">每週進度</span>
+                    <span className="text-[0.6875rem] text-text-muted font-normal">每週進度</span>
                   </button>
                 ) : (
                   <div className="flex items-center gap-1 text-primary font-semibold">
-                    <span className="material-symbols-outlined text-[16px]">schedule</span>
+                    <span className="material-symbols-outlined text-[1rem]">schedule</span>
                     <span>{course.timeStr}</span>
                   </div>
                 )}
@@ -217,14 +217,14 @@ export const CourseDetailModal: React.FC<CourseDetailModalProps> = ({
 
               {/* SDGs Badges in Hero */}
               <div className={`${activeSdgsList.length ? 'flex' : 'hidden'} items-center gap-1.5 flex-wrap pt-2 border-t border-border-subtle/60`}>
-                <span className="text-[11px] font-semibold text-emerald-700 flex items-center gap-1 shrink-0">
-                  <span className="material-symbols-outlined text-[15px]">eco</span>
+                <span className="text-[0.6875rem] font-semibold text-emerald-700 flex items-center gap-1 shrink-0">
+                  <span className="material-symbols-outlined text-[0.9375rem]">eco</span>
                   SDGs 永續目標{course.sdgsAuto ? '（依課名自動對應・模擬）' : ''}：
                 </span>
                 {activeSdgsList.map(item => (
                   <span
                     key={item.id}
-                    className="px-2 py-0.5 rounded-md text-[11px] font-medium text-text-secondary bg-surface-container-low border border-border-subtle flex items-center gap-1.5"
+                    className="px-2 py-0.5 rounded-md text-[0.6875rem] font-medium text-text-secondary bg-surface-container-low border border-border-subtle flex items-center gap-1.5"
                   >
                     <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: item.color }} />
                     <span>{item.code} {item.name}</span>
@@ -233,8 +233,8 @@ export const CourseDetailModal: React.FC<CourseDetailModalProps> = ({
               </div>
 
               {course.officeHours && (
-                <div className="flex items-center gap-1.5 text-[11px] text-text-secondary pt-1.5 border-t border-border-subtle/60">
-                  <span className="material-symbols-outlined text-text-muted text-[15px]">contact_support</span>
+                <div className="flex items-center gap-1.5 text-[0.6875rem] text-text-secondary pt-1.5 border-t border-border-subtle/60">
+                  <span className="material-symbols-outlined text-text-muted text-[0.9375rem]">contact_support</span>
                   <span className="font-semibold text-primary">提供諮詢時間：</span>
                   <span className="font-medium text-on-surface">{course.officeHours}</span>
                 </div>
@@ -250,14 +250,14 @@ export const CourseDetailModal: React.FC<CourseDetailModalProps> = ({
             {/* Metric 1: Capacity Strain */}
             <div className="bg-surface-card rounded-xl p-3.5 flex flex-col justify-between shadow-xs border border-border-subtle">
               <div className="flex items-center justify-between">
-                <span className="text-[11px] text-text-muted font-semibold">剩餘名額</span>
+                <span className="text-[0.6875rem] text-text-muted font-semibold">剩餘名額</span>
               </div>
               <div className="my-1.5">
                 <div className="flex items-baseline gap-1">
                   <span className="font-semibold text-xl sm:text-2xl text-conflict-danger">
                     {course.capacity - course.enrolled}
                   </span>
-                  <span className="text-[11px] text-text-muted">/ {course.capacity} 席</span>
+                  <span className="text-[0.6875rem] text-text-muted">/ {course.capacity} 席</span>
                 </div>
                 <div className="w-full bg-surface-container rounded-full h-1.5 mt-1.5 overflow-hidden">
                   <div
@@ -266,37 +266,37 @@ export const CourseDetailModal: React.FC<CourseDetailModalProps> = ({
                   ></div>
                 </div>
               </div>
-              <span className="text-[11px] text-text-muted">
+              <span className="text-[0.6875rem] text-text-muted">
                 {seatsLeft(course) === 0 ? '已額滿' : `本階段登記 ${registeredCount(course)} 人`}
               </span>
             </div>
 
             {/* Metric 2: Grade Stats */}
             <div className="bg-surface-card rounded-xl p-3.5 flex flex-col justify-between shadow-xs border border-border-subtle">
-              <span className="text-[11px] text-text-muted font-semibold">歷年平均</span>
+              <span className="text-[0.6875rem] text-text-muted font-semibold">歷年平均</span>
               <div className="my-1.5">
                 <div className="flex items-baseline gap-0.5">
                   <span className="font-semibold text-xl sm:text-2xl text-primary">{course.averageScore || 82.4}</span>
-                  <span className="text-[11px] text-text-muted">分</span>
+                  <span className="text-[0.6875rem] text-text-muted">分</span>
                 </div>
-                <p className="text-[11px] text-secondary font-semibold mt-0.5">
+                <p className="text-[0.6875rem] text-secondary font-semibold mt-0.5">
                   當率 {course.passRate ? (100 - course.passRate).toFixed(1) : 3.2}%
                 </p>
               </div>
-              <span className="text-[11px] text-text-muted">{gradingStyle(course)}</span>
+              <span className="text-[0.6875rem] text-text-muted">{gradingStyle(course)}</span>
             </div>
 
             {/* Metric 3: Student Ratings */}
             <div className="bg-surface-card rounded-xl p-3.5 flex flex-col justify-between shadow-xs border border-border-subtle">
-              <span className="text-[11px] text-text-muted font-semibold">學長姐評價</span>
+              <span className="text-[0.6875rem] text-text-muted font-semibold">學長姐評價</span>
               <div className="my-1.5">
                 <div className="flex items-baseline gap-1">
                   <span className="font-semibold text-xl sm:text-2xl text-primary">{course.rating.toFixed(1)}</span>
-                  <span className="text-[11px] text-text-muted">/ 5</span>
+                  <span className="text-[0.6875rem] text-text-muted">/ 5</span>
                 </div>
-                <div className="text-amber-500 text-[11px] mt-0.5">{starText(course.rating)}</div>
+                <div className="text-amber-500 text-[0.6875rem] mt-0.5">{starText(course.rating)}</div>
               </div>
-              <span className="text-[11px] text-text-muted">{course.ratingCount} 人評分</span>
+              <span className="text-[0.6875rem] text-text-muted">{course.ratingCount} 人評分</span>
             </div>
           </div>
 
@@ -331,13 +331,13 @@ export const CourseDetailModal: React.FC<CourseDetailModalProps> = ({
                 <div className="flex items-center justify-between pb-2.5 border-b border-border-subtle mb-3">
                   <div className="flex items-center gap-2">
                     <span className="w-8 h-8 rounded-xl bg-emerald-500/10 text-emerald-600 flex items-center justify-center font-semibold text-sm">
-                      <span className="material-symbols-outlined text-[20px]">eco</span>
+                      <span className="material-symbols-outlined text-[1.25rem]">eco</span>
                     </span>
                     <div>
                       <h4 className="font-medium text-xs sm:text-sm text-primary flex items-center gap-1.5 flex-wrap">
                         <span>本課程對應的 SDGs 目標</span>
                       </h4>
-                      <p className="text-[11px] text-text-muted">
+                      <p className="text-[0.6875rem] text-text-muted">
                         本校落實教育部與聯合國永續發展藍圖 (SDGs)，本門課已認列 {activeSdgsList.length} 項核心永續指標
                       </p>
                     </div>
@@ -357,7 +357,7 @@ export const CourseDetailModal: React.FC<CourseDetailModalProps> = ({
                         className="w-10 h-10 rounded-xl text-white flex items-center justify-center shrink-0 shadow-xs"
                         style={{ backgroundColor: item.color }}
                       >
-                        <span className="material-symbols-outlined text-[20px]">{item.icon}</span>
+                        <span className="material-symbols-outlined text-[1.25rem]">{item.icon}</span>
                       </div>
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center justify-between gap-1 mb-0.5">
@@ -365,8 +365,8 @@ export const CourseDetailModal: React.FC<CourseDetailModalProps> = ({
                             {item.code} {item.name}
                           </span>
                         </div>
-                        <span className="text-[11px] text-text-muted block font-mono">{item.enName}</span>
-                        <p className="text-[11px] text-text-secondary mt-1 line-clamp-2 leading-relaxed">
+                        <span className="text-[0.6875rem] text-text-muted block font-mono">{item.enName}</span>
+                        <p className="text-[0.6875rem] text-text-secondary mt-1 line-clamp-2 leading-relaxed">
                           {item.id === 3
                             ? '致力於提升全民健康與福祉，培育醫療照護、臨床技能與健康促進專業人才。'
                             : item.id === 4
@@ -393,13 +393,13 @@ export const CourseDetailModal: React.FC<CourseDetailModalProps> = ({
               <div className="flex items-center justify-between pb-2 border-b border-border-subtle">
                 <div className="flex items-center gap-2">
                   <span className="w-8 h-8 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
-                    <span className="material-symbols-outlined text-[20px]">psychology</span>
+                    <span className="material-symbols-outlined text-[1.25rem]">psychology</span>
                   </span>
                   <div>
                     <h4 className="font-medium text-xs sm:text-sm text-primary">
                       {course.department} 實施之科系所（專業）核心能力指標
                     </h4>
-                    <p className="text-[11px] text-text-muted">
+                    <p className="text-[0.6875rem] text-text-muted">
                       依教育部技職專業核心能力指標與校級五大素養評量
                     </p>
                   </div>
@@ -440,10 +440,10 @@ export const CourseDetailModal: React.FC<CourseDetailModalProps> = ({
               {course.officeHours && (
                 <div className="mt-4 p-3.5 rounded-xl bg-surface-container-low border border-border-subtle flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <span className="material-symbols-outlined text-[18px] text-primary">schedule</span>
+                    <span className="material-symbols-outlined text-[1.125rem] text-primary">schedule</span>
                     <div>
                       <span className="font-medium text-xs text-on-surface block">授課教師課後諮詢時間</span>
-                      <span className="text-[11px] text-text-muted">歡迎學生於諮詢時段至研究室研討課業或生涯輔導</span>
+                      <span className="text-[0.6875rem] text-text-muted">歡迎學生於諮詢時段至研究室研討課業或生涯輔導</span>
                     </div>
                   </div>
                   <span className="px-3 py-1 rounded-lg bg-surface-card text-xs font-medium text-primary border border-border-subtle">
@@ -459,7 +459,7 @@ export const CourseDetailModal: React.FC<CourseDetailModalProps> = ({
             <div className="space-y-4 text-xs animate-in fade-in">
               <div className="bg-surface-card rounded-2xl p-4 shadow-sm border border-border-subtle">
                 <div className="flex items-center gap-1.5 mb-1.5 text-primary font-medium text-xs sm:text-sm">
-                  <span className="material-symbols-outlined text-[18px] text-clinical-purple">clinical_notes</span>
+                  <span className="material-symbols-outlined text-[1.125rem] text-clinical-purple">clinical_notes</span>
                   <span>教學核心目標與 OSCE 規劃</span>
                 </div>
                 <p className="text-xs text-text-secondary leading-relaxed">
@@ -471,7 +471,7 @@ export const CourseDetailModal: React.FC<CourseDetailModalProps> = ({
               <div className="bg-surface-card rounded-2xl p-4 shadow-sm border border-border-subtle">
                 <div className="flex items-center justify-between mb-3">
                   <h4 className="font-medium text-xs sm:text-sm text-primary">學期週次進度摘要</h4>
-                  <span className="text-[11px] text-text-muted">共 18 週課程</span>
+                  <span className="text-[0.6875rem] text-text-muted">共 18 週課程</span>
                 </div>
 
                 <div className="space-y-2.5">
@@ -483,17 +483,17 @@ export const CourseDetailModal: React.FC<CourseDetailModalProps> = ({
                   ]).map((w, idx) => (
                     <div key={idx} className="p-3 rounded-xl bg-surface-container-low flex items-start gap-3 border border-border-subtle">
                       <div className="w-10 h-10 rounded-lg bg-surface-container-high text-primary flex flex-col items-center justify-center shrink-0">
-                        <span className="text-[11px] font-semibold text-text-muted">W</span>
+                        <span className="text-[0.6875rem] font-semibold text-text-muted">W</span>
                         <span className="font-medium text-xs leading-none">{w.week}</span>
                       </div>
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-1.5 mb-1">
-                          <span className="px-1.5 py-0.2 rounded bg-primary-fixed text-primary text-[11px] font-semibold">
+                          <span className="px-1.5 py-0.2 rounded bg-primary-fixed text-primary text-[0.6875rem] font-semibold">
                             {w.tag}
                           </span>
                         </div>
                         <h5 className="font-medium text-xs text-on-surface truncate">{w.title}</h5>
-                        <p className="text-[11px] text-text-secondary mt-0.5 line-clamp-2">{w.desc}</p>
+                        <p className="text-[0.6875rem] text-text-secondary mt-0.5 line-clamp-2">{w.desc}</p>
                       </div>
                     </div>
                   ))}
@@ -522,13 +522,13 @@ export const CourseDetailModal: React.FC<CourseDetailModalProps> = ({
                     <div className="w-full bg-surface-container rounded-full h-2.5 overflow-hidden">
                       <div className={`${g.color} h-full rounded-full`} style={{ width: `${g.percent}%` }}></div>
                     </div>
-                    <span className="text-[11px] text-text-muted mt-1 block">{g.desc}</span>
+                    <span className="text-[0.6875rem] text-text-muted mt-1 block">{g.desc}</span>
                   </div>
                 ))}
               </div>
 
               <div className="p-3 rounded-xl bg-surface-container-low flex items-start gap-2 text-text-secondary mt-2 border border-border-subtle">
-                <span className="material-symbols-outlined text-[16px] text-primary shrink-0 mt-0.5">info</span>
+                <span className="material-symbols-outlined text-[1rem] text-primary shrink-0 mt-0.5">info</span>
                 <span>注意：期末 OSCE 技術考成績未達 60 分者，須於學期末第 18 週統一參加臨床技術輔導補測。</span>
               </div>
             </div>
@@ -538,10 +538,10 @@ export const CourseDetailModal: React.FC<CourseDetailModalProps> = ({
           {activeTab === 'prereq' && (
             <div className="bg-surface-card rounded-2xl p-4 sm:p-5 shadow-sm border border-border-subtle space-y-3 text-xs animate-in fade-in">
               <div className="flex items-center gap-1.5 text-primary font-medium text-xs sm:text-sm">
-                <span className="material-symbols-outlined text-[18px] text-general-sky">shield</span>
+                <span className="material-symbols-outlined text-[1.125rem] text-general-sky">shield</span>
                 <span>先修科目檢核狀態</span>
               </div>
-              <p className="text-[11px] text-text-muted">
+              <p className="text-[0.6875rem] text-text-muted">
                 系統已自動比對您在教務處修課歷史，您的擋修判定結果如下：
               </p>
 
@@ -553,10 +553,10 @@ export const CourseDetailModal: React.FC<CourseDetailModalProps> = ({
                     </div>
                     <div>
                       <h5 className="font-medium text-xs text-on-surface">解剖生理學 (含實驗)</h5>
-                      <span className="text-[11px] text-text-muted">112-1 • 必修 4.0 學分</span>
+                      <span className="text-[0.6875rem] text-text-muted">112-1 • 必修 4.0 學分</span>
                     </div>
                   </div>
-                  <span className="px-2 py-0.5 rounded bg-secondary/10 text-secondary font-semibold text-[11px]">
+                  <span className="px-2 py-0.5 rounded bg-secondary/10 text-secondary font-semibold text-[0.6875rem]">
                     已通過 (86分)
                   </span>
                 </div>
@@ -568,17 +568,17 @@ export const CourseDetailModal: React.FC<CourseDetailModalProps> = ({
                     </div>
                     <div>
                       <h5 className="font-medium text-xs text-on-surface">基本護理學及實習</h5>
-                      <span className="text-[11px] text-text-muted">112-2 • 必修 5.0 學分</span>
+                      <span className="text-[0.6875rem] text-text-muted">112-2 • 必修 5.0 學分</span>
                     </div>
                   </div>
-                  <span className="px-2 py-0.5 rounded bg-secondary/10 text-secondary font-semibold text-[11px]">
+                  <span className="px-2 py-0.5 rounded bg-secondary/10 text-secondary font-semibold text-[0.6875rem]">
                     已通過 (89分)
                   </span>
                 </div>
               </div>
 
               <div className="p-3 rounded-xl bg-secondary-container/30 flex items-center gap-2 text-on-secondary-container font-semibold mt-2">
-                <span className="material-symbols-outlined text-[18px] text-secondary">verified</span>
+                <span className="material-symbols-outlined text-[1.125rem] text-secondary">verified</span>
                 <span>先修條件全部吻合，您具備本課程合法加選資格</span>
               </div>
             </div>
@@ -591,9 +591,9 @@ export const CourseDetailModal: React.FC<CourseDetailModalProps> = ({
                 <div className="text-center flex flex-col items-center">
                   <span className="font-semibold text-3xl text-primary leading-none">{course.rating.toFixed(1)}</span>
                   <div className="flex text-amber-500 text-xs my-1">{starText(course.rating)}</div>
-                  <span className="text-[11px] text-text-muted">{course.ratingCount} 人評分</span>
+                  <span className="text-[0.6875rem] text-text-muted">{course.ratingCount} 人評分</span>
                 </div>
-                <dl className="flex-1 grid grid-cols-2 gap-x-4 gap-y-2 text-[11px]">
+                <dl className="flex-1 grid grid-cols-2 gap-x-4 gap-y-2 text-[0.6875rem]">
                   <div>
                     <dt className="text-text-muted">本系學長姐修過</dt>
                     <dd className="font-semibold text-on-surface">{seniorsTaken(course)} 人</dd>
@@ -621,7 +621,7 @@ export const CourseDetailModal: React.FC<CourseDetailModalProps> = ({
                         <span className="font-medium text-xs text-on-surface">{rev.author}</span>
                         <span className="text-amber-500 text-xs">{starText(rev.rating)}</span>
                       </div>
-                      <span className="text-[11px] text-text-muted">{rev.semester} 修習</span>
+                      <span className="text-[0.6875rem] text-text-muted">{rev.semester} 修習</span>
                       <p className="text-xs text-text-secondary mt-1 leading-relaxed">{rev.content}</p>
                     </div>
                   ))
@@ -645,7 +645,7 @@ export const CourseDetailModal: React.FC<CourseDetailModalProps> = ({
                     e.currentTarget.style.display = 'none';
                   }}
                 />
-                <span className="material-symbols-outlined text-primary text-[24px] absolute pointer-events-none">
+                <span className="material-symbols-outlined text-primary text-[1.5rem] absolute pointer-events-none">
                   menu_book
                 </span>
               </div>
@@ -653,14 +653,14 @@ export const CourseDetailModal: React.FC<CourseDetailModalProps> = ({
                 <h5 className="font-semibold text-on-surface line-clamp-1">
                   {course.syllabus?.textbook?.title || "Brunner & Suddarth's Textbook of Medical-Surgical Nursing"}
                 </h5>
-                <p className="text-[11px] text-text-muted mt-0.5">
+                <p className="text-[0.6875rem] text-text-muted mt-0.5">
                   {course.syllabus?.textbook?.edition || '15th Edition • Wolters Kluwer'}
                 </p>
                 <div className="flex items-center gap-2 mt-2">
-                  <span className="px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container text-[11px] font-semibold">
+                  <span className="px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container text-[0.6875rem] font-semibold">
                     圖書館有紙本 4 冊
                   </span>
-                  <span className="px-2 py-0.5 rounded-full bg-primary-fixed text-primary text-[11px] font-semibold">
+                  <span className="px-2 py-0.5 rounded-full bg-primary-fixed text-primary text-[0.6875rem] font-semibold">
                     電子書在庫
                   </span>
                 </div>
@@ -673,13 +673,13 @@ export const CourseDetailModal: React.FC<CourseDetailModalProps> = ({
             <div className="flex items-center justify-between pb-3 border-b border-border-subtle mb-3">
               <div className="flex items-center gap-2">
                 <span className="w-8 h-8 rounded-xl bg-emerald-500/10 text-emerald-600 flex items-center justify-center font-semibold text-sm shrink-0">
-                  <span className="material-symbols-outlined text-[20px]">eco</span>
+                  <span className="material-symbols-outlined text-[1.25rem]">eco</span>
                 </span>
                 <div>
                   <h4 className="font-medium text-xs sm:text-sm text-primary flex items-center gap-1.5 flex-wrap">
                     <span>SDGs 目標</span>
                   </h4>
-                  <p className="text-[11px] text-text-muted mt-0.5">
+                  <p className="text-[0.6875rem] text-text-muted mt-0.5">
                     本校培育具備永續發展關懷之專業人才，本課程已通過校級永續指標對應檢核
                   </p>
                 </div>
@@ -716,7 +716,7 @@ export const CourseDetailModal: React.FC<CourseDetailModalProps> = ({
                     }`}
                   >
                     <span
-                      className={`w-4 h-4 rounded flex items-center justify-center text-[12px] shrink-0 ${
+                      className={`w-4 h-4 rounded flex items-center justify-center text-[0.75rem] shrink-0 ${
                         isChecked
                           ? 'bg-emerald-600 text-white font-semibold'
                           : 'border border-border-subtle bg-white text-transparent'
@@ -740,18 +740,18 @@ export const CourseDetailModal: React.FC<CourseDetailModalProps> = ({
           <div className="flex items-center justify-between text-xs flex-wrap gap-1">
             {hasConflict ? (
               <div className="flex items-center gap-1.5 text-rose-600 font-semibold min-w-0">
-                <span className="material-symbols-outlined text-[16px] shrink-0">warning</span>
+                <span className="material-symbols-outlined text-[1rem] shrink-0">warning</span>
                 <span className="truncate">
                   與《{conflictCourses.map(c => c.name).join('、')}》時段衝突（週{['一','二','三','四','五','六','日'][course.day! - 1]} 第{course.periods?.join(',')}節）
                 </span>
               </div>
             ) : (
               <div className="flex items-center gap-1.5 text-secondary font-semibold">
-                <span className="material-symbols-outlined text-[16px]">verified</span>
+                <span className="material-symbols-outlined text-[1rem]">verified</span>
                 <span>與目前課表、預選清單不衝堂</span>
               </div>
             )}
-            <span className={`text-[11px] font-semibold shrink-0 ${hasConflict ? 'text-rose-600' : 'text-text-muted'}`}>
+            <span className={`text-[0.6875rem] font-semibold shrink-0 ${hasConflict ? 'text-rose-600' : 'text-text-muted'}`}>
               {hasConflict ? '時段重疊衝突' : '時段空檔正常'}
             </span>
           </div>
@@ -760,7 +760,7 @@ export const CourseDetailModal: React.FC<CourseDetailModalProps> = ({
             {isInSchedule ? (
             <>
               <div className="flex-1 py-3 rounded-xl bg-secondary/10 text-secondary border border-secondary/30 font-medium text-xs sm:text-sm flex items-center justify-center gap-2">
-                <span className="material-symbols-outlined text-[18px]">event_available</span>
+                <span className="material-symbols-outlined text-[1.125rem]">event_available</span>
                 <span>已選上，在您的課表中</span>
               </div>
               {onDropCourse && (
@@ -771,7 +771,7 @@ export const CourseDetailModal: React.FC<CourseDetailModalProps> = ({
                   }}
                   className="px-4 py-3 rounded-xl border border-border-subtle text-text-secondary hover:text-conflict-danger hover:border-red-200 hover:bg-red-50 font-medium text-xs sm:text-sm flex items-center gap-1.5"
                 >
-                  <span className="material-symbols-outlined text-[18px]">remove_circle</span>
+                  <span className="material-symbols-outlined text-[1.125rem]">remove_circle</span>
                   退選
                 </button>
               )}
@@ -783,7 +783,7 @@ export const CourseDetailModal: React.FC<CourseDetailModalProps> = ({
                 waitlistEntry ? 'bg-amber-50 text-amber-800 border border-amber-300' : 'bg-amber-600 text-white hover:bg-amber-700'
               }`}
             >
-              <span className="material-symbols-outlined text-[18px]">{waitlistEntry ? 'hourglass_top' : 'group_add'}</span>
+              <span className="material-symbols-outlined text-[1.125rem]">{waitlistEntry ? 'hourglass_top' : 'group_add'}</span>
               <span>
                 {waitlistEntry
                   ? `候補中・第 ${waitlistEntry.ahead + 1} 位（點擊取消候補）`
@@ -797,7 +797,7 @@ export const CourseDetailModal: React.FC<CourseDetailModalProps> = ({
                 isInCart ? 'bg-secondary text-white' : 'bg-primary text-white hover:bg-primary-container'
               }`}
             >
-              <span className="material-symbols-outlined text-[18px]">
+              <span className="material-symbols-outlined text-[1.125rem]">
                 {isInCart ? 'check_circle' : 'add_circle'}
               </span>
               <span>{isInCart ? '已在模擬課表中 (點擊移出)' : '加入選課模擬車'}</span>

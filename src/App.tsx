@@ -23,6 +23,11 @@ import { AllocationResult, allocate, findConflicts, seatsLeft } from './lib/sche
 import { CampusMapModal } from './components/CampusMapModal';
 import { BackfillResult, BackfillResultModal } from './components/BackfillResultModal';
 import { backfillBlock, blockText, initialAhead } from './lib/waitlist';
+import { DisplaySettingsModal } from './components/DisplaySettingsModal';
+import { ShareScheduleModal } from './components/ShareScheduleModal';
+import { SharedScheduleModal } from './components/SharedScheduleModal';
+import { DisplayPrefs, applyDisplayPrefs, isDarkTheme, loadDisplayPrefs, saveDisplayPrefs, watchSystemTheme } from './lib/display';
+import { SharedSchedule, clearShareHash, parseShareHash } from './lib/shareSchedule';
 
 /**
  * 資料版本：修改 src/data 內的預設資料後請一併更新，
@@ -180,6 +185,39 @@ export default function App() {
     setToastMessage(msg);
     window.clearTimeout(toastTimer.current);
     toastTimer.current = window.setTimeout(() => setToastMessage(null), 3200);
+  };
+
+  // 顯示設定：深色模式與字級
+  const [displayPrefs, setDisplayPrefs] = useState<DisplayPrefs>(loadDisplayPrefs);
+  const [isDisplayOpen, setIsDisplayOpen] = useState(false);
+  const displayRef = useRef(displayPrefs);
+  displayRef.current = displayPrefs;
+  useEffect(() => {
+    applyDisplayPrefs(displayPrefs);
+    saveDisplayPrefs(displayPrefs);
+  }, [displayPrefs]);
+  useEffect(() => watchSystemTheme(() => displayRef.current), []);
+
+  // 分享課表：自己分享的視窗，以及打開同學連結（網址 #share=…）時的檢視
+  const [isShareOpen, setIsShareOpen] = useState(false);
+  const [sharedSchedule, setSharedSchedule] = useState<SharedSchedule | null>(() => parseShareHash(window.location.hash));
+  useEffect(() => {
+    const onHash = () => {
+      const parsed = parseShareHash(window.location.hash);
+      if (parsed) setSharedSchedule(parsed);
+    };
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, []);
+  const closeShared = () => {
+    setSharedSchedule(null);
+    clearShareHash();
+  };
+  const handleAddSharedToCart = (ids: string[]) => {
+    const fresh = ids.filter(id => !cart.includes(id) && !scheduleIds.includes(id));
+    if (fresh.length === 0) return;
+    setCart([...cart, ...fresh]);
+    showToast(fresh.length === 1 ? '已加入預選' : `已把 ${fresh.length} 門課加入預選`);
   };
 
   // 從畢業審查跳到選課頁時要預先套用的修別篩選；手動切換分頁時清除
@@ -453,6 +491,8 @@ export default function App() {
           onOpenUserProfile={() => setIsUserProfileModalOpen(true)}
           onQuickSwitchRole={handleQuickSwitchRole}
           onLogout={handleLogout}
+          onOpenDisplaySettings={() => setIsDisplayOpen(true)}
+          isDark={isDarkTheme(displayPrefs.theme)}
         />
 
         {/* Content View Container */}
@@ -520,6 +560,7 @@ export default function App() {
               cart={cart}
               favorites={favorites}
               compact={deviceMode === 'mobile'}
+              onShareSchedule={() => setIsShareOpen(true)}
               initialCategory={pendingCategory}
               onToggleCart={handleToggleCart}
               onReorderCart={setCart}
@@ -632,6 +673,20 @@ export default function App() {
           deviceMode={deviceMode}
         />
 
+        {/* 同學分享的課表（放在課程詳情之前，點課名開的詳情才會疊在上面） */}
+        {sharedSchedule && (
+          <SharedScheduleModal
+            shared={sharedSchedule}
+            courses={courses}
+            myScheduleIds={scheduleIds}
+            myCartIds={cart}
+            canAdd={currentUser?.role !== 'admin'}
+            onAddToCart={handleAddSharedToCart}
+            onViewCourseDetail={course => setInspectingCourse(course)}
+            onClose={closeShared}
+          />
+        )}
+
         {/* Course Detailed Inspector Modal */}
         {inspectingCourse && (
           <CourseDetailModal
@@ -703,12 +758,27 @@ export default function App() {
           />
         )}
 
+        {isDisplayOpen && (
+          <DisplaySettingsModal prefs={displayPrefs} onChange={setDisplayPrefs} onClose={() => setIsDisplayOpen(false)} />
+        )}
+
+        {isShareOpen && (
+          <ShareScheduleModal
+            defaultName={currentUser?.role === 'student' ? currentUser.name : ''}
+            scheduleCourses={scheduleCourses}
+            cartCourses={courses.filter(c => cart.includes(c.id) && !scheduleIds.includes(c.id))}
+            onClose={() => setIsShareOpen(false)}
+            showToast={showToast}
+          />
+        )}
+
+
         {backfillResult && <BackfillResultModal result={backfillResult} onClose={() => setBackfillResult(null)} />}
 
         {/* Global Toast Notification */}
         {toastMessage && (
           <div className="fixed top-20 left-1/2 -translate-x-1/2 z-[70] bg-inverse-surface text-inverse-on-surface px-5 py-2.5 rounded-full shadow-2xl font-medium text-xs sm:text-sm flex items-center gap-2 animate-in fade-in slide-in-from-top-2 border border-white/10">
-            <span className="material-symbols-outlined text-[18px] text-secondary-fixed">check_circle</span>
+            <span className="material-symbols-outlined text-[1.125rem] text-secondary-fixed">check_circle</span>
             <span>{toastMessage}</span>
           </div>
         )}

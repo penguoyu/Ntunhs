@@ -97,7 +97,7 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
             <div>
               <div className="flex items-center gap-2">
                 <h3 className="font-semibold text-xl text-white">{currentUser.name}</h3>
-                <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold shadow-xs ${
+                <span className={`px-2.5 py-0.5 rounded-full text-[0.6875rem] font-semibold shadow-xs ${
                   currentUser.role === 'admin'
                     ? 'bg-amber-400 text-amber-950'
                     : 'bg-emerald-400 text-emerald-950'
@@ -114,7 +114,7 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
             onClick={onClose}
             className="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white transition-colors relative z-10"
           >
-            <span className="material-symbols-outlined text-[18px]">close</span>
+            <span className="material-symbols-outlined text-[1.125rem]">close</span>
           </button>
         </div>
 
@@ -128,7 +128,7 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
                 : 'border-transparent text-text-muted hover:text-on-surface'
             }`}
           >
-            <span className="material-symbols-outlined text-[18px]">person</span>
+            <span className="material-symbols-outlined text-[1.125rem]">person</span>
             <span>基本帳號資料</span>
           </button>
           <button
@@ -139,7 +139,7 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
                 : 'border-transparent text-text-muted hover:text-on-surface'
             }`}
           >
-            <span className="material-symbols-outlined text-[18px]">security</span>
+            <span className="material-symbols-outlined text-[1.125rem]">security</span>
             <span>密碼與安全</span>
           </button>
           <button
@@ -150,7 +150,7 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
                 : 'border-transparent text-text-muted hover:text-on-surface'
             }`}
           >
-            <span className="material-symbols-outlined text-[18px]">history</span>
+            <span className="material-symbols-outlined text-[1.125rem]">history</span>
             <span>系統登入紀錄</span>
           </button>
         </div>
@@ -247,7 +247,7 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
                     }}
                     className="px-3.5 py-2.5 rounded-xl border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-medium transition flex items-center gap-1.5"
                   >
-                    <span className="material-symbols-outlined text-[16px]">logout</span>
+                    <span className="material-symbols-outlined text-[1rem]">logout</span>
                     <span>登出此帳號</span>
                   </button>
                 ) : (
@@ -265,7 +265,7 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
                     type="submit"
                     className="px-5 py-2.5 rounded-xl bg-primary text-white font-medium text-xs shadow-sm hover:bg-primary-container active:scale-95 transition flex items-center gap-1.5"
                   >
-                    <span className="material-symbols-outlined text-[16px]">save</span>
+                    <span className="material-symbols-outlined text-[1rem]">save</span>
                     <span>儲存個人設定</span>
                   </button>
                 </div>
@@ -324,7 +324,7 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
                   type="submit"
                   className="px-5 py-2.5 rounded-xl bg-primary text-white font-medium text-xs shadow-sm hover:bg-primary-container active:scale-95 transition flex items-center gap-1.5"
                 >
-                  <span className="material-symbols-outlined text-[16px]">lock_reset</span>
+                  <span className="material-symbols-outlined text-[1rem]">lock_reset</span>
                   <span>變更並更新密碼</span>
                 </button>
               </div>
@@ -339,25 +339,25 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
               <div className="space-y-2">
                 <div className="p-3 rounded-xl bg-surface-container-low border border-border-subtle flex items-center justify-between text-xs">
                   <div className="flex items-center gap-2.5">
-                    <span className="material-symbols-outlined text-secondary text-[18px]">devices</span>
+                    <span className="material-symbols-outlined text-secondary text-[1.125rem]">devices</span>
                     <div>
                       <div className="font-semibold text-on-surface">目前裝置（Web 瀏覽器）</div>
-                      <div className="text-text-muted font-mono text-[11px]">IP: 140.131.110.88 (石牌校本部)</div>
+                      <div className="text-text-muted font-mono text-[0.6875rem]">IP: 140.131.110.88 (石牌校本部)</div>
                     </div>
                   </div>
-                  <span className="px-2 py-0.5 rounded-full bg-secondary/10 text-secondary font-semibold text-[11px]">
+                  <span className="px-2 py-0.5 rounded-full bg-secondary/10 text-secondary font-semibold text-[0.6875rem]">
                     連線中
                   </span>
                 </div>
                 <div className="p-3 rounded-xl bg-surface-container-low border border-border-subtle flex items-center justify-between text-xs">
                   <div className="flex items-center gap-2.5">
-                    <span className="material-symbols-outlined text-text-muted text-[18px]">smartphone</span>
+                    <span className="material-symbols-outlined text-text-muted text-[1.125rem]">smartphone</span>
                     <div>
                       <div className="font-semibold text-on-surface">北護行動 App (iOS)</div>
-                      <div className="text-text-muted font-mono text-[11px]">IP: 211.20.14.92 • 2026-10-01 19:40</div>
+                      <div className="text-text-muted font-mono text-[0.6875rem]">IP: 211.20.14.92 • 2026-10-01 19:40</div>
                     </div>
                   </div>
-                  <span className="text-text-muted text-[11px]">已登出</span>
+                  <span className="text-text-muted text-[0.6875rem]">已登出</span>
                 </div>
               </div>
             </div>

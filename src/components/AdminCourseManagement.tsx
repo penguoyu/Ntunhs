@@ -257,7 +257,7 @@ export const AdminCourseManagement: React.FC<AdminCourseManagementProps> = ({
         <div>
           <div className="flex items-center gap-2">
             <span className="px-2.5 py-0.5 rounded-full bg-primary/10 text-primary text-xs font-medium flex items-center gap-1">
-              <span className="material-symbols-outlined text-[16px]">admin_panel_settings</span>
+              <span className="material-symbols-outlined text-[1rem]">admin_panel_settings</span>
               <span>課務管理工作台</span>
             </span>
             <span className="text-text-muted text-xs">•</span>
@@ -276,7 +276,7 @@ export const AdminCourseManagement: React.FC<AdminCourseManagementProps> = ({
             onClick={openAddModal}
             className="px-5 py-2.5 rounded-xl bg-primary text-white font-semibold text-sm shadow-md hover:bg-primary-container active:scale-95 transition flex items-center gap-2"
           >
-            <span className="material-symbols-outlined text-[20px]">add_circle</span>
+            <span className="material-symbols-outlined text-[1.25rem]">add_circle</span>
             <span>新增開課科目</span>
           </button>
         </div>
@@ -286,7 +286,7 @@ export const AdminCourseManagement: React.FC<AdminCourseManagementProps> = ({
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
         <div className="p-4 rounded-2xl bg-surface-card border border-border-subtle shadow-xs flex items-center gap-3.5">
           <div className="w-12 h-12 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
-            <span className="material-symbols-outlined text-[26px]">library_books</span>
+            <span className="material-symbols-outlined text-[1.625rem]">library_books</span>
           </div>
           <div>
             <div className="text-xs text-text-muted">開課總門數</div>
@@ -296,7 +296,7 @@ export const AdminCourseManagement: React.FC<AdminCourseManagementProps> = ({
 
         <div className="p-4 rounded-2xl bg-surface-card border border-border-subtle shadow-xs flex items-center gap-3.5">
           <div className="w-12 h-12 rounded-xl bg-secondary/10 text-secondary flex items-center justify-center">
-            <span className="material-symbols-outlined text-[26px]">group</span>
+            <span className="material-symbols-outlined text-[1.625rem]">group</span>
           </div>
           <div>
             <div className="text-xs text-text-muted">總開課名額 (容量)</div>
@@ -308,7 +308,7 @@ export const AdminCourseManagement: React.FC<AdminCourseManagementProps> = ({
 
         <div className="p-4 rounded-2xl bg-surface-card border border-border-subtle shadow-xs flex items-center gap-3.5">
           <div className="w-12 h-12 rounded-xl bg-amber-500/10 text-amber-600 flex items-center justify-center">
-            <span className="material-symbols-outlined text-[26px]">how_to_reg</span>
+            <span className="material-symbols-outlined text-[1.625rem]">how_to_reg</span>
           </div>
           <div>
             <div className="text-xs text-text-muted">預選中選總人次</div>
@@ -320,7 +320,7 @@ export const AdminCourseManagement: React.FC<AdminCourseManagementProps> = ({
 
         <div className="p-4 rounded-2xl bg-surface-card border border-border-subtle shadow-xs flex items-center gap-3.5">
           <div className="w-12 h-12 rounded-xl bg-indigo-500/10 text-indigo-600 flex items-center justify-center">
-            <span className="material-symbols-outlined text-[26px]">translate</span>
+            <span className="material-symbols-outlined text-[1.625rem]">translate</span>
           </div>
           <div>
             <div className="text-xs text-text-muted">全英語 EMI 課程</div>
@@ -335,7 +335,7 @@ export const AdminCourseManagement: React.FC<AdminCourseManagementProps> = ({
       <div className="bg-surface-card rounded-2xl p-4 shadow-xs border border-border-subtle mb-6 flex flex-col md:flex-row items-center justify-between gap-4">
         {/* Search Input */}
         <div className="relative w-full md:w-96">
-          <span className="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-[20px] text-text-muted">
+          <span className="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-[1.25rem] text-text-muted">
             search
           </span>
           <input
@@ -396,7 +396,7 @@ export const AdminCourseManagement: React.FC<AdminCourseManagementProps> = ({
               }`}
               title="卡片檢視 (適合手機)"
             >
-              <span className="material-symbols-outlined text-[16px]">grid_view</span>
+              <span className="material-symbols-outlined text-[1rem]">grid_view</span>
               <span>卡片</span>
             </button>
             <button
@@ -408,7 +408,7 @@ export const AdminCourseManagement: React.FC<AdminCourseManagementProps> = ({
               }`}
               title="表格檢視"
             >
-              <span className="material-symbols-outlined text-[16px]">table_rows</span>
+              <span className="material-symbols-outlined text-[1rem]">table_rows</span>
               <span>表格</span>
             </button>
           </div>
@@ -431,7 +431,7 @@ export const AdminCourseManagement: React.FC<AdminCourseManagementProps> = ({
                       <span className="px-2 py-0.5 rounded text-xs font-mono font-medium bg-primary/10 text-primary">
                         {course.id}
                       </span>
-                      <span className={`px-2 py-0.5 rounded-full text-[11px] font-semibold ${
+                      <span className={`px-2 py-0.5 rounded-full text-[0.6875rem] font-semibold ${
                         course.category.includes('必修')
                           ? 'bg-rose-100 text-rose-800'
                           : course.category === '博雅通識'
@@ -441,7 +441,7 @@ export const AdminCourseManagement: React.FC<AdminCourseManagementProps> = ({
                         {course.category} {course.credits}學分
                       </span>
                       {course.isEMI && (
-                        <span className="px-1.5 py-0.2 rounded text-[11px] bg-indigo-100 text-indigo-800 font-semibold">
+                        <span className="px-1.5 py-0.2 rounded text-[0.6875rem] bg-indigo-100 text-indigo-800 font-semibold">
                           EMI
                         </span>
                       )}
@@ -461,33 +461,33 @@ export const AdminCourseManagement: React.FC<AdminCourseManagementProps> = ({
                       className="w-8 h-8 rounded-lg bg-surface-container hover:bg-primary/10 text-primary flex items-center justify-center transition-colors"
                       title="編輯此課程"
                     >
-                      <span className="material-symbols-outlined text-[18px]">edit</span>
+                      <span className="material-symbols-outlined text-[1.125rem]">edit</span>
                     </button>
                     <button
                       onClick={() => setDeletingCourse(course)}
                       className="w-8 h-8 rounded-lg bg-surface-container hover:bg-rose-100 text-rose-600 flex items-center justify-center transition-colors"
                       title="刪除此課程"
                     >
-                      <span className="material-symbols-outlined text-[18px]">delete</span>
+                      <span className="material-symbols-outlined text-[1.125rem]">delete</span>
                     </button>
                   </div>
                 </div>
 
                 <div className="grid grid-cols-2 gap-2 text-xs bg-surface-container-low p-2.5 rounded-xl text-on-surface-variant">
                   <div>
-                    <span className="text-text-muted text-[11px] block">開課單位</span>
+                    <span className="text-text-muted text-[0.6875rem] block">開課單位</span>
                     <span className="font-semibold truncate block">{course.department}</span>
                   </div>
                   <div>
-                    <span className="text-text-muted text-[11px] block">授課教師</span>
+                    <span className="text-text-muted text-[0.6875rem] block">授課教師</span>
                     <span className="font-semibold truncate block">{course.teacher}</span>
                   </div>
                   <div>
-                    <span className="text-text-muted text-[11px] block">時段</span>
+                    <span className="text-text-muted text-[0.6875rem] block">時段</span>
                     <span className="font-semibold truncate block">{course.timeStr}</span>
                   </div>
                   <div>
-                    <span className="text-text-muted text-[11px] block">教室</span>
+                    <span className="text-text-muted text-[0.6875rem] block">教室</span>
                     <span className="font-semibold truncate block">{course.location}</span>
                   </div>
                 </div>
@@ -497,14 +497,14 @@ export const AdminCourseManagement: React.FC<AdminCourseManagementProps> = ({
                     <span className="font-semibold font-mono">
                       {course.enrolled} / {course.capacity} 席
                     </span>
-                    <span className="text-[11px] text-text-muted">({fillPercent}%)</span>
+                    <span className="text-[0.6875rem] text-text-muted">({fillPercent}%)</span>
                   </div>
                   <button
                     onClick={() => onViewCourseDetail(course)}
                     className="text-primary font-medium hover:underline flex items-center gap-0.5 text-xs"
                   >
                     <span>大綱與評分</span>
-                    <span className="material-symbols-outlined text-[14px]">arrow_forward</span>
+                    <span className="material-symbols-outlined text-[0.875rem]">arrow_forward</span>
                   </button>
                 </div>
               </div>
@@ -536,12 +536,12 @@ export const AdminCourseManagement: React.FC<AdminCourseManagementProps> = ({
                         <div className="flex items-center gap-1.5">
                           <span>{course.id}</span>
                           {course.isEMI && (
-                            <span className="px-1.5 py-0.5 rounded text-[11px] bg-indigo-100 text-indigo-800 font-semibold">
+                            <span className="px-1.5 py-0.5 rounded text-[0.6875rem] bg-indigo-100 text-indigo-800 font-semibold">
                               EMI
                             </span>
                           )}
                         </div>
-                        <div className="text-[11px] text-text-muted font-normal">{course.code}</div>
+                        <div className="text-[0.6875rem] text-text-muted font-normal">{course.code}</div>
                       </td>
 
                       <td className="py-3.5 px-4">
@@ -551,18 +551,18 @@ export const AdminCourseManagement: React.FC<AdminCourseManagementProps> = ({
                         >
                           {course.name}
                         </button>
-                        <div className="text-[11px] text-text-muted truncate max-w-xs">
+                        <div className="text-[0.6875rem] text-text-muted truncate max-w-xs">
                           {course.englishName}
                         </div>
                       </td>
 
                       <td className="py-3.5 px-4">
                         <div className="font-semibold text-on-surface">{course.department}</div>
-                        <div className="text-[11px] text-text-muted">{course.college}</div>
+                        <div className="text-[0.6875rem] text-text-muted">{course.college}</div>
                       </td>
 
                       <td className="py-3.5 px-4">
-                        <span className={`px-2 py-0.5 rounded-full text-[11px] font-semibold ${
+                        <span className={`px-2 py-0.5 rounded-full text-[0.6875rem] font-semibold ${
                           course.category.includes('必修')
                             ? 'bg-rose-100 text-rose-800'
                             : course.category === '博雅通識'
@@ -571,7 +571,7 @@ export const AdminCourseManagement: React.FC<AdminCourseManagementProps> = ({
                         }`}>
                           {course.category}
                         </span>
-                        <div className="text-[11px] text-text-muted mt-1">{course.credits} 學分</div>
+                        <div className="text-[0.6875rem] text-text-muted mt-1">{course.credits} 學分</div>
                       </td>
 
                       <td className="py-3.5 px-4 font-semibold text-on-surface">
@@ -580,7 +580,7 @@ export const AdminCourseManagement: React.FC<AdminCourseManagementProps> = ({
 
                       <td className="py-3.5 px-4">
                         <div className="font-semibold text-on-surface">{course.timeStr}</div>
-                        <div className="text-[11px] text-text-muted">{course.location}</div>
+                        <div className="text-[0.6875rem] text-text-muted">{course.location}</div>
                       </td>
 
                       <td className="py-3.5 px-4">
@@ -588,7 +588,7 @@ export const AdminCourseManagement: React.FC<AdminCourseManagementProps> = ({
                           <span className="font-semibold font-mono">
                             {course.enrolled} / {course.capacity}
                           </span>
-                          <span className="text-[11px] text-text-muted">({fillPercent}%)</span>
+                          <span className="text-[0.6875rem] text-text-muted">({fillPercent}%)</span>
                         </div>
                         <div className="w-20 h-1.5 rounded-full bg-border-subtle mt-1 overflow-hidden">
                           <div
@@ -611,14 +611,14 @@ export const AdminCourseManagement: React.FC<AdminCourseManagementProps> = ({
                             className="p-1.5 rounded-lg hover:bg-primary/10 text-primary transition-colors"
                             title="修改課程資料"
                           >
-                            <span className="material-symbols-outlined text-[18px]">edit</span>
+                            <span className="material-symbols-outlined text-[1.125rem]">edit</span>
                           </button>
                           <button
                             onClick={() => setDeletingCourse(course)}
                             className="p-1.5 rounded-lg hover:bg-rose-100 text-rose-600 transition-colors"
                             title="刪除此課程"
                           >
-                            <span className="material-symbols-outlined text-[18px]">delete</span>
+                            <span className="material-symbols-outlined text-[1.125rem]">delete</span>
                           </button>
                         </div>
                       </td>
@@ -639,7 +639,7 @@ export const AdminCourseManagement: React.FC<AdminCourseManagementProps> = ({
           >
             再載入 {Math.min(PAGE_SIZE, filteredCourses.length - visibleCount)} 門
           </button>
-          <span className="text-[11px] text-text-muted">
+          <span className="text-[0.6875rem] text-text-muted">
             已顯示 {visibleCount} / {filteredCourses.length} 門
           </span>
         </div>
@@ -647,7 +647,7 @@ export const AdminCourseManagement: React.FC<AdminCourseManagementProps> = ({
 
       {filteredCourses.length === 0 && (
         <div className="p-12 text-center text-text-muted bg-surface-card rounded-2xl border border-border-subtle mt-4">
-          <span className="material-symbols-outlined text-[48px] text-text-muted/60 mb-2">
+          <span className="material-symbols-outlined text-[3rem] text-text-muted/60 mb-2">
             search_off
           </span>
           <p className="font-semibold text-sm">查無符合條件的課程</p>
@@ -661,7 +661,7 @@ export const AdminCourseManagement: React.FC<AdminCourseManagementProps> = ({
           <div className="relative w-full max-w-2xl bg-surface-card rounded-3xl shadow-2xl border border-border-subtle overflow-hidden flex flex-col max-h-[92vh]">
             <div className="p-5 bg-primary text-white flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <span className="material-symbols-outlined text-[24px]">
+                <span className="material-symbols-outlined text-[1.5rem]">
                   {editingCourse ? 'edit_note' : 'add_box'}
                 </span>
                 <h3 className="font-semibold text-lg">
@@ -675,7 +675,7 @@ export const AdminCourseManagement: React.FC<AdminCourseManagementProps> = ({
                 }}
                 className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white"
               >
-                <span className="material-symbols-outlined text-[18px]">close</span>
+                <span className="material-symbols-outlined text-[1.125rem]">close</span>
               </button>
             </div>
 
@@ -959,7 +959,7 @@ export const AdminCourseManagement: React.FC<AdminCourseManagementProps> = ({
                   type="submit"
                   className="px-6 py-2.5 rounded-xl bg-primary text-white font-medium text-xs shadow-md hover:bg-primary-container active:scale-95 transition flex items-center gap-1.5"
                 >
-                  <span className="material-symbols-outlined text-[18px]">check</span>
+                  <span className="material-symbols-outlined text-[1.125rem]">check</span>
                   <span>{editingCourse ? '確認儲存變更' : '新增並發布課程'}</span>
                 </button>
               </div>
@@ -973,7 +973,7 @@ export const AdminCourseManagement: React.FC<AdminCourseManagementProps> = ({
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
           <div className="w-full max-w-md bg-surface-card rounded-3xl p-6 shadow-2xl border border-border-subtle">
             <div className="w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center mb-4">
-              <span className="material-symbols-outlined text-[28px]">warning</span>
+              <span className="material-symbols-outlined text-[1.75rem]">warning</span>
             </div>
             <h3 className="font-semibold text-lg text-on-surface">確認刪除此開課科目？</h3>
             <p className="text-xs text-text-muted mt-2 leading-relaxed">

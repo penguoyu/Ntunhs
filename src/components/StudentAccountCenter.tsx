@@ -99,7 +99,7 @@ export const StudentAccountCenter: React.FC<StudentAccountCenterProps> = ({
       <div className="flex flex-col w-full max-w-4xl mx-auto pb-20">
         <div className="bg-surface-card rounded-3xl p-8 sm:p-10 shadow-lg border border-border-subtle text-center flex flex-col items-center">
           <div className="w-20 h-20 rounded-3xl bg-primary/10 text-primary flex items-center justify-center mb-4">
-            <span className="material-symbols-outlined text-[42px]">account_circle</span>
+            <span className="material-symbols-outlined text-[2.625rem]">account_circle</span>
           </div>
           <h2 className="text-2xl font-semibold text-on-surface">您目前處於訪客瀏覽模式</h2>
           <p className="text-sm text-text-muted mt-2 max-w-md">
@@ -111,7 +111,7 @@ export const StudentAccountCenter: React.FC<StudentAccountCenterProps> = ({
               onClick={onOpenLogin}
               className="px-6 py-3 rounded-2xl bg-primary text-white font-semibold text-sm shadow-md hover:bg-primary-container active:scale-95 transition flex items-center gap-2"
             >
-              <span className="material-symbols-outlined text-[20px]">login</span>
+              <span className="material-symbols-outlined text-[1.25rem]">login</span>
               <span>立即登入 / 註冊校務帳號</span>
             </button>
             <button
@@ -137,7 +137,7 @@ export const StudentAccountCenter: React.FC<StudentAccountCenterProps> = ({
                 {currentUser.name.slice(0, 1)}
               </div>
               <span className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-secondary-fixed border-2 border-primary flex items-center justify-center">
-                <span className="material-symbols-outlined text-[12px] text-on-secondary-fixed">check</span>
+                <span className="material-symbols-outlined text-[0.75rem] text-on-secondary-fixed">check</span>
               </span>
             </div>
 
@@ -159,12 +159,12 @@ export const StudentAccountCenter: React.FC<StudentAccountCenterProps> = ({
               </p>
               <div className="flex items-center gap-3 mt-2 text-xs text-white/80">
                 <span className="flex items-center gap-1">
-                  <span className="material-symbols-outlined text-[15px]">mail</span>
+                  <span className="material-symbols-outlined text-[0.9375rem]">mail</span>
                   <span>{currentUser.email}</span>
                 </span>
                 <span>•</span>
                 <span className="flex items-center gap-1">
-                  <span className="material-symbols-outlined text-[15px]">phone</span>
+                  <span className="material-symbols-outlined text-[0.9375rem]">phone</span>
                   <span className="tabular-nums">{currentUser.phone || '0912-345-678'}</span>
                 </span>
               </div>
@@ -177,14 +177,14 @@ export const StudentAccountCenter: React.FC<StudentAccountCenterProps> = ({
               onClick={onOpenLogin}
               className="px-4 py-2 rounded-lg bg-white text-primary hover:bg-primary-fixed font-medium text-xs flex items-center gap-1.5 transition-colors"
             >
-              <span className="material-symbols-outlined text-[16px]">switch_account</span>
+              <span className="material-symbols-outlined text-[1rem]">switch_account</span>
               <span>切換帳號</span>
             </button>
             <button
               onClick={onLogout}
               className="px-4 py-2 rounded-lg hover:bg-white/10 text-white/90 font-medium text-xs flex items-center gap-1.5 transition-colors border border-white/20"
             >
-              <span className="material-symbols-outlined text-[16px]">logout</span>
+              <span className="material-symbols-outlined text-[1rem]">logout</span>
               <span>登出</span>
             </button>
             <button
@@ -192,7 +192,7 @@ export const StudentAccountCenter: React.FC<StudentAccountCenterProps> = ({
               className="px-4 py-2 rounded-lg hover:bg-white/10 text-white/90 font-medium text-xs flex items-center gap-1.5 transition-colors border border-white/20"
               title="切換至教務處課務管理員視角"
             >
-              <span className="material-symbols-outlined text-[16px]">admin_panel_settings</span>
+              <span className="material-symbols-outlined text-[1rem]">admin_panel_settings</span>
               <span>管理端（展示用）</span>
             </button>
           </div>
@@ -201,19 +201,19 @@ export const StudentAccountCenter: React.FC<StudentAccountCenterProps> = ({
         {/* 4 Academic Mini Badges */}
         <div className="mt-6 pt-4 border-t border-white/15 grid grid-cols-2 sm:grid-cols-4 gap-3 relative z-10 text-center">
           <div className="bg-white/10 rounded-lg p-2.5">
-            <div className="text-[11px] text-white/70">學業累積 GPA</div>
+            <div className="text-[0.6875rem] text-white/70">學業累積 GPA</div>
             <div className="text-lg font-semibold text-secondary-fixed mt-0.5">{student.gpa.toFixed(2)}</div>
           </div>
           <div className="bg-white/10 rounded-lg p-2.5">
-            <div className="text-[11px] text-white/70">全班歷年排名</div>
+            <div className="text-[0.6875rem] text-white/70">全班歷年排名</div>
             <div className="text-lg font-semibold text-white mt-0.5">{student.rank}</div>
           </div>
           <div className="bg-white/10 rounded-lg p-2.5">
-            <div className="text-[11px] text-white/70">正式排定學分</div>
+            <div className="text-[0.6875rem] text-white/70">正式排定學分</div>
             <div className="text-lg font-semibold text-white mt-0.5">{totalScheduleCredits} 學分</div>
           </div>
           <div className="bg-white/10 rounded-lg p-2.5">
-            <div className="text-[11px] text-white/70">預選模擬志願</div>
+            <div className="text-[0.6875rem] text-white/70">預選模擬志願</div>
             <div className="text-lg font-semibold text-white mt-0.5">{cartCourses.length} 門 ({totalCartCredits} 學分)</div>
           </div>
         </div>
@@ -229,7 +229,7 @@ export const StudentAccountCenter: React.FC<StudentAccountCenterProps> = ({
               : 'border-transparent text-text-muted hover:text-on-surface'
           }`}
         >
-          <span className="material-symbols-outlined text-[18px]">badge</span>
+          <span className="material-symbols-outlined text-[1.125rem]">badge</span>
           <span>個人帳號與基本資料</span>
         </button>
         <button
@@ -240,7 +240,7 @@ export const StudentAccountCenter: React.FC<StudentAccountCenterProps> = ({
               : 'border-transparent text-text-muted hover:text-on-surface'
           }`}
         >
-          <span className="material-symbols-outlined text-[18px]">school</span>
+          <span className="material-symbols-outlined text-[1.125rem]">school</span>
           <span>學籍與選課權益</span>
         </button>
         <button
@@ -251,7 +251,7 @@ export const StudentAccountCenter: React.FC<StudentAccountCenterProps> = ({
               : 'border-transparent text-text-muted hover:text-on-surface'
           }`}
         >
-          <span className="material-symbols-outlined text-[18px]">auto_stories</span>
+          <span className="material-symbols-outlined text-[1.125rem]">auto_stories</span>
           <span>我的選課與模擬紀錄</span>
         </button>
         <button
@@ -262,7 +262,7 @@ export const StudentAccountCenter: React.FC<StudentAccountCenterProps> = ({
               : 'border-transparent text-text-muted hover:text-on-surface'
           }`}
         >
-          <span className="material-symbols-outlined text-[18px]">security</span>
+          <span className="material-symbols-outlined text-[1.125rem]">security</span>
           <span>帳號安全與密碼</span>
         </button>
       </div>
@@ -367,7 +367,7 @@ export const StudentAccountCenter: React.FC<StudentAccountCenterProps> = ({
                 type="submit"
                 className="px-6 py-2.5 rounded-xl bg-primary text-white font-medium text-xs shadow-md hover:bg-primary-container active:scale-95 transition flex items-center gap-1.5"
               >
-                <span className="material-symbols-outlined text-[16px]">save</span>
+                <span className="material-symbols-outlined text-[1rem]">save</span>
                 <span>儲存基本資料變更</span>
               </button>
             </div>
@@ -387,33 +387,33 @@ export const StudentAccountCenter: React.FC<StudentAccountCenterProps> = ({
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div className="p-4 rounded-2xl bg-surface-container-low border border-border-subtle">
                 <div className="text-xs text-text-muted flex items-center gap-1">
-                  <span className="material-symbols-outlined text-[16px] text-primary">military_tech</span>
+                  <span className="material-symbols-outlined text-[1rem] text-primary">military_tech</span>
                   <span>選課抽籤優先權等</span>
                 </div>
                 <div className="text-xl font-semibold text-primary mt-2">甲級 (權重 1.2x)</div>
-                <p className="text-[11px] text-text-muted mt-1 leading-relaxed">
+                <p className="text-[0.6875rem] text-text-muted mt-1 leading-relaxed">
                   三年級以上、前學期無逾期未繳費或記過紀錄，享專業選修抽籤優先加權。
                 </p>
               </div>
 
               <div className="p-4 rounded-2xl bg-surface-container-low border border-border-subtle">
                 <div className="text-xs text-text-muted flex items-center gap-1">
-                  <span className="material-symbols-outlined text-[16px] text-secondary">credit_card</span>
+                  <span className="material-symbols-outlined text-[1rem] text-secondary">credit_card</span>
                   <span>學分選修上下限</span>
                 </div>
                 <div className="text-xl font-semibold text-secondary mt-2">9 ~ 25 學分</div>
-                <p className="text-[11px] text-text-muted mt-1 leading-relaxed">
+                <p className="text-[0.6875rem] text-text-muted mt-1 leading-relaxed">
                   目前已正式選入 {totalScheduleCredits} 學分，符合每學期法定門檻規範。
                 </p>
               </div>
 
               <div className="p-4 rounded-2xl bg-surface-container-low border border-border-subtle">
                 <div className="text-xs text-text-muted flex items-center gap-1">
-                  <span className="material-symbols-outlined text-[16px] text-amber-600">verified</span>
+                  <span className="material-symbols-outlined text-[1rem] text-amber-600">verified</span>
                   <span>先修課程鏈檢驗</span>
                 </div>
                 <div className="text-xl font-semibold text-amber-600 mt-2">自動檢核中</div>
-                <p className="text-[11px] text-text-muted mt-1 leading-relaxed">
+                <p className="text-[0.6875rem] text-text-muted mt-1 leading-relaxed">
                   已及格科目會在選課時自動比對先修條件，未符合的課程會以黃色標示。
                 </p>
               </div>
@@ -424,7 +424,7 @@ export const StudentAccountCenter: React.FC<StudentAccountCenterProps> = ({
             <div className="p-5 rounded-2xl bg-primary/5 border border-primary/15">
               <div className="flex items-center justify-between">
                 <div>
-                  <span className="px-2 py-0.5 rounded-full bg-primary text-white text-[11px] font-semibold">
+                  <span className="px-2 py-0.5 rounded-full bg-primary text-white text-[0.6875rem] font-semibold">
                     已核定修讀微學程
                   </span>
                   <h4 className="font-semibold text-base text-primary mt-1">{student.microDegree}</h4>
@@ -443,7 +443,7 @@ export const StudentAccountCenter: React.FC<StudentAccountCenterProps> = ({
                   style={{ width: `${Math.min(100, (student.microDegreeCredits / student.microDegreeTarget) * 100)}%` }}
                 ></div>
               </div>
-              <div className="flex justify-between items-center text-[11px] text-text-muted mt-2">
+              <div className="flex justify-between items-center text-[0.6875rem] text-text-muted mt-2">
                 <span>{student.microDegreeCredits >= student.microDegreeTarget ? '已達學分門檻，可申請證書' : `尚餘 ${student.microDegreeTarget - student.microDegreeCredits} 學分可取得證書`}</span>
                 <button
                   onClick={() => onNavigateTab('search-courses')}
@@ -464,7 +464,7 @@ export const StudentAccountCenter: React.FC<StudentAccountCenterProps> = ({
                 onClick={() => onNavigateTab('graduation-audit')}
                 className="px-5 py-2.5 rounded-xl bg-secondary text-white font-medium text-xs shadow-sm hover:bg-secondary/90 flex items-center gap-1.5"
               >
-                <span className="material-symbols-outlined text-[16px]">school</span>
+                <span className="material-symbols-outlined text-[1rem]">school</span>
                 <span>查看完整畢業學分審查表 (128 學分)</span>
               </button>
             </div>
@@ -483,7 +483,7 @@ export const StudentAccountCenter: React.FC<StudentAccountCenterProps> = ({
                 onClick={() => onNavigateTab('simulation-cart')}
                 className="px-4 py-2 rounded-xl bg-primary text-white text-xs font-medium shadow-xs hover:bg-primary-container flex items-center gap-1.5"
               >
-                <span className="material-symbols-outlined text-[16px]">tune</span>
+                <span className="material-symbols-outlined text-[1rem]">tune</span>
                 <span>前往預選清單</span>
               </button>
             </div>
@@ -492,7 +492,7 @@ export const StudentAccountCenter: React.FC<StudentAccountCenterProps> = ({
             <div>
               <div className="flex items-center justify-between mb-2">
                 <span className="text-xs font-medium text-on-surface flex items-center gap-1">
-                  <span className="material-symbols-outlined text-[16px] text-secondary">event_available</span>
+                  <span className="material-symbols-outlined text-[1rem] text-secondary">event_available</span>
                   <span>{SEMESTER_CODE} 週課表 ({scheduleCourses.length} 門，共 {totalScheduleCredits} 學分)</span>
                 </span>
                 <button
@@ -532,7 +532,7 @@ export const StudentAccountCenter: React.FC<StudentAccountCenterProps> = ({
             {/* Simulation Cart Courses */}
             <div className="pt-2">
               <span className="text-xs font-medium text-on-surface flex items-center gap-1 mb-2">
-                <span className="material-symbols-outlined text-[16px] text-amber-600">auto_awesome</span>
+                <span className="material-symbols-outlined text-[1rem] text-amber-600">auto_awesome</span>
                 <span>預選清單 ({cartCourses.length} 門)</span>
               </span>
 
@@ -608,7 +608,7 @@ export const StudentAccountCenter: React.FC<StudentAccountCenterProps> = ({
                   type="submit"
                   className="px-5 py-2.5 rounded-xl bg-primary text-white font-medium text-xs shadow-sm hover:bg-primary-container flex items-center gap-1.5"
                 >
-                  <span className="material-symbols-outlined text-[16px]">lock_reset</span>
+                  <span className="material-symbols-outlined text-[1rem]">lock_reset</span>
                   <span>變更並儲存新密碼</span>
                 </button>
               </div>
@@ -621,7 +621,7 @@ export const StudentAccountCenter: React.FC<StudentAccountCenterProps> = ({
                   <span>目前登入裝置：Web 瀏覽器</span>
                   <span className="text-secondary">連線中</span>
                 </div>
-                <div className="text-text-muted font-mono text-[11px]">
+                <div className="text-text-muted font-mono text-[0.6875rem]">
                   登入時間：{currentUser.lastLogin} • IP: 140.131.110.88 (石牌校本部)
                 </div>
               </div>
