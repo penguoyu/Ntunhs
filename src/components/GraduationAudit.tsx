@@ -116,7 +116,7 @@ export const GraduationAudit: React.FC<GraduationAuditProps> = ({
           <div className="flex items-center gap-3.5 min-w-0">
             <div className="relative shrink-0">
               <div className="w-14 h-14 rounded-full bg-primary-fixed-dim/30 flex items-center justify-center text-primary-fixed">
-                <span className="material-symbols-outlined text-[32px]">account_circle</span>
+                <span className="material-symbols-outlined text-[2rem]">account_circle</span>
               </div>
               <span className="absolute bottom-0 right-0 w-4 h-4 rounded-full bg-secondary-container flex items-center justify-center">
                 <span className="w-2.5 h-2.5 rounded-full bg-secondary"></span>
@@ -140,24 +140,24 @@ export const GraduationAudit: React.FC<GraduationAuditProps> = ({
             className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white active:scale-95 transition shrink-0"
             aria-label="更新學分資料"
           >
-            <span className="material-symbols-outlined text-[20px]">sync</span>
+            <span className="material-symbols-outlined text-[1.25rem]">sync</span>
           </button>
         </div>
 
         {/* 3 Metric Pills */}
         <div className="mt-4 pt-3 grid grid-cols-3 gap-2 text-center relative z-10 bg-primary/40 rounded-xl p-3 backdrop-blur-sm border border-white/10">
           <div className="flex flex-col">
-            <span className="text-[11px] text-on-primary-container">當前學期</span>
+            <span className="text-[0.6875rem] text-on-primary-container">當前學期</span>
             <span className="font-semibold text-sm sm:text-base text-white mt-0.5">{SEMESTER_CODE}</span>
           </div>
           <div className="flex flex-col border-x border-white/15">
-            <span className="text-[11px] text-on-primary-container">累積 GPA</span>
+            <span className="text-[0.6875rem] text-on-primary-container">累積 GPA</span>
             <span className="font-semibold text-sm sm:text-base text-secondary-fixed mt-0.5">
               {student.gpa.toFixed(2)}
             </span>
           </div>
           <div className="flex flex-col">
-            <span className="text-[11px] text-on-primary-container">畢業班排名</span>
+            <span className="text-[0.6875rem] text-on-primary-container">畢業班排名</span>
             <span className="font-semibold text-sm sm:text-base text-white mt-0.5">{student.rank}</span>
           </div>
         </div>
@@ -167,7 +167,7 @@ export const GraduationAudit: React.FC<GraduationAuditProps> = ({
       <div className="bg-surface-card rounded-2xl p-5 sm:p-6 shadow-sm border border-border-subtle flex flex-col gap-4 mb-6">
         <div className="flex items-center justify-between pb-2 border-b border-border-subtle">
           <div className="flex items-center gap-1.5 text-primary font-semibold text-base">
-            <span className="material-symbols-outlined text-[22px]">donut_large</span>
+            <span className="material-symbols-outlined text-[1.375rem]">donut_large</span>
             <span>總修業學分進度</span>
           </div>
           <span className="text-xs text-text-muted font-medium">畢業門檻 {audit.total} 學分</span>
@@ -204,7 +204,7 @@ export const GraduationAudit: React.FC<GraduationAuditProps> = ({
               <span className="font-semibold text-2xl text-primary leading-none">
                 {Math.round((audit.earned / audit.total) * 100)}%
               </span>
-              <span className="text-[11px] text-text-muted mt-1 font-semibold">已取得</span>
+              <span className="text-[0.6875rem] text-text-muted mt-1 font-semibold">已取得</span>
             </div>
           </div>
 
@@ -245,7 +245,7 @@ export const GraduationAudit: React.FC<GraduationAuditProps> = ({
         {/* Estimation Banner */}
         <div className="bg-surface-container-low rounded-xl p-3 flex items-center justify-between text-xs border border-border-subtle">
           <div className="flex items-center gap-2 text-text-secondary">
-            <span className="material-symbols-outlined text-secondary text-[18px]">verified</span>
+            <span className="material-symbols-outlined text-secondary text-[1.125rem]">verified</span>
             <span>本學期全數通過後</span>
           </div>
           <span className="text-secondary font-semibold text-sm">
@@ -259,7 +259,7 @@ export const GraduationAudit: React.FC<GraduationAuditProps> = ({
       <div className="bg-surface-card rounded-2xl p-5 sm:p-6 shadow-sm border border-border-subtle flex flex-col gap-4 mb-6">
         <div className="flex items-center justify-between pb-2 border-b border-border-subtle">
           <div className="flex items-center gap-1.5 text-primary font-semibold text-base">
-            <span className="material-symbols-outlined text-[20px]">bar_chart</span>
+            <span className="material-symbols-outlined text-[1.25rem]">bar_chart</span>
             <span>各類別學分</span>
           </div>
           <span className="text-xs text-text-muted">修習中的課來自目前課表</span>
@@ -276,14 +276,14 @@ export const GraduationAudit: React.FC<GraduationAuditProps> = ({
               >
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2 min-w-0">
-                    <span className={`material-symbols-outlined text-[18px] ${meta.iconTone}`}>
+                    <span className={`material-symbols-outlined text-[1.125rem] ${meta.iconTone}`}>
                       {done ? 'check_circle' : meta.icon}
                     </span>
                     <span className="font-semibold text-sm text-on-surface">{meta.label}</span>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
                     <span
-                      className={`text-[11px] font-semibold px-2 py-0.5 rounded-full ${
+                      className={`text-[0.6875rem] font-semibold px-2 py-0.5 rounded-full ${
                         done
                           ? 'text-on-secondary-container bg-secondary-container'
                           : cat.missing === 0
@@ -318,11 +318,11 @@ export const GraduationAudit: React.FC<GraduationAuditProps> = ({
                       <span
                         key={m.area}
                         title={m.taking.length ? `本學期修習中：${m.taking.map(c => c.name).join('、')}` : undefined}
-                        className={`text-[11px] px-2.5 py-0.5 rounded-full font-semibold flex items-center gap-1 ${
+                        className={`text-[0.6875rem] px-2.5 py-0.5 rounded-full font-semibold flex items-center gap-1 ${
                           m.remaining === 0 ? 'bg-emerald-50 text-emerald-800' : 'bg-surface-container-high text-on-surface-variant'
                         }`}
                       >
-                        <span className={`material-symbols-outlined text-[14px] ${m.remaining === 0 ? 'text-emerald-600' : 'text-conflict-danger'}`}>
+                        <span className={`material-symbols-outlined text-[0.875rem] ${m.remaining === 0 ? 'text-emerald-600' : 'text-conflict-danger'}`}>
                           {m.remaining === 0 ? 'check' : 'priority_high'}
                         </span>
                         {m.remaining === 0
@@ -340,12 +340,12 @@ export const GraduationAudit: React.FC<GraduationAuditProps> = ({
           <div className="bg-surface-container-lowest p-4 rounded-xl border border-emerald-200/80 flex flex-col gap-2">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <span className="material-symbols-outlined text-emerald-600 text-[18px]">eco</span>
+                <span className="material-symbols-outlined text-emerald-600 text-[1.125rem]">eco</span>
                 <span className="font-semibold text-sm text-on-surface">SDGs 永續課程門檻</span>
               </div>
               <div className="flex items-center gap-2">
                 <span
-                  className={`text-[11px] font-semibold px-2 py-0.5 rounded-full ${
+                  className={`text-[0.6875rem] font-semibold px-2 py-0.5 rounded-full ${
                     sdgDone ? 'text-emerald-800 bg-emerald-100' : 'text-conflict-danger bg-error-container'
                   }`}
                 >
@@ -375,7 +375,7 @@ export const GraduationAudit: React.FC<GraduationAuditProps> = ({
       <div className="bg-surface-card rounded-2xl p-5 sm:p-6 shadow-sm border border-border-subtle flex flex-col gap-4 mb-6">
         <div className="flex items-center justify-between pb-2 border-b border-border-subtle">
           <div className="flex items-center gap-1.5 text-primary font-semibold text-base">
-            <span className="material-symbols-outlined text-[20px]">account_tree</span>
+            <span className="material-symbols-outlined text-[1.25rem]">account_tree</span>
             <span>預選課程的先修條件</span>
           </div>
         </div>
@@ -396,11 +396,11 @@ export const GraduationAudit: React.FC<GraduationAuditProps> = ({
                     <span className="text-text-muted shrink-0">{course.credits} 學分</span>
                   </div>
                   <span
-                    className={`px-2.5 py-0.5 rounded-full font-semibold text-[11px] flex items-center gap-1 shrink-0 ${
+                    className={`px-2.5 py-0.5 rounded-full font-semibold text-[0.6875rem] flex items-center gap-1 shrink-0 ${
                       check.met ? 'bg-secondary-container text-on-secondary-container' : 'bg-amber-100 text-amber-800'
                     }`}
                   >
-                    <span className="material-symbols-outlined text-[14px]">{check.met ? 'lock_open' : 'lock'}</span>
+                    <span className="material-symbols-outlined text-[0.875rem]">{check.met ? 'lock_open' : 'lock'}</span>
                     {check.met ? '可修' : '未符先修'}
                   </span>
                 </div>
@@ -409,7 +409,7 @@ export const GraduationAudit: React.FC<GraduationAuditProps> = ({
                   return (
                     <div key={group.join('|')} className="flex items-center gap-1.5 text-text-secondary pl-4">
                       <span
-                        className={`material-symbols-outlined text-[16px] ${ok ? 'text-secondary' : 'text-amber-600'}`}
+                        className={`material-symbols-outlined text-[1rem] ${ok ? 'text-secondary' : 'text-amber-600'}`}
                       >
                         {ok ? 'check_circle' : 'error'}
                       </span>
@@ -431,7 +431,7 @@ export const GraduationAudit: React.FC<GraduationAuditProps> = ({
           onClick={onFilterMissingCourses}
           className="w-full py-3.5 bg-primary text-white rounded-xl font-semibold text-sm flex items-center justify-center gap-2 shadow-sm hover:bg-primary-container active:scale-[0.98] transition"
         >
-          <span className="material-symbols-outlined text-[20px]">filter_alt</span>
+          <span className="material-symbols-outlined text-[1.25rem]">filter_alt</span>
           <span>查看可補足通識缺額的課程</span>
         </button>
 
@@ -439,7 +439,7 @@ export const GraduationAudit: React.FC<GraduationAuditProps> = ({
           onClick={handleDownloadPDF}
           className="w-full py-3 bg-surface-card hover:bg-surface-container text-primary font-medium text-xs sm:text-sm rounded-xl border border-border-subtle flex items-center justify-center gap-2 shadow-xs active:scale-[0.98] transition"
         >
-          <span className="material-symbols-outlined text-[18px]">download</span>
+          <span className="material-symbols-outlined text-[1.125rem]">download</span>
           <span>下載完整歷年成績與學分核算單 (PDF)</span>
         </button>
       </div>

@@ -94,7 +94,7 @@ export const CampusMapModal: React.FC<CampusMapModalProps> = ({ course, plannedC
           <div className="flex-1 min-w-0">
             <h2 className="text-base sm:text-lg font-semibold text-on-surface flex flex-wrap items-center gap-2">
               {target ? `${target.room} 教室位置與路線指引` : '教室位置'}
-              <span className="px-2 py-0.5 rounded-full bg-surface-container text-[11px] font-medium text-text-secondary">
+              <span className="px-2 py-0.5 rounded-full bg-surface-container text-[0.6875rem] font-medium text-text-secondary">
                 校本部地圖
               </span>
             </h2>
@@ -133,7 +133,7 @@ export const CampusMapModal: React.FC<CampusMapModalProps> = ({ course, plannedC
           <div className="grid lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
             {/* 左：地圖 */}
             <div className="p-4 sm:p-5 lg:border-r border-border-subtle">
-              <div className="flex items-center justify-between text-[11px] text-text-muted mb-2">
+              <div className="flex items-center justify-between text-[0.6875rem] text-text-muted mb-2">
                 <span className="font-semibold text-text-secondary">校本部平面圖（依學校校本部地圖簡化）</span>
                 <span className="flex items-center gap-3">
                   <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-sm bg-primary" />目標教室</span>
@@ -141,7 +141,7 @@ export const CampusMapModal: React.FC<CampusMapModalProps> = ({ course, plannedC
                 </span>
               </div>
               <CampusMapSvg targetNo={targetNo} otherNo={otherNo} route={route} label={`校本部地圖，標示 ${target.room}`} />
-              <p className="mt-2 text-[11px] text-text-muted leading-relaxed">
+              <p className="mt-2 text-[0.6875rem] text-text-muted leading-relaxed">
                 大樓位置依學校公告的校本部地圖描繪；步行距離與時間為估算（下課人潮步速約 70 公尺／分、每層樓約 20 秒），正式版將串接校園 GIS 圖資 API。
                 {inferred.length > 0 && ` ${Array.from(new Set(inferred.map(b => `${b!.code} 開頭教室對應${b!.name}`))).join('、')}是依開課系所推測，請以學校公告為準。`}
               </p>
@@ -154,7 +154,7 @@ export const CampusMapModal: React.FC<CampusMapModalProps> = ({ course, plannedC
                   <p className="flex items-center gap-1.5 font-semibold text-sm">
                     {active.level === 'ok' ? <CircleCheck size={16} /> : <TriangleAlert size={16} />}
                     {active.level === 'ok' ? '換教室時間充裕' : active.level === 'tight' ? '趕課時間緊迫' : '下課時間不夠走到下一堂'}
-                    <span className={`ml-auto px-2 py-0.5 rounded-full text-[11px] ${LEVEL_STYLE[active.level].badge}`}>
+                    <span className={`ml-auto px-2 py-0.5 rounded-full text-[0.6875rem] ${LEVEL_STYLE[active.level].badge}`}>
                       {active.level === 'ok' ? `餘裕 ${active.gap - route.minutes} 分鐘` : active.level === 'tight' ? `僅剩 ${active.gap - route.minutes} 分鐘` : `差 ${route.minutes - active.gap} 分鐘`}
                     </span>
                   </p>
@@ -185,7 +185,7 @@ export const CampusMapModal: React.FC<CampusMapModalProps> = ({ course, plannedC
                           key={i}
                           type="button"
                           onClick={() => setSelected(i)}
-                          className={`px-2 py-1 rounded-lg text-[11px] border ${i === selected ? 'bg-primary text-white border-primary' : 'border-border-subtle text-text-secondary'}`}
+                          className={`px-2 py-1 rounded-lg text-[0.6875rem] border ${i === selected ? 'bg-primary text-white border-primary' : 'border-border-subtle text-text-secondary'}`}
                         >
                           {t.next.course.id === course.id ? '趕來上這堂' : '下課趕去下一堂'}・週{DAY_LABELS[t.day - 1]}
                         </button>
@@ -197,7 +197,7 @@ export const CampusMapModal: React.FC<CampusMapModalProps> = ({ course, plannedC
                       {[active.prev, active.next].map((s, idx) => (
                         <React.Fragment key={idx}>
                           {idx === 1 && (
-                            <div className="flex items-center justify-center gap-2 text-[11px] font-medium text-secondary">
+                            <div className="flex items-center justify-center gap-2 text-[0.6875rem] font-medium text-secondary">
                               <ArrowDown size={14} />
                               {route
                                 ? `預估步行 ${route.minutes} 分鐘（含上下樓 ${Math.ceil(route.verticalMinutes)} 分鐘）・下課 ${active.gap} 分鐘`
@@ -205,14 +205,14 @@ export const CampusMapModal: React.FC<CampusMapModalProps> = ({ course, plannedC
                             </div>
                           )}
                           <div className={`flex items-center gap-3 rounded-lg px-3 py-2 ${s.course.id === course.id ? 'bg-primary-fixed/60' : 'bg-surface-container-low'}`}>
-                            <span className={`w-7 h-7 rounded-md text-[11px] font-semibold flex items-center justify-center shrink-0 ${s.course.id === course.id ? 'bg-primary text-white' : 'bg-surface-card text-text-secondary border border-border-subtle'}`}>
+                            <span className={`w-7 h-7 rounded-md text-[0.6875rem] font-semibold flex items-center justify-center shrink-0 ${s.course.id === course.id ? 'bg-primary text-white' : 'bg-surface-card text-text-secondary border border-border-subtle'}`}>
                               {idx === 0 ? '前' : '後'}
                             </span>
                             <div className="min-w-0 flex-1">
                               <p className="text-sm font-semibold truncate">
                                 {s.slot.room || s.course.room} ・ {s.course.name}
                               </p>
-                              <p className="text-[11px] text-text-muted">
+                              <p className="text-[0.6875rem] text-text-muted">
                                 週{DAY_LABELS[s.slot.day - 1]} {periodText(s.slot.periods)}（{periodRange(s.slot.periods)}）
                               </p>
                             </div>
@@ -230,7 +230,7 @@ export const CampusMapModal: React.FC<CampusMapModalProps> = ({ course, plannedC
                   <ol className="space-y-2">
                     {steps.map((s, i) => (
                       <li key={i} className="flex gap-2.5 text-xs leading-relaxed text-on-surface">
-                        <span className={`w-5 h-5 rounded-full text-[11px] font-semibold flex items-center justify-center shrink-0 ${i === steps.length - 1 ? 'bg-secondary text-white' : 'bg-surface-container text-text-secondary'}`}>
+                        <span className={`w-5 h-5 rounded-full text-[0.6875rem] font-semibold flex items-center justify-center shrink-0 ${i === steps.length - 1 ? 'bg-secondary text-white' : 'bg-surface-container text-text-secondary'}`}>
                           {i + 1}
                         </span>
                         <span>{s}</span>
@@ -240,7 +240,7 @@ export const CampusMapModal: React.FC<CampusMapModalProps> = ({ course, plannedC
                 </div>
               )}
 
-              <div className="text-[11px] text-text-muted border-t border-border-subtle pt-3">
+              <div className="text-[0.6875rem] text-text-muted border-t border-border-subtle pt-3">
                 上課時段：
                 {slots.map(s => `週${DAY_LABELS[s.day - 1]} ${periodText(s.periods)}（${periodRange(s.periods)}）${s.room ? ` ${s.room}` : ''}`).join('、')}
               </div>
@@ -249,7 +249,7 @@ export const CampusMapModal: React.FC<CampusMapModalProps> = ({ course, plannedC
         )}
 
         <div className="sticky bottom-0 bg-surface-card border-t border-border-subtle px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
-          <span className="text-[11px] text-text-muted min-w-0"><span className="sm:hidden">來源：校本部地圖</span><span className="hidden sm:inline">資料來源：學校校本部地圖（2024.10.15）＋ 您的課表與預選清單</span></span>
+          <span className="text-[0.6875rem] text-text-muted min-w-0"><span className="sm:hidden">來源：校本部地圖</span><span className="hidden sm:inline">資料來源：學校校本部地圖（2024.10.15）＋ 您的課表與預選清單</span></span>
           <div className="flex items-center gap-2 shrink-0">
           {mapsHref && target && (
             <a

@@ -38,8 +38,8 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                 : 'text-on-surface-variant hover:text-primary font-normal'
             }`}
           >
-            <span className="material-symbols-outlined text-[20px]">edit_calendar</span>
-            <span className="text-[11px] leading-tight">開課維護</span>
+            <span className="material-symbols-outlined text-[1.25rem]">edit_calendar</span>
+            <span className="text-[0.6875rem] leading-tight">開課維護</span>
           </button>
 
           <button
@@ -50,8 +50,8 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                 : 'text-on-surface-variant hover:text-primary font-normal'
             }`}
           >
-            <span className="material-symbols-outlined text-[20px]">upload_file</span>
-            <span className="text-[11px] leading-tight">匯入課查</span>
+            <span className="material-symbols-outlined text-[1.25rem]">upload_file</span>
+            <span className="text-[0.6875rem] leading-tight">匯入課查</span>
           </button>
 
           <button
@@ -62,8 +62,8 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                 : 'text-on-surface-variant hover:text-primary font-normal'
             }`}
           >
-            <span className="material-symbols-outlined text-[20px]">manage_accounts</span>
-            <span className="text-[11px] leading-tight">帳號管理</span>
+            <span className="material-symbols-outlined text-[1.25rem]">manage_accounts</span>
+            <span className="text-[0.6875rem] leading-tight">帳號管理</span>
           </button>
 
           <button
@@ -74,16 +74,16 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                 : 'text-on-surface-variant hover:text-primary font-normal'
             }`}
           >
-            <span className="material-symbols-outlined text-[20px]">analytics</span>
-            <span className="text-[11px] leading-tight">選課監控</span>
+            <span className="material-symbols-outlined text-[1.25rem]">analytics</span>
+            <span className="text-[0.6875rem] leading-tight">選課監控</span>
           </button>
 
           <button
             onClick={() => onSelectTab('search-courses')}
             className={`flex flex-col items-center justify-center gap-0.5 min-w-[56px] min-h-[44px] py-1 px-1 rounded-xl active:scale-95 transition text-secondary`}
           >
-            <span className="material-symbols-outlined text-[20px]">school</span>
-            <span className="text-[11px] leading-tight font-semibold">學生視角</span>
+            <span className="material-symbols-outlined text-[1.25rem]">school</span>
+            <span className="text-[0.6875rem] leading-tight font-semibold">學生視角</span>
           </button>
         </div>
       </nav>
@@ -104,14 +104,14 @@ export const BottomNav: React.FC<BottomNavProps> = ({
           }`}
         >
           <div className="relative">
-            <span className="material-symbols-outlined text-[20px]">explore</span>
+            <span className="material-symbols-outlined text-[1.25rem]">explore</span>
             {cartCount > 0 && (
-              <span className="absolute -top-1 -right-2 px-1 rounded-full bg-secondary text-white text-[8px] font-semibold">
+              <span className="absolute -top-1 -right-2 px-1 rounded-full bg-secondary text-white text-[0.5rem] font-semibold">
                 {cartCount}
               </span>
             )}
           </div>
-          <span className="text-[11px] leading-tight">選課</span>
+          <span className="text-[0.6875rem] leading-tight">選課</span>
         </button>
 
         {/* Tab 4: Graduation Audit */}
@@ -123,8 +123,8 @@ export const BottomNav: React.FC<BottomNavProps> = ({
               : 'text-on-surface-variant hover:text-primary font-normal'
           }`}
         >
-          <span className="material-symbols-outlined text-[20px]">school</span>
-          <span className="text-[11px] leading-tight">畢業審查</span>
+          <span className="material-symbols-outlined text-[1.25rem]">school</span>
+          <span className="text-[0.6875rem] leading-tight">畢業審查</span>
         </button>
 
         {/* Tab 5: Student Account Center */}
@@ -136,10 +136,10 @@ export const BottomNav: React.FC<BottomNavProps> = ({
               : 'text-on-surface-variant hover:text-primary font-normal'
           }`}
         >
-          <span className="material-symbols-outlined text-[20px]">
+          <span className="material-symbols-outlined text-[1.25rem]">
             {userRole ? 'account_circle' : 'login'}
           </span>
-          <span className="text-[11px] leading-tight">
+          <span className="text-[0.6875rem] leading-tight">
             {userRole ? '帳號中心' : '登入/帳號'}
           </span>
         </button>

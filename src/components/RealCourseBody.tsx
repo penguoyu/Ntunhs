@@ -77,30 +77,30 @@ export const RealCourseBody: React.FC<RealCourseBodyProps> = ({ course, student,
     <>
       <div className="grid grid-cols-3 gap-2.5">
         <div className={metric}>
-          <span className="text-[11px] text-text-muted font-semibold">目前修課人數</span>
+          <span className="text-[0.6875rem] text-text-muted font-semibold">目前修課人數</span>
           <div className="my-1.5 flex items-baseline gap-1">
             <span className="font-semibold text-xl sm:text-2xl text-primary">{course.enrolled}</span>
-            <span className="text-[11px] text-text-muted">人</span>
+            <span className="text-[0.6875rem] text-text-muted">人</span>
           </div>
-          <span className="text-[11px] text-text-muted">
+          <span className="text-[0.6875rem] text-text-muted">
             {left === 0 ? '已額滿' : `餘 ${left} 席`}（名額 {course.capacity} 為推估）
           </span>
         </div>
         <div className={metric}>
-          <span className="text-[11px] text-text-muted font-semibold">歷年每班平均</span>
+          <span className="text-[0.6875rem] text-text-muted font-semibold">歷年每班平均</span>
           <div className="my-1.5 flex items-baseline gap-1">
             <span className="font-semibold text-xl sm:text-2xl text-primary">{avgPerSection ?? '—'}</span>
-            <span className="text-[11px] text-text-muted">人</span>
+            <span className="text-[0.6875rem] text-text-muted">人</span>
           </div>
-          <span className="text-[11px] text-text-muted">110～114 學年度</span>
+          <span className="text-[0.6875rem] text-text-muted">110～114 學年度</span>
         </div>
         <div className={metric}>
-          <span className="text-[11px] text-text-muted font-semibold">歷年開課</span>
+          <span className="text-[0.6875rem] text-text-muted font-semibold">歷年開課</span>
           <div className="my-1.5 flex items-baseline gap-1">
             <span className="font-semibold text-xl sm:text-2xl text-primary">{history ? history.length : '—'}</span>
-            <span className="text-[11px] text-text-muted">個學期</span>
+            <span className="text-[0.6875rem] text-text-muted">個學期</span>
           </div>
-          <span className="text-[11px] text-text-muted">共 {totalSections} 班次</span>
+          <span className="text-[0.6875rem] text-text-muted">共 {totalSections} 班次</span>
         </div>
       </div>
 
@@ -112,7 +112,7 @@ export const RealCourseBody: React.FC<RealCourseBodyProps> = ({ course, student,
       <div className={`${card} flex items-center justify-between gap-3`}>
         <div className="min-w-0">
           <h4 className="font-medium text-xs sm:text-sm text-primary">每週上課進度</h4>
-          <p className="text-[11px] text-text-muted mt-0.5 truncate">
+          <p className="text-[0.6875rem] text-text-muted mt-0.5 truncate">
             共 {TOTAL_WEEKS} 週・第 1 週 {firstWeek?.date}・{firstTopic ? `第 2 週起：${firstTopic}` : ''}（模擬）
           </p>
         </div>
@@ -121,7 +121,7 @@ export const RealCourseBody: React.FC<RealCourseBodyProps> = ({ course, student,
           onClick={onOpenWeekly}
           className="shrink-0 px-3.5 py-2 rounded-xl bg-primary text-white text-xs font-semibold flex items-center gap-1.5 hover:bg-primary-container"
         >
-          <span className="material-symbols-outlined text-[16px]">calendar_month</span>
+          <span className="material-symbols-outlined text-[1rem]">calendar_month</span>
           查看每週進度
         </button>
       </div>
@@ -129,7 +129,7 @@ export const RealCourseBody: React.FC<RealCourseBodyProps> = ({ course, student,
       <div className={`${card} text-xs`}>
         <div className="flex items-center justify-between mb-3">
           <h4 className="font-medium text-xs sm:text-sm text-primary">成績評定標準</h4>
-          <span className="text-[11px] text-text-muted">模擬資料，以授課老師公布為準</span>
+          <span className="text-[0.6875rem] text-text-muted">模擬資料，以授課老師公布為準</span>
         </div>
         <div className="space-y-2.5">
           {gradingPlanOf(course).map(g => (
@@ -141,7 +141,7 @@ export const RealCourseBody: React.FC<RealCourseBodyProps> = ({ course, student,
               <div className="w-full bg-surface-container rounded-full h-2 overflow-hidden">
                 <div className="bg-primary h-full rounded-full" style={{ width: `${g.percent}%` }} />
               </div>
-              <span className="text-[11px] text-text-muted mt-0.5 block">{g.desc}</span>
+              <span className="text-[0.6875rem] text-text-muted mt-0.5 block">{g.desc}</span>
             </div>
           ))}
         </div>
@@ -155,7 +155,7 @@ export const RealCourseBody: React.FC<RealCourseBodyProps> = ({ course, student,
             const ok = prereq ? !prereq.missing.includes(group) : false;
             return (
               <p key={group.join('|')} className={`flex items-center gap-1.5 font-medium ${ok ? 'text-secondary' : 'text-amber-700'}`}>
-                <span className="material-symbols-outlined text-[16px]">{ok ? 'check_circle' : 'error'}</span>
+                <span className="material-symbols-outlined text-[1rem]">{ok ? 'check_circle' : 'error'}</span>
                 先修《{group.join('》或《')}》：{ok ? '已及格' : '尚未及格'}（示範規則）
               </p>
             );
@@ -167,7 +167,7 @@ export const RealCourseBody: React.FC<RealCourseBodyProps> = ({ course, student,
         <div className={`${card} text-xs`}>
           <div className="flex items-center justify-between mb-3">
             <h4 className="font-medium text-xs sm:text-sm text-primary">學長姐修課參考</h4>
-            <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-semibold">
+            <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[0.6875rem] font-semibold">
               模擬資料，非真實評價
             </span>
           </div>
@@ -175,25 +175,25 @@ export const RealCourseBody: React.FC<RealCourseBodyProps> = ({ course, student,
             <div className="text-center flex flex-col items-center shrink-0">
               <span className="font-semibold text-3xl text-primary leading-none">{course.rating.toFixed(1)}</span>
               <div className="text-amber-500 text-xs my-1">{starText(course.rating)}</div>
-              <span className="text-[11px] text-text-muted">{course.ratingCount} 人評分</span>
+              <span className="text-[0.6875rem] text-text-muted">{course.ratingCount} 人評分</span>
             </div>
             <dl className="grid grid-cols-2 gap-x-4 gap-y-2 flex-1">
               <div>
-                <dt className="text-[11px] text-text-muted">歷年平均分數</dt>
+                <dt className="text-[0.6875rem] text-text-muted">歷年平均分數</dt>
                 <dd className="font-semibold text-on-surface">{course.averageScore ?? '—'} 分</dd>
               </div>
               <div>
-                <dt className="text-[11px] text-text-muted">當率</dt>
+                <dt className="text-[0.6875rem] text-text-muted">當率</dt>
                 <dd className="font-semibold text-on-surface">
                   {course.passRate != null ? `${(100 - course.passRate).toFixed(1)}%` : '—'}
                 </dd>
               </div>
               <div>
-                <dt className="text-[11px] text-text-muted">本系學長姐修過</dt>
+                <dt className="text-[0.6875rem] text-text-muted">本系學長姐修過</dt>
                 <dd className="font-semibold text-on-surface">{seniorsTaken(course)} 人</dd>
               </div>
               <div>
-                <dt className="text-[11px] text-text-muted">給分</dt>
+                <dt className="text-[0.6875rem] text-text-muted">給分</dt>
                 <dd className="font-semibold text-on-surface">{gradingStyle(course)}</dd>
               </div>
             </dl>
@@ -217,7 +217,7 @@ export const RealCourseBody: React.FC<RealCourseBodyProps> = ({ course, student,
       <div className={card}>
         <div className="flex items-center justify-between mb-3">
           <h4 className="font-medium text-xs sm:text-sm text-primary">歷年開課紀錄</h4>
-          <span className="text-[11px] text-text-muted">資料來源：學校全校修課資料表</span>
+          <span className="text-[0.6875rem] text-text-muted">資料來源：學校全校修課資料表</span>
         </div>
         {history === null ? (
           <p className="text-xs text-text-muted py-2">載入中…</p>
@@ -226,7 +226,7 @@ export const RealCourseBody: React.FC<RealCourseBodyProps> = ({ course, student,
         ) : (
           <table className="w-full text-xs">
             <thead>
-              <tr className="text-left text-[11px] text-text-muted border-b border-border-subtle">
+              <tr className="text-left text-[0.6875rem] text-text-muted border-b border-border-subtle">
                 <th className="py-1.5 pr-2 font-medium whitespace-nowrap">學期</th>
                 <th className="py-1.5 pr-2 font-medium whitespace-nowrap">班次</th>
                 <th className="py-1.5 pr-2 font-medium">修課人數</th>
@@ -256,7 +256,7 @@ export const RealCourseBody: React.FC<RealCourseBodyProps> = ({ course, student,
           </table>
         )}
         {history?.some(h => h.enrolled === 0) && (
-          <p className="mt-2 text-[11px] text-text-muted">「—」表示該學期有排課但資料中修課人數為 0。</p>
+          <p className="mt-2 text-[0.6875rem] text-text-muted">「—」表示該學期有排課但資料中修課人數為 0。</p>
         )}
       </div>
 
@@ -264,14 +264,14 @@ export const RealCourseBody: React.FC<RealCourseBodyProps> = ({ course, student,
       <div className="bg-surface-card rounded-2xl p-4 sm:p-5 shadow-sm border border-border-subtle">
         <div className="flex items-center justify-between gap-2 mb-3">
           <h4 className="font-medium text-sm text-primary flex items-center gap-1.5">
-            <span className="material-symbols-outlined text-[18px] text-emerald-600">eco</span>
+            <span className="material-symbols-outlined text-[1.125rem] text-emerald-600">eco</span>
             SDGs 永續發展目標
           </h4>
-          <span className="text-[11px] text-text-muted">
+          <span className="text-[0.6875rem] text-text-muted">
             {course.sdgsAuto ? '依課名與摘要自動對應（模擬），正式版以課程大綱填報為準' : `已對應 ${course.sdgs?.length ?? 0} 項`}
           </span>
         </div>
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-1.5 text-[11px]">
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-1.5 text-[0.6875rem]">
           {SDG_LIST.map(sdg => {
             const on = course.sdgs?.includes(sdg.id);
             return (

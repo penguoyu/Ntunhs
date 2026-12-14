@@ -59,6 +59,8 @@ interface CourseSelectionProps {
   cart: string[];
   favorites: string[];
   compact?: boolean;
+  /** 開啟「分享課表」 */
+  onShareSchedule?: () => void;
   /** 進入頁面時預先套用的修別篩選（例如從畢業審查跳來時帶入「通識」） */
   initialCategory?: '全部' | '必修' | '選修' | '通識';
   onToggleCart: (courseId: string) => void;
@@ -142,10 +144,13 @@ interface TimetableProps {
   /** 剛加入預選的課，短暫閃一下讓使用者看到變化 */
   flashId?: string | null;
   onSelect: (c: Course) => void;
+  /** 不顯示下方圖例（分享課表的檢視用） */
+  hideLegend?: boolean;
 }
 
-const ROW_H = 44;
-const NAME_LINE_H = 13;
+/** 目前字級相對於標準字級的倍數（顯示設定可放大到 125%），課表格子高度跟著放大 */
+const remScale = () =>
+  typeof document === 'undefined' ? 1 : parseFloat(getComputedStyle(document.documentElement).fontSize) / 16 || 1;
 
 /** 課表格子用的簡稱：去掉括號內的補充說明 */
 const shortName = (name: string) => name.replace(/[（(][^）)]*[）)]/g, '').trim() || name;
@@ -155,7 +160,18 @@ type BlockEntry = { course: Course; kind: BlockKind; slot?: CourseSlot };
 /** 同一天時段相連的一組課；超過一門代表衝堂，合併成一格顯示 */
 type BlockGroup = { start: number; end: number; entries: BlockEntry[] };
 
-const Timetable: React.FC<TimetableProps> = ({ scheduleCourses, cartCourses, preview, maxPeriod, flashId, onSelect }) => {
+export const Timetable: React.FC<TimetableProps> = ({
+  scheduleCourses,
+  cartCourses,
+  preview,
+  maxPeriod,
+  flashId,
+  onSelect,
+  hideLegend = false,
+}) => {
+  const scale = remScale();
+  const ROW_H = Math.round(44 * scale);
+  const NAME_LINE_H = Math.round(13 * scale);
   const periods = Array.from({ length: maxPeriod }, (_, i) => i + 1);
   const cartRank = new Map(cartCourses.map((c, i) => [c.id, i + 1]));
 
@@ -196,14 +212,14 @@ const Timetable: React.FC<TimetableProps> = ({ scheduleCourses, cartCourses, pre
 
   // 平常只顯示週一到週五；有排到週末的課才多出該欄
   const shownDays = [1, 2, 3, 4, 5, 6, 7].filter(d => d <= 5 || (blocks[d] ?? []).length > 0);
-  const gridStyle = { gridTemplateColumns: `34px repeat(${shownDays.length}, minmax(0, 1fr))` };
+  const gridStyle = { gridTemplateColumns: `${Math.round(34 * scale)}px repeat(${shownDays.length}, minmax(0, 1fr))` };
 
   const label = ({ course, kind }: BlockEntry) =>
     `${kind === 'cart' ? `#${cartRank.get(course.id)} ` : ''}${shortName(course.name)}`;
 
   return (
     <div className="rounded-xl border border-border-subtle overflow-hidden bg-surface-card">
-      <div style={gridStyle} className="grid bg-surface-container-low text-[11px] font-semibold text-text-secondary">
+      <div style={gridStyle} className="grid bg-surface-container-low text-[0.6875rem] font-semibold text-text-secondary">
         <div />
         {shownDays.map(day => DAY_LABELS[day - 1]).map(d => (
           <div key={d} className="py-1.5 text-center border-l border-border-subtle">
@@ -217,7 +233,7 @@ const Timetable: React.FC<TimetableProps> = ({ scheduleCourses, cartCourses, pre
             <div
               key={p}
               style={{ height: ROW_H }}
-              className="border-t border-border-subtle text-[11px] text-text-muted flex flex-col items-center justify-center leading-tight"
+              className="border-t border-border-subtle text-[0.6875rem] text-text-muted flex flex-col items-center justify-center leading-tight"
             >
               <span className="font-semibold text-text-secondary">{p}</span>
               <span>{PERIOD_TIMES[p]?.start}</span>
@@ -248,7 +264,7 @@ const Timetable: React.FC<TimetableProps> = ({ scheduleCourses, cartCourses, pre
                     } ${entries.some(e => e.course.id === flashId) ? 'flash-added' : ''}`}
                     style={pos}
                   >
-                    <span className="flex items-center gap-0.5 text-[11px] font-semibold leading-3 shrink-0">
+                    <span className="flex items-center gap-0.5 text-[0.6875rem] font-semibold leading-3 shrink-0">
                       <TriangleAlert size={10} className="shrink-0" />
                       {entries.length} 門衝堂
                     </span>
@@ -258,7 +274,7 @@ const Timetable: React.FC<TimetableProps> = ({ scheduleCourses, cartCourses, pre
                         type="button"
                         onClick={() => onSelect(e.course)}
                         disabled={e.kind === 'preview'}
-                        className={`text-left text-[11px] font-semibold truncate hover:underline shrink-0 ${
+                        className={`text-left text-[0.6875rem] font-semibold truncate hover:underline shrink-0 ${
                           e.kind === 'preview' ? 'opacity-60 italic' : ''
                         }`}
                         style={{ lineHeight: `${NAME_LINE_H}px` }}
@@ -273,7 +289,7 @@ const Timetable: React.FC<TimetableProps> = ({ scheduleCourses, cartCourses, pre
               const { course, kind, slot } = entries[0];
               const showRoom = end > start;
               // 依格子高度決定課名最多顯示幾行，超出以 … 收尾
-              const nameLines = Math.max(1, Math.floor((height - 6 - (showRoom ? 12 : 0)) / NAME_LINE_H));
+              const nameLines = Math.max(1, Math.floor((height - 6 - (showRoom ? 12 * scale : 0)) / NAME_LINE_H));
               const tone =
                 kind === 'schedule'
                   ? 'bg-primary-fixed border-primary-container text-on-primary-fixed'
@@ -292,7 +308,7 @@ const Timetable: React.FC<TimetableProps> = ({ scheduleCourses, cartCourses, pre
                   style={pos}
                 >
                   <span
-                    className="text-[11px] font-semibold break-all"
+                    className="text-[0.6875rem] font-semibold break-all"
                     style={{
                       lineHeight: `${NAME_LINE_H}px`,
                       display: '-webkit-box',
@@ -305,7 +321,7 @@ const Timetable: React.FC<TimetableProps> = ({ scheduleCourses, cartCourses, pre
                     {shortName(course.name)}
                   </span>
                   {showRoom && (
-                    <span className="mt-auto text-[11px] leading-3 opacity-75 truncate">{slot?.room || course.room}</span>
+                    <span className="mt-auto text-[0.6875rem] leading-3 opacity-75 truncate">{slot?.room || course.room}</span>
                   )}
                 </button>
               );
@@ -313,7 +329,8 @@ const Timetable: React.FC<TimetableProps> = ({ scheduleCourses, cartCourses, pre
           </div>
         ))}
       </div>
-      <div className="flex flex-wrap gap-x-3 gap-y-1 px-3 py-2 border-t border-border-subtle text-[11px] text-text-muted">
+      {!hideLegend && (
+      <div className="flex flex-wrap gap-x-3 gap-y-1 px-3 py-2 border-t border-border-subtle text-[0.6875rem] text-text-muted">
         <span className="flex items-center gap-1">
           <span className="w-3 h-3 rounded-sm bg-primary-fixed border border-primary-container" />
           已選上
@@ -327,6 +344,7 @@ const Timetable: React.FC<TimetableProps> = ({ scheduleCourses, cartCourses, pre
           衝堂
         </span>
       </div>
+      )}
     </div>
   );
 };
@@ -343,6 +361,7 @@ export const CourseSelection: React.FC<CourseSelectionProps> = ({
   cart,
   favorites,
   compact = false,
+  onShareSchedule,
   initialCategory = '全部',
   onToggleCart,
   onReorderCart,
@@ -599,7 +618,7 @@ export const CourseSelection: React.FC<CourseSelectionProps> = ({
           ))}
         </select>
         {homeDepartment !== '全部' && department === homeDepartment && (
-          <p className="mt-1 text-[11px] text-secondary">已依您的學籍帶入本系，可改選其他系所</p>
+          <p className="mt-1 text-[0.6875rem] text-secondary">已依您的學籍帶入本系，可改選其他系所</p>
         )}
       </div>
 
@@ -702,7 +721,7 @@ export const CourseSelection: React.FC<CourseSelectionProps> = ({
       >
         <div className="flex items-start gap-3">
           <div className="flex-1 min-w-0">
-            <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+            <div className="flex flex-wrap items-center gap-1.5 text-[0.6875rem]">
               <span className="font-mono text-text-muted">{c.code}</span>
               <span
                 className={`px-1.5 py-0.5 rounded font-semibold ${
@@ -723,7 +742,7 @@ export const CourseSelection: React.FC<CourseSelectionProps> = ({
             <button
               type="button"
               onClick={() => onViewCourseDetail(c)}
-              className="mt-1 text-left font-semibold text-[15px] text-on-surface hover:text-primary hover:underline"
+              className="mt-1 text-left font-semibold text-[0.9375rem] text-on-surface hover:text-primary hover:underline"
             >
               {c.name}
             </button>
@@ -743,7 +762,7 @@ export const CourseSelection: React.FC<CourseSelectionProps> = ({
                 <span>{c.room || c.location}</span>
               )}
             </p>
-            <p className="text-[11px] text-text-muted truncate">
+            <p className="text-[0.6875rem] text-text-muted truncate">
               {[c.department, c.program, c.className && `開課班級 ${c.className}`].filter(Boolean).join(' ・ ')}
             </p>
 
@@ -784,7 +803,7 @@ export const CourseSelection: React.FC<CourseSelectionProps> = ({
                   style={{ width: `${Math.min(100, (c.enrolled / c.capacity) * 100)}%` }}
                 />
               </span>
-              <span className="text-[11px] text-text-muted whitespace-nowrap">
+              <span className="text-[0.6875rem] text-text-muted whitespace-nowrap">
                 餘 {left}
                 {!inSchedule && left > 0 && ` ・ 登記 ${registeredCount(c)}`}
               </span>
@@ -854,6 +873,19 @@ export const CourseSelection: React.FC<CourseSelectionProps> = ({
   /* ---------------- 右側：課表 + 預選清單 ---------------- */
   const planner = (
     <div className="space-y-4">
+      {onShareSchedule && (
+        <div className="flex items-center justify-between -mb-1">
+          <span className="text-sm font-semibold text-on-surface">我的課表</span>
+          <button
+            type="button"
+            onClick={onShareSchedule}
+            className="px-2.5 py-1 rounded-lg text-xs font-medium text-primary hover:bg-primary/10 flex items-center gap-1"
+          >
+            <span className="material-symbols-outlined text-[1rem]">qr_code_2</span>
+            分享課表
+          </button>
+        </div>
+      )}
       <Timetable
         scheduleCourses={scheduleCourses}
         cartCourses={cartOnly}
@@ -872,7 +904,7 @@ export const CourseSelection: React.FC<CourseSelectionProps> = ({
           <p className="text-sm font-semibold flex items-center gap-1.5">
             <Footprints size={15} className={rushTransitions.length ? 'text-amber-700' : 'text-secondary'} />
             換教室步行檢查
-            <span className="ml-auto text-[11px] font-normal text-text-muted">
+            <span className="ml-auto text-[0.6875rem] font-normal text-text-muted">
               正式課表 {officialTransitionCount} 處
               {transitions.length > officialTransitionCount && `・含預選 ${transitions.length - officialTransitionCount} 處`}
             </span>
@@ -889,7 +921,7 @@ export const CourseSelection: React.FC<CourseSelectionProps> = ({
                     className="w-full text-left text-xs rounded-lg bg-surface-card border border-amber-200 px-2.5 py-2 hover:border-amber-400"
                   >
                     {involvesCart(t) && (
-                      <span className="mr-1 px-1.5 py-0.5 rounded bg-secondary-fixed/50 text-on-secondary-fixed text-[11px] font-semibold">
+                      <span className="mr-1 px-1.5 py-0.5 rounded bg-secondary-fixed/50 text-on-secondary-fixed text-[0.6875rem] font-semibold">
                         含預選
                       </span>
                     )}
@@ -900,7 +932,7 @@ export const CourseSelection: React.FC<CourseSelectionProps> = ({
                       {' '}・ 步行約 {t.route?.minutes} 分，下課 {t.gap} 分
                       {t.level === 'late' ? '，會遲到' : '，很趕'}
                     </span>
-                    <span className="block text-[11px] text-text-muted truncate">
+                    <span className="block text-[0.6875rem] text-text-muted truncate">
                       {shortName(t.prev.course.name)} → {shortName(t.next.course.name)} ・ 點擊看路線
                     </span>
                   </button>
@@ -948,7 +980,7 @@ export const CourseSelection: React.FC<CourseSelectionProps> = ({
                   >
                     {c.name}
                   </button>
-                  <p className="text-[11px] text-text-muted">
+                  <p className="text-[0.6875rem] text-text-muted">
                     {formatCourseTime(c)} ・ {c.credits} 學分
                     {seatsLeft(c) === 0 ? (
                       <span className="text-conflict-danger"> ・ 額滿</span>
@@ -1002,7 +1034,7 @@ export const CourseSelection: React.FC<CourseSelectionProps> = ({
           >
             <Send size={15} /> 送出登記並分發（模擬）
           </button>
-          <p className="mt-1.5 text-[11px] text-text-muted text-center">
+          <p className="mt-1.5 text-[0.6875rem] text-text-muted text-center">
             登記人數超過餘額時依志願序加權抽籤，登記先後不影響結果
           </p>
         </div>
@@ -1014,7 +1046,7 @@ export const CourseSelection: React.FC<CourseSelectionProps> = ({
             <h3 className="font-semibold text-sm flex items-center gap-1.5">
               <Hourglass size={15} className="text-amber-700" /> 候補清單
             </h3>
-            <span className="text-[11px] text-text-muted">名額釋出時依順位自動遞補</span>
+            <span className="text-[0.6875rem] text-text-muted">名額釋出時依順位自動遞補</span>
           </div>
           <ul className="divide-y divide-border-subtle">
             {waitCourses.map(({ entry, course: c }) => {
@@ -1022,7 +1054,7 @@ export const CourseSelection: React.FC<CourseSelectionProps> = ({
               return (
                 <li key={c.id} className="px-3 py-2.5">
                   <div className="flex items-center gap-2">
-                    <span className="shrink-0 px-2 py-1 rounded-md bg-amber-100 text-amber-800 text-[11px] font-semibold">
+                    <span className="shrink-0 px-2 py-1 rounded-md bg-amber-100 text-amber-800 text-[0.6875rem] font-semibold">
                       第 {entry.ahead + 1} 位
                     </span>
                     <div className="flex-1 min-w-0">
@@ -1033,7 +1065,7 @@ export const CourseSelection: React.FC<CourseSelectionProps> = ({
                       >
                         {c.name}
                       </button>
-                      <p className="text-[11px] text-text-muted">
+                      <p className="text-[0.6875rem] text-text-muted">
                         {formatCourseTime(c)} ・ {c.credits} 學分 ・ 已選 {c.enrolled}/{c.capacity}
                         {clash.length > 0 && <span className="text-conflict-danger font-semibold"> ・ 與課表衝堂，輪到時會被跳過</span>}
                       </p>
@@ -1051,7 +1083,7 @@ export const CourseSelection: React.FC<CourseSelectionProps> = ({
                     <button
                       type="button"
                       onClick={() => onSimulateRelease(c.id)}
-                      className="mt-2 w-full py-1.5 rounded-lg border border-dashed border-amber-300 text-[11px] font-medium text-amber-800 hover:bg-amber-50"
+                      className="mt-2 w-full py-1.5 rounded-lg border border-dashed border-amber-300 text-[0.6875rem] font-medium text-amber-800 hover:bg-amber-50"
                     >
                       示範：模擬有同學退選，釋出 1 個名額
                     </button>
@@ -1073,7 +1105,7 @@ export const CourseSelection: React.FC<CourseSelectionProps> = ({
             <li key={c.id} className="flex items-center gap-2 px-4 py-2">
               <div className="flex-1 min-w-0">
                 <p className="text-sm truncate">{c.name}</p>
-                <p className="text-[11px] text-text-muted">
+                <p className="text-[0.6875rem] text-text-muted">
                   {formatCourseTime(c)} ・ {c.credits} 學分
                   {plannedClash.has(c.id) && <span className="text-conflict-danger font-semibold"> ・ 衝堂</span>}
                 </p>
@@ -1108,7 +1140,7 @@ export const CourseSelection: React.FC<CourseSelectionProps> = ({
         <ol
           ref={stagesRef}
           onScroll={updateStageFade}
-          className="flex items-center gap-1 text-[11px] overflow-x-auto no-scrollbar"
+          className="flex items-center gap-1 text-[0.6875rem] overflow-x-auto no-scrollbar"
           aria-label="選課階段"
         >
           {SELECTION_STAGES.map((s, i) => {

@@ -42,13 +42,13 @@ const fmtTime = (sec: number) =>
 
 const Explain: React.FC<{ children: React.ReactNode }> = ({ children }) => (
   <div className="bg-primary/5 border border-primary/15 rounded-xl p-3 text-xs text-primary leading-relaxed">
-    <span className="material-symbols-outlined text-[15px] align-[-3px] mr-1">info</span>
+    <span className="material-symbols-outlined text-[0.9375rem] align-[-3px] mr-1">info</span>
     {children}
   </div>
 );
 
 const Http: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <pre className="bg-slate-900 text-slate-100 rounded-xl p-3 text-[11px] leading-relaxed font-mono whitespace-pre-wrap break-all overflow-x-auto">
+  <pre className="bg-slate-900 text-slate-100 rounded-xl p-3 text-[0.6875rem] leading-relaxed font-mono whitespace-pre-wrap break-all overflow-x-auto">
     {children}
   </pre>
 );
@@ -170,8 +170,8 @@ export const MockSsoLogin: React.FC<MockSsoLoginProps> = ({ users, onLogin, onCl
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center gap-2 text-[11px] text-amber-900 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">
-        <span className="material-symbols-outlined text-[16px]">science</span>
+      <div className="flex items-center gap-2 text-[0.6875rem] text-amber-900 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">
+        <span className="material-symbols-outlined text-[1rem]">science</span>
         <span>
           <b>模擬展示</b>：授權伺服器與權杖端點都在瀏覽器中執行，並非真正的學校 SSO。
         </span>
@@ -185,7 +185,7 @@ export const MockSsoLogin: React.FC<MockSsoLoginProps> = ({ users, onLogin, onCl
           return (
             <li
               key={s.title}
-              className={`rounded-lg px-1.5 py-1.5 text-center text-[10.5px] leading-tight border ${
+              className={`rounded-lg px-1.5 py-1.5 text-center text-[0.6562rem] leading-tight border ${
                 active
                   ? 'bg-primary text-white border-primary'
                   : done
@@ -210,7 +210,7 @@ export const MockSsoLogin: React.FC<MockSsoLoginProps> = ({ users, onLogin, onCl
             onClick={begin}
             className="w-full py-3 rounded-xl bg-primary text-white font-semibold text-sm shadow-md hover:bg-primary-container active:scale-[0.99] transition flex items-center justify-center gap-2"
           >
-            <span className="material-symbols-outlined text-[18px]">shield_person</span>
+            <span className="material-symbols-outlined text-[1.125rem]">shield_person</span>
             <span>以北護 SSO 登入（OAuth 2.0）</span>
           </button>
         </div>
@@ -224,8 +224,8 @@ export const MockSsoLogin: React.FC<MockSsoLoginProps> = ({ users, onLogin, onCl
           </Explain>
           <Http>{`GET ${authorizeUrl.replace('?', '\n  ?').replace(/&/g, '\n  &')}`}</Http>
           <div className="rounded-2xl border border-border-strong overflow-hidden">
-            <div className="bg-slate-100 px-3 py-1.5 flex items-center gap-2 text-[11px] text-slate-600 border-b border-border-subtle">
-              <span className="material-symbols-outlined text-[14px] text-emerald-700">lock</span>
+            <div className="bg-slate-100 px-3 py-1.5 flex items-center gap-2 text-[0.6875rem] text-slate-600 border-b border-border-subtle">
+              <span className="material-symbols-outlined text-[0.875rem] text-emerald-700">lock</span>
               <span className="font-mono truncate">sso.ntunhs.edu.tw/oauth2/authorize</span>
             </div>
             <form onSubmit={ssoSignIn} className="p-4 space-y-3 bg-white">
@@ -254,7 +254,7 @@ export const MockSsoLogin: React.FC<MockSsoLoginProps> = ({ users, onLogin, onCl
                       setAccount(u.username);
                       setPassword(DEMO_PASSWORD);
                     }}
-                    className="px-2 py-1 rounded-lg text-[11px] border border-border-subtle bg-surface-container-low hover:border-primary/40"
+                    className="px-2 py-1 rounded-lg text-[0.6875rem] border border-border-subtle bg-surface-container-low hover:border-primary/40"
                   >
                     {u.name}
                   </button>
@@ -280,9 +280,9 @@ export const MockSsoLogin: React.FC<MockSsoLoginProps> = ({ users, onLogin, onCl
             <ul className="space-y-1.5">
               {SCOPES.map(s => (
                 <li key={s} className="flex items-start gap-2 text-xs">
-                  <span className="material-symbols-outlined text-[16px] text-secondary">check_circle</span>
+                  <span className="material-symbols-outlined text-[1rem] text-secondary">check_circle</span>
                   <span>
-                    <code className="font-mono text-[11px] bg-surface-container px-1 rounded">{s}</code> {SCOPE_LABELS[s]}
+                    <code className="font-mono text-[0.6875rem] bg-surface-container px-1 rounded">{s}</code> {SCOPE_LABELS[s]}
                   </span>
                 </li>
               ))}
@@ -307,7 +307,7 @@ export const MockSsoLogin: React.FC<MockSsoLoginProps> = ({ users, onLogin, onCl
           </Explain>
           <Http>{`302 Found\nLocation: ${REDIRECT_URI}\n  ?code=${code}\n  &state=${returnedState}`}</Http>
           <div className="text-xs flex items-center gap-1.5 text-secondary">
-            <span className="material-symbols-outlined text-[16px]">verified</span>
+            <span className="material-symbols-outlined text-[1rem]">verified</span>
             state 檢查：{returnedState === state ? '相符' : '不相符'}
           </div>
           <button
@@ -327,7 +327,7 @@ export const MockSsoLogin: React.FC<MockSsoLoginProps> = ({ users, onLogin, onCl
             <b> JWT</b>。JWT 由三段組成：標頭、內容 (claims)、簽章。
           </Explain>
           <Http>{`POST ${SSO_TOKEN_ENDPOINT}\ngrant_type=authorization_code\n&code=${short(code)}\n&code_verifier=${short(verifier)}\n&client_id=${CLIENT_ID}`}</Http>
-          <div className="font-mono text-[11px] break-all rounded-xl border border-border-subtle p-3 bg-surface-bg leading-relaxed">
+          <div className="font-mono text-[0.6875rem] break-all rounded-xl border border-border-subtle p-3 bg-surface-bg leading-relaxed">
             <span className="text-rose-600">{jh}</span>.<span className="text-primary">{jp}</span>.
             <span className="text-secondary">{js}</span>
           </div>
@@ -371,7 +371,7 @@ export const MockSsoLogin: React.FC<MockSsoLoginProps> = ({ users, onLogin, onCl
       )}
 
       {stage !== 'start' && stage !== 'error' && (
-        <button onClick={reset} className="text-[11px] text-text-muted hover:text-primary underline">
+        <button onClick={reset} className="text-[0.6875rem] text-text-muted hover:text-primary underline">
           重新開始流程
         </button>
       )}

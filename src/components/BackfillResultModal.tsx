@@ -34,7 +34,7 @@ export const BackfillResultModal: React.FC<{ result: BackfillResult; onClose: ()
             ? '有同學退選釋出名額，您是候補第 1 位，系統已自動把這門課加進您的課表。'
             : `輪到您遞補時${reason}，系統依規則跳過您，名額由下一位候補同學遞補，並把您移出候補名單。`}
         </p>
-        <p className="mt-2 text-[11px] text-text-muted">模擬流程：正式系統會在退選釋出名額時自動觸發，並以通知告知結果</p>
+        <p className="mt-2 text-[0.6875rem] text-text-muted">模擬流程：正式系統會在退選釋出名額時自動觸發，並以通知告知結果</p>
         <button
           type="button"
           onClick={onClose}
