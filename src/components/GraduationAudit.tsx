@@ -44,27 +44,67 @@ export const GraduationAudit: React.FC<GraduationAuditProps> = ({
       showToast('瀏覽器擋住了新視窗，請允許彈出視窗後再試一次');
       return;
     }
-    const esc = (t: string) => t.replace(/[&<>]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[ch]!);
-    const rows = CATEGORY_META.map(meta => {
-      const cat = audit.categories[meta.key];
-      return `<tr><td>${meta.label}</td><td>${cat.required}</td><td>${cat.earned}</td><td>${cat.inProgress}</td><td>${cat.missing}</td></tr>`;
-    }).join('');
-    const courses = scheduleCourses
-      .map(c => `<tr><td>${esc(c.code)}</td><td>${esc(c.name)}</td><td>${c.credits}</td><td>${esc(c.category)}</td></tr>`)
-      .join('');
-    w.document.write(`<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><title>學分核算單_${esc(student.studentId)}</title>
-<style>body{font-family:'Noto Sans TC','Microsoft JhengHei',sans-serif;margin:32px;color:#131b2e}h1{font-size:20px;margin:0 0 4px}p{margin:2px 0;font-size:13px;color:#475569}
-table{border-collapse:collapse;width:100%;margin-top:14px;font-size:13px}th,td{border:1px solid #cbd5e1;padding:6px 8px;text-align:left}th{background:#eef2ff}
-.note{margin-top:18px;font-size:11px;color:#64748b}@media print{button{display:none}}</style></head><body>
-<h1>國立臺北護理健康大學　學分核算單（模擬）</h1>
-<p>${esc(student.name)}　${esc(student.studentId)}　${esc(student.department)}</p>
-<p>畢業門檻 ${audit.total} 學分，已取得 ${audit.earned}，本學期修習中 ${audit.inProgress}，全數通過後仍缺 ${audit.remaining} 學分</p>
-<table><thead><tr><th>類別</th><th>應修</th><th>已取得</th><th>本學期修習中</th><th>通過後仍缺</th></tr></thead><tbody>${rows}</tbody></table>
-<table><thead><tr><th>課號</th><th>本學期課程</th><th>學分</th><th>類別</th></tr></thead><tbody>${courses || '<tr><td colspan=4>無</td></tr>'}</tbody></table>
-<p class="note">SDGs：已涵蓋 ${audit.sdgCount} 項（畢業需 ${audit.sdgRequired} 項）。本表為選課系統模擬資料，正式成績以教務處為準。產生時間：${new Date().toLocaleString('zh-TW')}</p>
-<button onclick="print()">列印／另存為 PDF</button>
-<script>setTimeout(()=>print(),300)</script></body></html>`);
-    w.document.close();
+    // 用 DOM API 組出核算單：所有資料都以 textContent 寫入，不拼接 HTML 字串，避免 XSS
+    const doc = w.document;
+    doc.documentElement.lang = 'zh-Hant';
+    doc.title = `學分核算單_${student.studentId}`;
+    const style = doc.createElement('style');
+    style.textContent =
+      "body{font-family:'Noto Sans TC','Microsoft JhengHei',sans-serif;margin:32px;color:#131b2e}h1{font-size:20px;margin:0 0 4px}p{margin:2px 0;font-size:13px;color:#475569}" +
+      'table{border-collapse:collapse;width:100%;margin-top:14px;font-size:13px}th,td{border:1px solid #cbd5e1;padding:6px 8px;text-align:left}th{background:#eef2ff}' +
+      '.note{margin-top:18px;font-size:11px;color:#64748b}@media print{button{display:none}}';
+    doc.head.appendChild(style);
+
+    const el = (tag: string, text?: string | number, className?: string) => {
+      const node = doc.createElement(tag);
+      if (text !== undefined) node.textContent = String(text);
+      if (className) node.className = className;
+      return node;
+    };
+    const table = (headers: string[], rows: (string | number)[][]) => {
+      const t = el('table');
+      const headRow = el('tr');
+      headers.forEach(h => headRow.appendChild(el('th', h)));
+      t.appendChild(el('thead')).appendChild(headRow);
+      const body = t.appendChild(el('tbody'));
+      rows.forEach(r => {
+        const tr = body.appendChild(el('tr'));
+        r.forEach(cell => tr.appendChild(el('td', cell)));
+      });
+      return t;
+    };
+
+    const body = doc.body;
+    body.appendChild(el('h1', '國立臺北護理健康大學　學分核算單（模擬）'));
+    body.appendChild(el('p', `${student.name}　${student.studentId}　${student.department}`));
+    body.appendChild(
+      el(
+        'p',
+        `畢業門檻 ${audit.total} 學分，已取得 ${audit.earned}，本學期修習中 ${audit.inProgress}，全數通過後仍缺 ${audit.remaining} 學分`
+      )
+    );
+    body.appendChild(
+      table(
+        ['類別', '應修', '已取得', '本學期修習中', '通過後仍缺'],
+        CATEGORY_META.map(meta => {
+          const cat = audit.categories[meta.key];
+          return [meta.label, cat.required, cat.earned, cat.inProgress, cat.missing];
+        })
+      )
+    );
+    const courseRows = scheduleCourses.map(c => [c.code, c.name, c.credits, c.category]);
+    body.appendChild(table(['課號', '本學期課程', '學分', '類別'], courseRows.length ? courseRows : [['無', '', '', '']]));
+    body.appendChild(
+      el(
+        'p',
+        `SDGs：已涵蓋 ${audit.sdgCount} 項（畢業需 ${audit.sdgRequired} 項）。本表為選課系統模擬資料，正式成績以教務處為準。產生時間：${new Date().toLocaleString('zh-TW')}`,
+        'note'
+      )
+    );
+    const printBtn = el('button', '列印／另存為 PDF');
+    printBtn.addEventListener('click', () => w.print());
+    body.appendChild(printBtn);
+    setTimeout(() => w.print(), 300);
   };
 
   return (

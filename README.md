@@ -1,76 +1,85 @@
 # 北護課程通 NTUNHS Course Master
-### 國立臺北護理健康大學 智慧課程查詢、排程模擬與資安合規系統
 
-[![Security Audit: Passed](https://img.shields.io/badge/Security_Audit-0_Vulnerabilities-emerald?style=flat-square&logo=shield)](SECURITY_AUDIT.md)
-[![Vulnerabilities: 0](https://img.shields.io/badge/Medium%2FHigh_Issues-0-brightgreen?style=flat-square)](SECURITY_AUDIT.md)
-[![TypeScript: Strict](https://img.shields.io/badge/TypeScript-Strict_Checked-blue?style=flat-square&logo=typescript)](tsconfig.json)
-[![React: 19](https://img.shields.io/badge/React-19.0.1-61DAFB?style=flat-square&logo=react)](package.json)
-[![Vite: 8.3](https://img.shields.io/badge/Vite-8.3.0-646CFF?style=flat-square&logo=vite)](vite.config.ts)
-[![License: MIT](https://img.shields.io/badge/License-MIT-gray?style=flat-square)](LICENSE)
+國立臺北護理健康大學「課程查詢與智慧選課系統」，第 5 組期末專題。
 
----
+- 線上展示：<https://penguoyu.github.io/Ntunhs/>
+- 技術：React 19、TypeScript、Vite 8、Tailwind CSS 4（純前端，資料存在瀏覽器 localStorage）
+- 部署：GitHub Actions 自動打包，發布到 GitHub Pages
+- 資安：CodeQL、npm audit、gitleaks、Dependabot 自動掃描，結果見 [SECURITY_AUDIT.md](SECURITY_AUDIT.md)
 
-## 📌 專題背景與目標
+> 本系統是課堂專題的模擬展示，不是學校正式選課系統。登入、權限與選課分發都在瀏覽器裡模擬；課程清單來自學校公開的全校修課資料表，評價、名額、分發機率等欄位為模擬資料，畫面上都有標示。
 
-國立臺北護理健康大學（NTUNHS）原有的學校課程查詢系統面臨以下痛點：
-1. **介面老舊無 RWD**：傳統表格在手機及行動裝置不易閱讀，查課體驗割裂。
-2. **缺乏即時防呆與衝突檢核**：學生排課時無法即時偵測「原班衝堂節次」與「先修科目及格門檻」，常於初選送出後才被系統擋修。
-3. **欠缺修業進度整合**：查課時無法連動學生「微學程認列路徑」與「畢業學分審查」，需要頻繁切換多個校務系統。
-4. **校園跨棟趕課無指引**：護理、健管、語言治療跨院選修時，各棟大樓（學思樓、親仁樓、樂育樓等）教室分散，無路徑與步程估算。
+## 目錄
 
-**本專題重構與優化目標**：
-- 打造現代化、高效能且具備安全防呆的**「智慧課程查詢與排課模擬平台」**。
-- 落實軟體工程與資安合規規範（**0 Medium / 0 High / 0 Critical 弱點**，無任何硬編碼敏感憑證）。
-- 支援一鍵部署與期末現場雙視角展示（學生端 / 教務管理者端）。
+- [系統架構圖](#系統架構圖)
+- [主要功能](#主要功能)
+- [專案結構](#專案結構)
+- [部署說明](#部署說明)
+- [示範帳號](#示範帳號)
+- [環境變數](#環境變數)
+- [資安檢測](#資安檢測)
+- [團隊分工](#團隊分工)
+- [課程資料來源與更新方式](#課程資料來源與更新方式)
 
----
+## 系統架構圖
 
-## 🏛️ 系統架構圖 (System Architecture)
+### 執行架構
+
+整個系統在使用者的瀏覽器裡執行，不需要後端伺服器。
 
 ```mermaid
-flowchart TB
-    subgraph Client ["前端用戶端 (Client Layer - React 19 + TypeScript + Vite)"]
-        UI["使用者介面 (UI View Layer)<br/>Tailwind CSS v4 + Motion"]
-        Router["角色視角路由 (Role-Adaptive Switch)<br/>學生端 / 教務管理者端"]
+flowchart LR
+    User(["學生 / 教務管理者"])
+
+    subgraph Browser["使用者瀏覽器"]
+        direction TB
+        subgraph UI["介面層 React 元件 src/components"]
+            Login["登入視窗<br/>模擬 SSO / 快速登入 / 密碼登入"]
+            Select["選課工作區<br/>篩選、課程列表、課表、志願序"]
+            Detail["課程詳情<br/>歷年開課、每週進度、教室地圖"]
+            Audit["畢業審查<br/>學分核算、SDGs"]
+            Admin["管理端<br/>開課維護、CSV 匯入、帳號、儀表板"]
+        end
+        subgraph Logic["邏輯層 src/lib"]
+            Schedule["schedule.ts<br/>衝堂、先修、學分上限、志願分發"]
+            Waitlist["waitlist.ts<br/>額滿候補與遞補"]
+            AuditLib["audit.ts<br/>畢業學分審查"]
+            Campus["campus.ts<br/>教室位置與步行時間"]
+            OAuth["mockOAuth.ts<br/>模擬 OAuth 2.0 + PKCE + JWT"]
+            Csv["courseCsv.ts<br/>課程 CSV 匯入匯出"]
+        end
+        subgraph Data["資料層"]
+            Static["src/data<br/>115-1 課程、110-114 歷年紀錄（JSON）<br/>示範帳號、畢業門檻"]
+            LS[("localStorage<br/>課表、預選、候補、通知、帳號")]
+        end
     end
 
-    subgraph CoreEngines ["核心業務邏輯與智慧演算法 (Core Engine Layer)"]
-        SearchEngine["多維度智慧檢索引擎<br/>教師 / 修別 / 年級 / 星期節次 / EMI"]
-        ConflictEngine["即時衝堂碰撞演算法<br/>原班必修 vs 預選時段矩陣運算"]
-        PrereqEngine["先修科目及格檢核防呆<br/>學生修業歷程自動連動"]
-        SagsEngine["SAGS 永續與核心素養引擎<br/>UN 17 SDGs 對應與科系核心能力矩陣"]
-        GraduationEngine["微學程與畢業學分審查<br/>必修 / 選修 / 通識向度自動勾稽"]
-    end
-
-    subgraph StateSecurity ["狀態管理與資安防護層 (Security & State Layer)"]
-        RBAC["角色權限控制 (RBAC Isolation)"]
-        Sanitizer["XSS / 注入攻擊輸入消毒"]
-        LocalCache["快取持久化 (localStorage Persistence)"]
-        EnvConfig["環境變數隔離 (.env.example / 無硬編碼)"]
-    end
-
-    subgraph CloudLayer ["部署與雲端基礎設施 (Deployment Layer)"]
-        Docker["Docker 容器化"]
-        CloudRun["Google Cloud Run Serverless"]
-        LocalHost["Vite Local Dev Server (:3000)"]
-    end
-
-    UI --> Router
-    Router --> SearchEngine
-    Router --> ConflictEngine
-    Router --> PrereqEngine
-    Router --> SagsEngine
-    Router --> GraduationEngine
-
-    CoreEngines --> StateSecurity
-    StateSecurity --> CloudLayer
+    User --> UI
+    UI --> Logic
+    Logic --> Static
+    Logic <--> LS
+    Detail -. 外部連結 .-> GMaps["Google 地圖<br/>（只開啟網址，不用 API 金鑰）"]
 ```
 
----
+### 開發、資安檢測與部署流程
 
-## 🌟 核心功能模組
+```mermaid
+flowchart LR
+    XLS["學校全校修課資料表<br/>110-115 學年 .xls"] -->|scripts/convert_courses.py| JSON["src/data/generated/*.json"]
+    Dev["組員本機開發<br/>npm run dev"] -->|git push / Pull Request| Repo["GitHub 儲存庫"]
+    JSON --> Repo
+    Repo --> CI{"GitHub Actions"}
+    CI --> CodeQL["CodeQL<br/>原始碼掃描"]
+    CI --> Audit["npm audit<br/>套件弱點"]
+    CI --> Leaks["gitleaks<br/>金鑰外洩（含歷史）"]
+    CI -->|push 到 main| Build["npm ci → npm run build<br/>帶入 secret DEMO_PASSWORD"]
+    Build --> Pages["GitHub Pages<br/>penguoyu.github.io/Ntunhs"]
+    Dependabot["Dependabot<br/>每週檢查套件更新"] -->|自動開 PR| Repo
+```
 
-### 1. 學生端功能 (Student Features)
+## 主要功能
+
+### 學生端
 - **單頁式選課工作區（查詢 + 預選 + 課表 同一畫面）**：
   - 左側篩選（系所、修別、星期、時段、學分、有餘額、不衝堂、符合先修、EMI、收藏），中間為精簡課程列表，右側為即時週課表與預選清單。
   - 滑過課程即在課表上預覽時段；衝堂課程直接以紅色標示並列出衝突科目。
@@ -91,7 +100,7 @@ flowchart TB
 - **每週上課進度（模擬）**：課程詳情點上課時間旁的「每週進度」或「查看每週進度」，打開仿學校教學大綱格式的 18 週週次表（上課日期、課程進度、教學活動、時數／節次、備註、授課教師）。學校公開資料沒有週次，進度依課程簡介列出的單元自動排定，日期以 115/09/07 開學推算（`src/lib/weeklyPlan.ts`）。
 - **通知中心**：登記分發、加入候補、候補順位更新、遞補成功或失敗、退選時都會產生通知，未讀數即時顯示（每位學生各自保存在本裝置，最多 20 則）。
 
-### 2. 教務管理端功能 (Admin Features)
+### 教務管理端
 - **課程維護管理 (CRUD)**：新增、編輯、刪除開課班級，即時調整名額上限、時段與任課教師。星期支援週一到週日，節次可填「2-4」或「3,4,6,7」，一週多時段的課可在「其他時段」填「四 1-2 F301；五 3-4 F302」；課程清單每次載入 60 門。
 - **課查系統結果匯入**：可上傳或貼上 CSV（第一列為欄位名稱，課程代碼／課程名稱／授課教師必填，星期、節次、上課教室等欄位自動對應）或 JSON；「匯出 CSV」的檔案可直接再匯入（`src/lib/courseCsv.ts`）。
 - **全校帳號管理**：檢視與維護學生與管理員權限角色。
@@ -99,174 +108,139 @@ flowchart TB
 
 ---
 
-## 🔒 資安檢測門檻與合規性證明 (Security Compliance)
+## 專案結構
 
-本專題經原始碼檢測（SAST）與第三方依賴套件弱點掃描（npm audit），**確認達成資安門檻合格標準**：
-
+```text
+.
+├── .github/
+│   ├── workflows/
+│   │   ├── deploy-pages.yml    # push 到 main 時自動部署到 GitHub Pages
+│   │   ├── codeql.yml          # CodeQL 原始碼安全掃描
+│   │   └── security-scan.yml   # npm audit + gitleaks 金鑰掃描
+│   └── dependabot.yml          # 每週檢查套件與 Actions 的安全更新
+├── scripts/convert_courses.py  # 學校 .xls 轉成 JSON
+├── src/
+│   ├── components/             # 畫面元件（選課、詳情、地圖、登入、管理端…）
+│   ├── lib/                    # 商業邏輯（衝堂、分發、候補、審查、SSO 模擬…）
+│   ├── data/                   # 課程資料、示範帳號、學期設定
+│   ├── App.tsx                 # 主畫面與狀態管理
+│   └── main.tsx                # 程式進入點
+├── .env.example                # 環境變數範例（不含真實值）
+├── Dockerfile                  # 選用：以容器執行
+├── SECURITY_AUDIT.md           # 資安檢測報告
+└── vite.config.ts
 ```
-============================================================
-           資 安 檢 測 門 檻 綜 合 結 果
-============================================================
-[✓] Critical 嚴重風險 issue: 0
-[✓] High     高風險 issue:     0
-[✓] Medium   中風險 issue:     0
-[✓] Low      低風險 issue:     0
-[✓] Hardcoded Secrets/Keys:   0 筆 (完全清查合格)
-[✓] TypeScript Strict Audit:  0 錯誤 (Strict Passed)
-[✓] 判定結論: 通過專題發布門檻 (All Passed)
-============================================================
-```
 
-詳細資安檢測報告請參閱 [SECURITY_AUDIT.md](SECURITY_AUDIT.md)。
+## 部署說明
 
----
+### 1. 本機開發
 
-## 👥 團隊分工與責任矩陣 (Team Roles & Responsibilities)
+需要 [Node.js](https://nodejs.org/) 20 以上（建議 22 LTS）與 Git。
 
-本專案由專案團隊分工協作完成，各成員之核心執掌與貢獻模組如下表：
-
-| 成員角色 | 核心執掌 | 負責模組與貢獻項目 | Git Commit 標籤 |
-| :--- | :--- | :--- | :--- |
-| **架構師 / 系統整合** | 全域架構規劃與型別設計 | SPA 架構建置、TypeScript 嚴格型別定義、Vite 打包配置、角色路由切換機制 | `feat(core)`, `refactor` |
-| **前端工程師 (A)** | 課程查詢與排課介面 | 課程多維度搜尋、進階檢索面板、熱搜標籤、開課系所樹狀過濾、卡片響應式排版 | `feat(search)`, `feat(ui)` |
-| **演算法 / 邏輯工程師** | 衝突偵測與防呆演算法 | 原班衝堂節次碰撞運算引擎、先修科目及格檢驗邏輯、預選志願工作台 | `feat(schedule)`, `feat(audit)` |
-| **SAGS 與學程工程師** | 素養指標與學分審查 | SAGS 永續與核心素養指標體系、微學程認列進度條、畢業學分核心領域審查 | `feat(sags)`, `feat(graduation)` |
-| **後台與資安工程師** | 後台管理、部署與資安合規 | 教務管理 CRUD、課查匯入、npm audit 弱點修復、零硬編碼安全檢測、Docker 部署配置 | `security`, `feat(admin)`, `docs` |
-
----
-
-## 🌿 Git Commit 規範與版本紀錄 (Commit Conventions)
-
-本專案嚴格遵循 [Conventional Commits](https://www.conventionalcommits.org/) 規範，提交歷史具備明確語意與分工指引：
-
-- `feat(scope)`: 新增功能模組（例如 `feat(search)`, `feat(schedule)`）
-- `fix(scope)`: 錯誤修復（例如 `fix(header)`, `fix(filter)`）
-- `security(scope)`: 資安強化、弱點掃描修復與憑證隔離
-- `docs(scope)`: 系統架構圖、部署文件與操作指南編寫
-- `refactor(scope)`: 程式碼重構與架構效能優化
-- `chore(scope)`: 建置腳本、依賴套件升級與版本鎖定
-
----
-
-## 🚀 部署與本機建置指南 (Deployment Guide)
-
-### 系統需求
-- **Node.js**: >= 18.0.0 (建議 LTS 20.x 或 22.x)
-- **npm**: >= 9.0.0
-
-### 本地端安裝與啟動
 ```bash
-# 1. 複製專案庫
-git clone https://github.com/your-username/ntunhs-course-master.git
-cd ntunhs-course-master
+# 下載專案
+git clone https://github.com/penguoyu/Ntunhs.git
+cd Ntunhs
 
-# 2. 安裝依賴項（使用鎖定檔確保版本一致性）
-npm install --legacy-peer-deps
+# 安裝套件（本專案需要加 --legacy-peer-deps）
+npm ci --legacy-peer-deps
 
-# 3. 複製環境變數範例檔（無任何真實機密憑證）
-cp .env.example .env
+# 設定示範帳號密碼（選用，不設定也能用「快速登入」）
+cp .env.example .env.local      # Windows PowerShell：copy .env.example .env.local
+# 用記事本打開 .env.local，在 VITE_DEMO_PASSWORD= 後面填入組內約定的示範密碼
 
-# 4. 啟動本機開發伺服器（預設監聽 Port 3000）
+# 啟動開發伺服器
 npm run dev
-
-# 5. 開啟瀏覽器訪問
-http://localhost:3000
 ```
 
-### 資安檢測與型別檢查驗證
+打開瀏覽器到 <http://localhost:3000>。同一個 Wi-Fi 的手機可以用「電腦 IP:3000」開啟，測試手機版畫面。
+
+其他指令：
+
+| 指令 | 用途 |
+|---|---|
+| `npm run lint` | TypeScript 型別檢查 |
+| `npm run build` | 打包到 `dist/` |
+| `npm run preview` | 在本機預覽打包後的網站 |
+| `npm audit` | 檢查套件弱點 |
+
+### 2. 部署到 GitHub Pages（目前使用的方式）
+
+已設定好自動部署，流程如下：
+
+1. 第一次設定（已完成）：儲存庫 **Settings → Pages → Source** 選 **GitHub Actions**。
+2. 設定示範密碼：**Settings → Secrets and variables → Actions → New repository secret**，名稱填 `DEMO_PASSWORD`，值填示範密碼。沒設定時網站照常運作，只是示範帳號不能用密碼登入（快速登入仍可用）。
+3. 之後每次有程式合併進 `main`，`.github/workflows/deploy-pages.yml` 會自動執行 `npm ci`、`npm run build`，約 1 分鐘後更新 <https://penguoyu.github.io/Ntunhs/>。
+4. 部署進度可在儲存庫的 **Actions** 分頁查看；想手動重新部署，選「部署到 GitHub Pages」→ **Run workflow**。
+
+`vite.config.ts` 的 `base: './'` 讓網站放在 `/Ntunhs/` 子路徑也能正確載入。
+
+### 3. 用 Docker 執行（選用）
+
 ```bash
-# 執行一鍵資安與型別雙重檢核（確保無 Medium/High 弱點）
-npm run security-check
+docker build --build-arg VITE_DEMO_PASSWORD=你的示範密碼 -t ntunhs-course-master .
+docker run -p 3000:3000 ntunhs-course-master
+```
 
-# 獨立執行依賴套件弱點掃描
-npm audit
+容器以非 root 帳號執行，只提供打包好的靜態檔案。
 
-# 獨立執行靜態程式碼型別驗證
+## 示範帳號
+
+登入視窗的「快速登入」可以直接選帳號登入，不需要密碼。用「密碼登入」或「SSO 登入」時，密碼為部署時設定的 `DEMO_PASSWORD`（登入畫面會顯示）。
+
+| 帳號 | 姓名 | 身分 |
+|---|---|---|
+| `11124026` | 彭國瑜 | 資管系學生（預設登入、候補示範） |
+| `11112045` | 林季蓁 | 護理系學生 |
+| `11135012` | 葛欣妤 | 生死系學生 |
+| `11141088` | 吳晉全 | 健管系學生 |
+| `admin` | 劉姿妤 組長 | 教務處課務組（管理者） |
+| `admin_it` | 張家恩 專員 | 資訊科技中心（管理者） |
+
+- 示範帳號的人名使用第 5 組組員；學號為虛構。自行註冊的帳號一律為學生身分。
+- 修改 `src/data` 預設資料後，請同步更新 `src/App.tsx` 的 `DATA_VERSION`，瀏覽器中的舊快取才會被清除。
+
+## 環境變數
+
+| 變數 | 必填 | 用途 | 設定位置 |
+|---|---|---|---|
+| `VITE_DEMO_PASSWORD` | 否 | 示範帳號共用密碼 | 本機：`.env.local`；GitHub Pages：secret `DEMO_PASSWORD`；Docker：`--build-arg` |
+
+- 原始碼中沒有任何寫死的金鑰或密碼。`.env*`（`.env.example` 除外）已列入 `.gitignore`，不會被上傳。
+- 模擬 SSO 的 JWT 簽章金鑰在每個瀏覽器第一次使用時以 `crypto.getRandomValues` 隨機產生，不在原始碼中。
+- 本系統不呼叫任何需要 API 金鑰的外部服務（Google 地圖只開啟一般網址）。
+
+## 資安檢測
+
+| 工具 | 檢查內容 | 執行時機 |
+|---|---|---|
+| GitHub CodeQL（security-extended） | 原始碼漏洞（SAST）：JavaScript/TypeScript、Python、GitHub Actions | 每次 push、PR、每週一 |
+| npm audit | 相依套件已知弱點（SCA），中風險以上即失敗 | 每次 push、PR、每週一 |
+| gitleaks | 硬編碼金鑰與憑證，掃描目前檔案與完整 git 歷史 | 每次 push、PR、每週一 |
+| Semgrep | 原始碼與設定檔規則掃描（JS/TS、React、HTML、Dockerfile、Actions、secrets） | 手動，結果收錄於報告 |
+| Dependabot | 套件與 Actions 的安全更新，自動開 PR | 每週 |
+
+最新結果：無 Critical、High、Medium 風險 issue。詳細紀錄與修正內容見 [SECURITY_AUDIT.md](SECURITY_AUDIT.md)；即時結果在儲存庫的 **Security** 與 **Actions** 分頁。
+
+自行檢查：
+
+```bash
+npm audit --audit-level=moderate
 npm run lint
 ```
 
-### 生產環境打包與預覽
-```bash
-# 編譯打包靜態資源至 dist/
-npm run build
+## 團隊分工
 
-# 本地預覽生產版本
-npm run preview
-```
+第 5 組共 6 人，報告書分工如下（詳見需求分析報告書「表 9-1 分工狀況」）。程式與文件的實際貢獻可在 [Commits](https://github.com/penguoyu/Ntunhs/commits/main) 與 [Contributors](https://github.com/penguoyu/Ntunhs/graphs/contributors) 查看。
 
-### GitHub Pages 線上展示
-- 網址：https://penguoyu.github.io/Ntunhs/
-- `.github/workflows/deploy-pages.yml` 會在每次更新 `main` 時自動打包並發布，約 1～2 分鐘後網站更新。
-- 第一次需要在 GitHub 的 **Settings → Pages → Build and deployment → Source** 選 **GitHub Actions**。
-- `vite.config.ts` 的 `base: './'` 讓網站在子路徑下也能正確載入。
-
-### Docker 容器化部署
-專案已內建最佳化 Dockerfile，支援標準容器化環境：
-```bash
-# 建置 Docker 映像檔
-docker build -t ntunhs-course-master:latest .
-
-# 啟動容器服務
-docker run -d -p 3000:3000 --name ntunhs-app ntunhs-course-master:latest
-```
-
-### 示範帳號
-- 學生：`11124026`，管理者：`admin`，密碼皆為 `ntunhs2026`（登入頁亦提供一鍵示範登入）。
-- 示範帳號的人名使用第 5 組組員：
-
-  | 帳號 | 姓名 | 身分 |
-  |---|---|---|
-  | `11124026` | 彭國瑜 | 資管系學生（預設登入、候補示範） |
-  | `11112045` | 林季蓁 | 護理系學生 |
-  | `11135012` | 葛欣妤 | 生死系學生 |
-  | `11141088` | 吳晉全 | 健管系學生 |
-  | `admin` | 劉姿妤 組長 | 教務處課務組（管理者） |
-  | `admin_it` | 張家恩 專員 | 資訊科技中心（管理者） |
-- 自行註冊的帳號一律為學生身分。
-- ⚠️ 本專題為純前端系統，登入與角色權限只在瀏覽器端檢查，正式上線需改由後端驗證。
-- 修改 `src/data` 預設資料後，請同步更新 `src/App.tsx` 的 `DATA_VERSION`，瀏覽器中的舊快取才會被清除。
-
----
-
-## 🔑 環境變數規範說明 (Environment Variables)
-
-為防止憑證洩漏，所有環境變數皆經由安全注入機制加載：
-
-| 變數名稱 | 必要性 | 說明 | 範例設定值 |
-| :--- | :--- | :--- | :--- |
-| `GEMINI_API_KEY` | 選填 | 伺服器端 Gemini 智慧模型介接金鑰（由雲端平台安全注入，代碼庫無硬編碼） | `MY_GEMINI_API_KEY` |
-| `APP_URL` | 選填 | 部署之網域名稱，用於回調與資源路徑解析 | `http://localhost:3000` |
-
-> ⚠️ **資安承諾**：本專案程式碼絕無任何硬編碼 API 金鑰或私鑰；如需本機調用，請於 `.env` 中設定，該檔案已被 `.gitignore` 完全排除。
-
----
-
-## 🎬 期末現場展示操作劇本 (Demo Walkthrough)
-
-於期末現場展示評審時，請依照下列推薦劇本進行系統展示：
-
-1. **情境一：單頁選課與即時課表**
-   - 於「選課」頁左側篩選「資訊管理系」+「選修」+「週四」，列表即時更新。
-   - 滑過任一課程，右側課表立即預覽該課時段。
-2. **情境二：衝堂與先修提醒、志願序送出**
-   - 預設預選清單中《社區高齡照護科技》與已選上的《智慧護理與臨床工作流程模擬》衝堂（紅色標示）；《醫療人工智慧與深度學習》因未修「線性代數」顯示未符先修。
-   - 課程列表顯示「登記人數／餘額」與競爭程度，預選清單顯示各志願的預估分發機率。
-   - 拖曳調整志願序後按「送出登記並分發（模擬）」，跳出分發結果；分發成功的課進入課表，其餘保留在清單。
-3. **情境三：SAGS 永續與核心素養指標體系**
-   - 於課程查詢中查看各門課程之「SAGS 指標專區」，即時呈現對應聯合國 SDGs 與科系核心能力權重。
-   - 點擊「大綱與 SAGS」，查看北護校務規範 17 項永續指標與專業能力檢核表。
-4. **情境四：一鍵切換管理者端與課查匯入**
-   - 點擊頂部右上角「切換為管理者」，進入教務管理者視角。
-   - 展示「課程維護管理 (CRUD)」、「選課監控儀表板」與「匯入課查系統結果」。
-5. **情境五：弱點掃描現場檢驗**
-   - 於終端機執行 `npm run security-check`，現場驗證 **found 0 vulnerabilities** 與型別檢查結果。
-   - 詳細檢測紀錄見 [SECURITY_AUDIT.md](SECURITY_AUDIT.md)。
-
----
-
-## 📄 授權條款 (License)
-
-本專案採 [MIT License](LICENSE) 授權條款釋出。
+| 組員 | 負責內容 |
+|---|---|
+| 張家恩 | 專案進度統籌、專案背景與 5 大系統痛點、魚骨圖、系統角色與 Persona、API 整合架構圖、報告書最後檢查 |
+| 劉姿妤 | 專有名詞詞彙表、新舊系統差異對照表、系統核心事件描述、功能性需求清單 |
+| 彭國瑜 | 非功能性需求規格、系統事件列表、網站程式開發與 GitHub 儲存庫維護 |
+| 葛欣妤 | 操作介面建議總覽、流程改善前後對比表、分工表與目錄 |
+| 林季蓁 | 使用案例圖、UC-01 至 UC-05 使用案例規格 |
+| 吳晉全 | UC-01 至 UC-05 活動圖與決策節點分析、系統類別圖 |
 
 ## 課程資料來源與更新方式
 
@@ -280,3 +254,7 @@ docker run -d -p 3000:3000 --name ntunhs-app ntunhs-course-master:latest
 4. 更新 `src/App.tsx` 的 `DATA_VERSION`，瀏覽器裡的舊資料才會被換掉。
 
 學校資料沒有的欄位以示範值補上，畫面上都有標示：名額上限（依歷年修課人數推估）、先修條件（「…(二)」需先修「…(一)」等簡單規則）、評價星數／平均分數／當率／修課心得（固定的模擬值，心得只描述課程負擔，不是真實評語）、登記人數與分發機率。
+
+## 授權
+
+[MIT License](LICENSE)

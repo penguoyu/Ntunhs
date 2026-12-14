@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { UserAccount } from '../types';
-import { DEMO_PASSWORD_HASH, sha256Hex } from '../data/users';
+import { DEMO_PASSWORD, sha256Hex, verifyPassword } from '../data/users';
 import { MockSsoLogin } from './MockSsoLogin';
 import { clearToken, decodeJwt, loadToken } from '../lib/mockOAuth';
 
@@ -75,8 +75,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
       showToast('瀏覽器無法進行密碼驗證，請改用 localhost 或 HTTPS 網址開啟');
       return;
     }
-    const inputHash = await sha256Hex(passwordInput);
-    if (inputHash !== (matched.passwordHash ?? DEMO_PASSWORD_HASH)) {
+    if (!(await verifyPassword(matched, passwordInput))) {
       showToast('帳號或密碼錯誤');
       setPasswordInput('');
       return;
@@ -387,7 +386,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                     value={passwordInput}
                     onChange={e => setPasswordInput(e.target.value)}
                     required
-                    placeholder="示範帳號密碼：ntunhs2026"
+                    placeholder={DEMO_PASSWORD ? `示範帳號密碼：${DEMO_PASSWORD}` : '請輸入密碼'}
                     className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-border-subtle bg-surface-bg text-sm focus:outline-hidden focus:ring-2 focus:ring-primary/20 focus:border-primary"
                   />
                 </div>

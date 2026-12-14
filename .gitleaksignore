@@ -1,0 +1,7 @@
+# gitleaks 例外清單（只列「已修正、但仍留在舊 commit 歷史中」的項目）
+#
+# 0fdf640：初版把「示範帳號公開密碼」的 SHA-256 雜湊寫在 src/data/users.ts。
+#   - 這個示範密碼本來就公開顯示在登入畫面上，不是真正的憑證；
+#   - 已於 2026-12 改為建置時由環境變數 VITE_DEMO_PASSWORD 提供，目前原始碼中已無此值。
+#   保留 git 歷史（不改寫），以完整保存團隊 commit 紀錄。
+0fdf640c8c78dddcf5e1bccba403250a53565109:src/data/users.ts:generic-api-key:92
