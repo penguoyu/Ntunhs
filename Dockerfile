@@ -3,7 +3,7 @@
 # 執行：docker run -p 3000:3000 ntunhs-course-master
 
 # Stage 1：安裝套件並打包靜態網站
-FROM node:22-alpine@sha256:2dcba0c1231f6aeb65339ab6c76a46f4c1e5f697de5a48243abdcbf50edbc498 AS builder
+FROM node:26-alpine@sha256:86e5f875d14818ce8131f24a3e8936c20694140045b8f03b645e60534852424e AS builder
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --legacy-peer-deps
@@ -13,7 +13,7 @@ ENV VITE_DEMO_PASSWORD=$VITE_DEMO_PASSWORD
 RUN npm run lint && npm run build
 
 # Stage 2：只放打包好的檔案，用非 root 帳號提供服務
-FROM node:22-alpine@sha256:2dcba0c1231f6aeb65339ab6c76a46f4c1e5f697de5a48243abdcbf50edbc498 AS runner
+FROM node:26-alpine@sha256:86e5f875d14818ce8131f24a3e8936c20694140045b8f03b645e60534852424e AS runner
 WORKDIR /app
 RUN npm install -g serve@14
 COPY --from=builder --chown=node:node /app/dist ./dist
