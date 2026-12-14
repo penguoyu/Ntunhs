@@ -1,32 +1,22 @@
-# Multi-stage Dockerfile for NTUNHS Course Master
-# Stage 1: Build static assets
-FROM node:20-alpine AS builder
+# 選用：以 Docker 容器執行（正式展示使用 GitHub Pages，不需要 Docker）
+# 建置：docker build --build-arg VITE_DEMO_PASSWORD=你的示範密碼 -t ntunhs-course-master .
+# 執行：docker run -p 3000:3000 ntunhs-course-master
+
+# Stage 1：安裝套件並打包靜態網站
+FROM node:22-alpine@sha256:2dcba0c1231f6aeb65339ab6c76a46f4c1e5f697de5a48243abdcbf50edbc498 AS builder
 WORKDIR /app
-
-# Copy package files
 COPY package.json package-lock.json ./
-
-# Install dependencies
-RUN npm install --legacy-peer-deps
-
-# Copy source files
+RUN npm ci --legacy-peer-deps
 COPY . .
-
-# Run type check and build
+ARG VITE_DEMO_PASSWORD=""
+ENV VITE_DEMO_PASSWORD=$VITE_DEMO_PASSWORD
 RUN npm run lint && npm run build
 
-# Stage 2: Serve using lightweight web server
-FROM node:20-alpine AS runner
+# Stage 2：只放打包好的檔案，用非 root 帳號提供服務
+FROM node:22-alpine@sha256:2dcba0c1231f6aeb65339ab6c76a46f4c1e5f697de5a48243abdcbf50edbc498 AS runner
 WORKDIR /app
-
-# Install preview server or serve
-RUN npm install -g serve
-
-# Copy built assets from builder stage
-COPY --from=builder /app/dist ./dist
-
-# Expose default port
+RUN npm install -g serve@14
+COPY --from=builder --chown=node:node /app/dist ./dist
+USER node
 EXPOSE 3000
-
-# Start server
 CMD ["serve", "-s", "dist", "-l", "3000"]

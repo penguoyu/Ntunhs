@@ -2,7 +2,8 @@
  * 模擬「北護 SSO」OAuth 2.0 授權伺服器（Authorization Code + PKCE）。
  *
  * ⚠ 這是課堂展示用的模擬：授權伺服器與權杖端點都在瀏覽器裡執行，
- * JWT 以前端寫死的示範金鑰簽章（HS256），不是真正的學校 SSO，也不能防止竄改。
+ * JWT 以 HS256 簽章；簽章金鑰在每個瀏覽器第一次使用時以 crypto.getRandomValues 隨機產生，
+ * 原始碼中不含任何金鑰。這仍不是真正的學校 SSO，也無法防止使用者竄改自己瀏覽器裡的資料。
  * 真實系統中，/authorize 與 /token 位於學校的認證伺服器，簽章金鑰只存在伺服器端。
  */
 import { UserAccount } from '../types';
@@ -19,8 +20,8 @@ export const SCOPE_LABELS: Record<string, string> = {
   'student:read': '讀取學籍資料（年級、班級），用於自動帶入系所課程',
 };
 
-/** 展示用簽章金鑰；真實系統絕不會把金鑰放在前端 */
-const DEMO_SIGNING_KEY = 'ntunhs-sso-demo-signing-key-group5';
+/** 模擬授權伺服器的簽章金鑰存放位置（值於執行時隨機產生，不寫在原始碼） */
+const SIGNING_KEY_STORE = 'ntunhs_sso_signing_key';
 const CODE_TTL_MS = 60_000;
 const TOKEN_TTL_S = 60 * 60;
 const CODE_STORE_KEY = 'ntunhs_sso_codes';
@@ -57,11 +58,26 @@ export const pkceChallenge = async (verifier: string) => {
 
 /* ---------- JWT (HS256) ---------- */
 
+/** 取得（或第一次產生）此瀏覽器專屬的 256-bit 隨機簽章金鑰 */
+const signingKeyBytes = (): Uint8Array<ArrayBuffer> => {
+  try {
+    const saved = localStorage.getItem(SIGNING_KEY_STORE);
+    if (saved) return b64urlToBytes(saved);
+  } catch {
+    /* 讀取失敗就重新產生 */
+  }
+  const bytes = new Uint8Array(32);
+  crypto.getRandomValues(bytes);
+  try {
+    localStorage.setItem(SIGNING_KEY_STORE, bytesToB64url(bytes));
+  } catch {
+    /* 無法儲存時，金鑰只在本次頁面有效 */
+  }
+  return bytes;
+};
+
 const hmacKey = () =>
-  crypto.subtle.importKey('raw', enc.encode(DEMO_SIGNING_KEY), { name: 'HMAC', hash: 'SHA-256' }, false, [
-    'sign',
-    'verify',
-  ]);
+  crypto.subtle.importKey('raw', signingKeyBytes(), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign', 'verify']);
 
 export interface SsoClaims {
   iss: string;

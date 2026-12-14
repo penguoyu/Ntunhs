@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { UserAccount } from '../types';
-import { DEMO_PASSWORD_HASH, sha256Hex } from '../data/users';
+import { DEMO_PASSWORD, verifyPassword } from '../data/users';
 import {
   CLIENT_ID,
   REDIRECT_URI,
@@ -113,7 +113,7 @@ export const MockSsoLogin: React.FC<MockSsoLoginProps> = ({ users, onLogin, onCl
     const u = users.find(x => x.username.toLowerCase() === q || x.email.toLowerCase() === q || x.studentId === q);
     if (!u) return showToast('SSO：查無此帳號');
     if (u.status !== 'active') return showToast('SSO：此帳號已停用');
-    if ((await sha256Hex(password)) !== (u.passwordHash ?? DEMO_PASSWORD_HASH)) {
+    if (!(await verifyPassword(u, password))) {
       setPassword('');
       return showToast('SSO：帳號或密碼錯誤');
     }
@@ -242,7 +242,7 @@ export const MockSsoLogin: React.FC<MockSsoLoginProps> = ({ users, onLogin, onCl
                 value={password}
                 onChange={e => setPassword(e.target.value)}
                 required
-                placeholder="密碼（示範：ntunhs2026）"
+                placeholder={DEMO_PASSWORD ? `密碼（示範：${DEMO_PASSWORD}）` : '密碼'}
                 className="w-full px-3 py-2 rounded-xl border border-border-subtle bg-surface-bg text-sm"
               />
               <div className="flex flex-wrap gap-1.5">
@@ -252,7 +252,7 @@ export const MockSsoLogin: React.FC<MockSsoLoginProps> = ({ users, onLogin, onCl
                     key={u.id}
                     onClick={() => {
                       setAccount(u.username);
-                      setPassword('ntunhs2026');
+                      setPassword(DEMO_PASSWORD);
                     }}
                     className="px-2 py-1 rounded-lg text-[11px] border border-border-subtle bg-surface-container-low hover:border-primary/40"
                   >

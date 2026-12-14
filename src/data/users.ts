@@ -86,16 +86,27 @@ export const INITIAL_USERS: UserAccount[] = [
 ];
 
 /**
- * 示範帳號共用密碼「ntunhs2026」的 SHA-256 雜湊。
+ * 示範帳號共用密碼：不寫在原始碼，於建置時由環境變數 VITE_DEMO_PASSWORD 提供
+ * （本機放在 .env.local；GitHub Pages 由 Repository secret DEMO_PASSWORD 帶入）。
+ * 未設定時，示範帳號只能用「快速登入」，無法用密碼登入。
  * 注意：這是純前端專題，驗證只在瀏覽器執行，正式上線必須改由後端驗證。
  */
-export const DEMO_PASSWORD_HASH = '939670e04b184238896618402417ac7af495c05e2700f35b3e10199a93a69376';
+export const DEMO_PASSWORD: string = (import.meta.env.VITE_DEMO_PASSWORD ?? '').trim();
 
 export const sha256Hex = async (text: string): Promise<string> => {
   const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
   return Array.from(new Uint8Array(buf))
     .map(b => b.toString(16).padStart(2, '0'))
     .join('');
+};
+
+/**
+ * 驗證帳號密碼：自行註冊或改過密碼的帳號比對自己的雜湊；
+ * 示範帳號比對 VITE_DEMO_PASSWORD（未設定時一律不通過）。
+ */
+export const verifyPassword = async (user: UserAccount, password: string): Promise<boolean> => {
+  if (user.passwordHash) return (await sha256Hex(password)) === user.passwordHash;
+  return DEMO_PASSWORD !== '' && password === DEMO_PASSWORD;
 };
 
 export const DEFAULT_STUDENT_USER = INITIAL_USERS[0];
@@ -106,7 +117,7 @@ export const changePassword = async (
   oldPassword: string,
   newPassword: string
 ): Promise<{ ok: true; passwordHash: string } | { ok: false; message: string }> => {
-  if ((await sha256Hex(oldPassword)) !== (user.passwordHash ?? DEMO_PASSWORD_HASH)) {
+  if (!(await verifyPassword(user, oldPassword))) {
     return { ok: false, message: '原密碼不正確，請重新輸入' };
   }
   if (newPassword.length < 8) return { ok: false, message: '新密碼至少需要 8 個字元' };

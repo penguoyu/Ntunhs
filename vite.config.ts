@@ -14,15 +14,11 @@ export default defineConfig(() => {
       },
     },
     server: {
+      // 0.0.0.0：同一個 Wi-Fi 的手機可用「電腦 IP:3000」開啟，方便現場展示 RWD
       host: '0.0.0.0',
       port: 3000,
-      cors: true,
-      allowedHosts: true as const,
-      // HMR is disabled in AI Studio via DISABLE_HMR env var.
-      // Do not modify—file watching is disabled to prevent flickering during agent edits.
-      hmr: process.env.DISABLE_HMR !== 'true',
-      // Disable file watching when DISABLE_HMR is true to save CPU during agent edits.
-      watch: process.env.DISABLE_HMR === 'true' ? null : {},
+      // 不開放跨來源請求、只接受 localhost 與 IP 位址的 Host，避免 DNS rebinding
+      // （Vite 預設值；如需用其他網域名稱開啟，再把網域加到 allowedHosts）
     },
   };
 });

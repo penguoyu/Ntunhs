@@ -1,0 +1,73 @@
+# GitHub CodeQL 原始碼安全掃描（SAST）
+# 每次推送 / 開 PR / 每週一自動執行，結果在 Security → Code scanning
+name: CodeQL 原始碼掃描
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: '0 1 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  analyze:
+    name: 分析 (${{ matrix.language }})
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+      actions: read
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [javascript-typescript, python, actions]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: github/codeql-action/init@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: none
+          queries: security-extended
+      - uses: github/codeql-action/analyze@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
+        with:
+          category: /language:${{ matrix.language }}
+          output: sarif-results
+      # 統計結果：依 security-severity 分級（≥7 高、≥4 中），有中風險以上就讓這個檢查失敗
+      - name: 統計 CodeQL 結果（中風險以上即失敗）
+        run: |
+          python3 - <<'PY'
+          import glob, json, sys
+          counts = {'critical': 0, 'high': 0, 'medium': 0, 'low': 0, 'other': 0}
+          for path in glob.glob('sarif-results/*.sarif'):
+              run_data = json.load(open(path))
+              for run in run_data['runs']:
+                  rules = {}
+                  for comp in [run['tool']['driver']] + run['tool'].get('extensions', []):
+                      for r in comp.get('rules', []):
+                          rules[r['id']] = r
+                  for res in run['results']:
+                      sev = rules.get(res['ruleId'], {}).get('properties', {}).get('security-severity')
+                      if sev is None:
+                          counts['other'] += 1
+                          continue
+                      sev = float(sev)
+                      key = 'critical' if sev >= 9 else 'high' if sev >= 7 else 'medium' if sev >= 4 else 'low'
+                      counts[key] += 1
+                      print(f"{key}: {res['ruleId']} {res['locations'][0]['physicalLocation']['artifactLocation']['uri']}")
+          summary = ', '.join(f'{k}={v}' for k, v in counts.items())
+          print(f'::notice title=CodeQL 結果 (${{ matrix.language }})::{summary}')
+          sys.exit(1 if counts['critical'] + counts['high'] + counts['medium'] else 0)
+          PY
+      # 另外保存 SARIF 結果檔，方便下載當作掃描證明
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: codeql-sarif-${{ matrix.language }}
+          path: sarif-results
+          retention-days: 90
