@@ -12,7 +12,7 @@ import { inferSdgs } from '../lib/sdgs';
  * （學校資料沒有名額上限，上限本來就是推估值）
  */
 const DEMO_FULL_IDS = new Set([
-  '22140158701335', // 資訊科技創新應用管理（張哲宇的收藏）
+  '22140158701335', // 資訊科技創新應用管理（彭國瑜的收藏）
   '22140162801445', // 醫療機構管理實務
 ]);
 
@@ -24,7 +24,7 @@ export const COURSES_DATA = (coursesJson as unknown as Course[]).map(c => ({
 }));
 
 export const CURRENT_STUDENT: StudentProfile = {
-  name: '張哲宇',
+  name: '彭國瑜',
   studentId: '11124026',
   department: '資訊管理系 四技三年級甲班',
   grade: '三年級',

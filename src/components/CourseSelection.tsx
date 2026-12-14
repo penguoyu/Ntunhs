@@ -662,11 +662,11 @@ export const CourseSelection: React.FC<CourseSelectionProps> = ({
       </div>
 
       <div className="space-y-2.5 pt-1">
-        <Toggle checked={onlyAvailable} onChange={setOnlyAvailable} label="只看有餘額" />
-        <Toggle checked={onlyNoConflict} onChange={setOnlyNoConflict} label="只看不衝堂" />
-        <Toggle checked={onlyPrereqMet} onChange={setOnlyPrereqMet} label="只看符合先修" />
+        <Toggle checked={onlyAvailable} onChange={setOnlyAvailable} label="有餘額" />
+        <Toggle checked={onlyNoConflict} onChange={setOnlyNoConflict} label="不衝堂" />
+        <Toggle checked={onlyPrereqMet} onChange={setOnlyPrereqMet} label="符合先修" />
         <Toggle checked={onlyEMI} onChange={setOnlyEMI} label="全英語授課 (EMI)" />
-        <Toggle checked={onlyFavorites} onChange={setOnlyFavorites} label="只看收藏" />
+        <Toggle checked={onlyFavorites} onChange={setOnlyFavorites} label="收藏" />
       </div>
 
       <button

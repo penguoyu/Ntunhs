@@ -1,12 +1,12 @@
 import { UserAccount } from '../types';
 
 export const INITIAL_USERS: UserAccount[] = [
-  // 1. 預設登入身分：在校學生代表 (張哲宇)
+  // 1. 預設登入身分：在校學生代表 (彭國瑜)
   {
     id: 'usr_stu_1',
     username: '11124026',
-    name: '張哲宇',
-    email: 'chang.zy@ntunhs.edu.tw',
+    name: '彭國瑜',
+    email: 'peng.gy@ntunhs.edu.tw',
     role: 'student',
     department: '資訊管理系 四技三年級甲班',
     studentId: '11124026',
@@ -19,8 +19,8 @@ export const INITIAL_USERS: UserAccount[] = [
   {
     id: 'usr_stu_2',
     username: '11112045',
-    name: '林思妤',
-    email: 'lin.sy@ntunhs.edu.tw',
+    name: '林季蓁',
+    email: 'lin.jz@ntunhs.edu.tw',
     role: 'student',
     department: '護理系 四年級乙班',
     studentId: '11112045',
@@ -33,8 +33,8 @@ export const INITIAL_USERS: UserAccount[] = [
   {
     id: 'usr_stu_3',
     username: '11135012',
-    name: '王若庭',
-    email: 'wang.rt@ntunhs.edu.tw',
+    name: '葛欣妤',
+    email: 'ko.hy@ntunhs.edu.tw',
     role: 'student',
     department: '生死與健康心理諮商系 二年級',
     studentId: '11135012',
@@ -47,8 +47,8 @@ export const INITIAL_USERS: UserAccount[] = [
   {
     id: 'usr_stu_4',
     username: '11141088',
-    name: '郭政儒',
-    email: 'kuo.cr@ntunhs.edu.tw',
+    name: '吳晉全',
+    email: 'wu.cc@ntunhs.edu.tw',
     role: 'student',
     department: '健康事業管理系 三年級',
     studentId: '11141088',
@@ -57,11 +57,11 @@ export const INITIAL_USERS: UserAccount[] = [
     lastLogin: '2026-09-15 14:02',
     createdAt: '2024-09-05',
   },
-  // 5. 課程管理者：教務處課務組 柯組長
+  // 5. 課程管理者：教務處課務組 劉組長
   {
     id: 'usr_admin_1',
     username: 'admin',
-    name: '柯淑芬 組長',
+    name: '劉姿妤 組長',
     email: 'curriculum@ntunhs.edu.tw',
     role: 'admin',
     department: '教務處課務組',
@@ -74,7 +74,7 @@ export const INITIAL_USERS: UserAccount[] = [
   {
     id: 'usr_admin_2',
     username: 'admin_it',
-    name: '李建銘 專員',
+    name: '張家恩 專員',
     email: 'it_system@ntunhs.edu.tw',
     role: 'admin',
     department: '資訊科技中心 系統管理組',

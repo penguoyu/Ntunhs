@@ -23,7 +23,7 @@ export const GRADUATION_REQUIREMENT: Record<AuditCategoryKey, number> = {
 export const SDG_REQUIREMENT = 4;
 
 export const GRADUATION_RECORDS: Record<string, GraduationRecord> = {
-  // 資管系 張哲宇（三年級）
+  // 資管系 彭國瑜（三年級）
   '11124026': {
     earned: { common: 18, required: 42, elective: 10, general: 6 },
     generalMissing: [
@@ -32,13 +32,13 @@ export const GRADUATION_RECORDS: Record<string, GraduationRecord> = {
     ],
     sdgIds: [3, 4, 5, 8, 9, 13, 16, 17],
   },
-  // 護理系 林思妤（四年級）
+  // 護理系 林季蓁（四年級）
   '11112045': {
     earned: { common: 18, required: 60, elective: 16, general: 10 },
     generalMissing: [{ area: '自然科學', credits: 2 }],
     sdgIds: [3, 4, 5, 8, 10, 11, 13, 16, 17],
   },
-  // 生死系 王若庭（二年級）
+  // 生死系 葛欣妤（二年級）
   '11135012': {
     earned: { common: 14, required: 20, elective: 4, general: 4 },
     generalMissing: [
@@ -48,7 +48,7 @@ export const GRADUATION_RECORDS: Record<string, GraduationRecord> = {
     ],
     sdgIds: [3, 4, 16],
   },
-  // 健管系 郭政儒（三年級）
+  // 健管系 吳晉全（三年級）
   '11141088': {
     earned: { common: 18, required: 40, elective: 8, general: 8 },
     generalMissing: [{ area: '美育探索', credits: 4 }],

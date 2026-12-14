@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Course, SDG_LIST, StudentProfile } from '../types';
 import { checkPrerequisite, gradingStyle, seatsLeft, seniorsTaken, starText } from '../lib/schedule';
-import { TOTAL_WEEKS, weeklyRowsOf } from '../lib/weeklyPlan';
+import { TOTAL_WEEKS, gradingPlanOf, weeklyRowsOf } from '../lib/weeklyPlan';
 
 /** 某一學期的開課紀錄（由 scripts/convert_courses.py 依課名彙整） */
 interface HistoryEntry {
@@ -124,6 +124,27 @@ export const RealCourseBody: React.FC<RealCourseBodyProps> = ({ course, student,
           <span className="material-symbols-outlined text-[16px]">calendar_month</span>
           查看每週進度
         </button>
+      </div>
+
+      <div className={`${card} text-xs`}>
+        <div className="flex items-center justify-between mb-3">
+          <h4 className="font-medium text-xs sm:text-sm text-primary">成績評定標準</h4>
+          <span className="text-[11px] text-text-muted">模擬資料，以授課老師公布為準</span>
+        </div>
+        <div className="space-y-2.5">
+          {gradingPlanOf(course).map(g => (
+            <div key={g.item}>
+              <div className="flex justify-between font-semibold mb-1">
+                <span className="text-on-surface">{g.item}</span>
+                <span className="text-primary">{g.percent}%</span>
+              </div>
+              <div className="w-full bg-surface-container rounded-full h-2 overflow-hidden">
+                <div className="bg-primary h-full rounded-full" style={{ width: `${g.percent}%` }} />
+              </div>
+              <span className="text-[11px] text-text-muted mt-0.5 block">{g.desc}</span>
+            </div>
+          ))}
+        </div>
       </div>
 
       {(course.note || course.requires?.length) && (

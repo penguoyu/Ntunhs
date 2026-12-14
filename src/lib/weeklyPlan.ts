@@ -256,3 +256,55 @@ export const weeklyRowsOf = (course: Course): WeekRow[] => {
 };
 
 export const weekLabel = (n: number) => (n <= 10 ? nth(n - 1) : n < 20 ? `十${nth(n - 11)}` : String(n));
+
+/** 成績評定標準（模擬）：學校開課資料沒有評分方式，依課程類型給一組合理的配分，項目名稱與每週進度的期中、期末一致 */
+export interface GradingItem {
+  item: string;
+  percent: number;
+  desc: string;
+}
+
+const GRADING_BASE: Record<Kind, GradingItem[]> = {
+  lecture: [
+    { item: '期中考', percent: 30, desc: '第 1 至 8 週內容' },
+    { item: '期末考', percent: 30, desc: '第 10 週以後內容' },
+    { item: '作業與小組報告', percent: 25, desc: '課後作業、分組報告與上台發表' },
+    { item: '出席與課堂參與', percent: 15, desc: '點名、課堂討論與隨堂練習' },
+  ],
+  lab: [
+    { item: '期中技能考', percent: 25, desc: '前半學期操作項目實測' },
+    { item: '期末技能考', percent: 30, desc: '綜合操作測驗' },
+    { item: '實驗／實作紀錄', percent: 30, desc: '每週操作紀錄與報告' },
+    { item: '出席與學習態度', percent: 15, desc: '準時出席、器材使用與安全規範' },
+  ],
+  practicum: [
+    { item: '實習單位評核', percent: 40, desc: '機構指導老師依實習表現評分' },
+    { item: '個案報告', percent: 30, desc: '個案照護計畫與書面報告' },
+    { item: '反思日誌', percent: 20, desc: '每日實習反思紀錄' },
+    { item: '出勤', percent: 10, desc: '實習出勤與請假紀錄' },
+  ],
+  sport: [
+    { item: '技能測驗', percent: 40, desc: '期中、期末各一次運動技能測驗' },
+    { item: '體適能進步', percent: 20, desc: '學期初與學期末體適能檢測比較' },
+    { item: '出席與參與', percent: 40, desc: '出席、熱身與分組活動參與' },
+  ],
+  project: [
+    { item: '期中進度報告', percent: 25, desc: '題目、文獻與研究方法' },
+    { item: '期末成果發表', percent: 35, desc: '成果展示與口頭報告' },
+    { item: '書面報告', percent: 25, desc: '專題書面報告或論文初稿' },
+    { item: '討論與進度紀錄', percent: 15, desc: '每週與指導老師討論紀錄' },
+  ],
+  service: [
+    { item: '服務時數與表現', percent: 50, desc: '服務單位依出勤與表現評分' },
+    { item: '服務心得報告', percent: 30, desc: '服務歷程反思與成果報告' },
+    { item: '行前與反思課程', percent: 20, desc: '參加行前說明與期末反思分享' },
+  ],
+};
+
+export const gradingPlanOf = (course: Course): GradingItem[] => {
+  const base = GRADING_BASE[kindOf(course)];
+  // 依課號把前兩項配分微調 ±5%，讓不同課看起來不一樣（總和仍是 100%）
+  const h = [...course.id].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) >>> 0, 0);
+  const shift = ((h % 3) - 1) * 5;
+  return base.map((g, i) => ({ ...g, percent: g.percent + (i === 0 ? shift : i === 1 ? -shift : 0) }));
+};
