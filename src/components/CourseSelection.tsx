@@ -369,7 +369,6 @@ export const CourseSelection: React.FC<CourseSelectionProps> = ({
   const [credits, setCredits] = useState('全部');
   const [onlyAvailable, setOnlyAvailable] = useState(false);
   const [onlyNoConflict, setOnlyNoConflict] = useState(false);
-  const [onlyPrereqMet, setOnlyPrereqMet] = useState(false);
   const [onlyEMI, setOnlyEMI] = useState(false);
   const [onlyFavorites, setOnlyFavorites] = useState(false);
   const [sortKey, setSortKey] = useState<SortKey>('default');
@@ -381,16 +380,16 @@ export const CourseSelection: React.FC<CourseSelectionProps> = ({
   const snapshot: SearchSnapshot = useMemo(
     () => ({
       keyword, department, category, days, timeOfDay, credits,
-      onlyAvailable, onlyNoConflict, onlyPrereqMet, onlyEMI, onlyFavorites,
+      onlyAvailable, onlyNoConflict, onlyEMI, onlyFavorites,
     }),
-    [keyword, department, category, days, timeOfDay, credits, onlyAvailable, onlyNoConflict, onlyPrereqMet, onlyEMI, onlyFavorites]
+    [keyword, department, category, days, timeOfDay, credits, onlyAvailable, onlyNoConflict, onlyEMI, onlyFavorites]
   );
   // 預設條件（本系或全部系所、其他條件都沒設）不記錄，例如按「清除所有條件」後
   const isDefaultSearch =
     !keyword.trim() && (department === homeDepartment || department === '全部') &&
     (category === initialCategory || category === '全部') && !days.length &&
     timeOfDay === '全部' && credits === '全部' &&
-    ![onlyAvailable, onlyNoConflict, onlyPrereqMet, onlyEMI, onlyFavorites].some(Boolean);
+    ![onlyAvailable, onlyNoConflict, onlyEMI, onlyFavorites].some(Boolean);
   // 停止輸入／調整篩選 1.5 秒後自動記下這組條件；按 Enter 會立刻記錄
   const { record } = recent;
   useEffect(() => {
@@ -415,7 +414,6 @@ export const CourseSelection: React.FC<CourseSelectionProps> = ({
     setCredits(s.credits);
     setOnlyAvailable(s.onlyAvailable);
     setOnlyNoConflict(s.onlyNoConflict);
-    setOnlyPrereqMet(s.onlyPrereqMet);
     setOnlyEMI(s.onlyEMI);
     setOnlyFavorites(s.onlyFavorites);
     setHistoryOpen(false);
@@ -504,7 +502,6 @@ export const CourseSelection: React.FC<CourseSelectionProps> = ({
       if (onlyAvailable && seatsLeft(c) === 0) return false;
       if (onlyEMI && !c.isEMI) return false;
       if (onlyFavorites && !favorites.includes(c.id)) return false;
-      if (onlyPrereqMet && !checkPrerequisite(c, student).met) return false;
       if (onlyNoConflict && findConflicts(c, plannedCourses).length > 0) return false;
       return true;
     });
@@ -514,7 +511,7 @@ export const CourseSelection: React.FC<CourseSelectionProps> = ({
     return list;
   }, [
     courses, keyword, department, category, days, timeOfDay, credits, onlyAvailable, onlyEMI,
-    onlyFavorites, onlyPrereqMet, onlyNoConflict, sortKey, favorites, student, plannedCourses,
+    onlyFavorites, onlyNoConflict, sortKey, favorites, student, plannedCourses,
   ]);
 
   // 課程很多時分批顯示，篩選條件改變就回到第一批
@@ -527,7 +524,7 @@ export const CourseSelection: React.FC<CourseSelectionProps> = ({
     (days.length ? 1 : 0) +
     (timeOfDay !== '全部' ? 1 : 0) +
     (credits !== '全部' ? 1 : 0) +
-    [onlyAvailable, onlyNoConflict, onlyPrereqMet, onlyEMI, onlyFavorites].filter(Boolean).length;
+    [onlyAvailable, onlyNoConflict, onlyEMI, onlyFavorites].filter(Boolean).length;
 
   const resetFilters = () => {
     setKeyword('');
@@ -538,7 +535,6 @@ export const CourseSelection: React.FC<CourseSelectionProps> = ({
     setCredits('全部');
     setOnlyAvailable(false);
     setOnlyNoConflict(false);
-    setOnlyPrereqMet(false);
     setOnlyEMI(false);
     setOnlyFavorites(false);
   };
@@ -664,7 +660,6 @@ export const CourseSelection: React.FC<CourseSelectionProps> = ({
       <div className="space-y-2.5 pt-1">
         <Toggle checked={onlyAvailable} onChange={setOnlyAvailable} label="只看有餘額" />
         <Toggle checked={onlyNoConflict} onChange={setOnlyNoConflict} label="只看不衝堂" />
-        <Toggle checked={onlyPrereqMet} onChange={setOnlyPrereqMet} label="只看符合先修" />
         <Toggle checked={onlyEMI} onChange={setOnlyEMI} label="全英語授課 (EMI)" />
         <Toggle checked={onlyFavorites} onChange={setOnlyFavorites} label="只看收藏" />
       </div>
