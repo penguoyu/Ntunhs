@@ -3,6 +3,7 @@
 - 專案：北護課程通 NTUNHS Course Master（第 5 組）
 - 儲存庫：<https://github.com/penguoyu/Ntunhs>
 - 檢測日期：2026-12-14
+- 證明文件（含截圖）：[docs/第5組_原始碼檢測與弱點掃描證明.pdf](docs/第5組_原始碼檢測與弱點掃描證明.pdf)
 - 結論：**無 Critical、High、Medium 風險 issue；原始碼中無硬編碼金鑰或憑證**
 
 ## 1. 結果總覽
