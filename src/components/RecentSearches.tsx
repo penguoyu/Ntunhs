@@ -15,7 +15,10 @@ export interface SearchSnapshot {
   category: string;
   days: number[];
   timeOfDay: string;
-  credits: string;
+  /** 已取消的學分條件；舊紀錄可能還有，畫面上不再顯示 */
+  credits?: string;
+  /** 學制（四技／二技…）；舊紀錄沒有這個欄位，視為全部 */
+  program?: string;
   onlyAvailable: boolean;
   onlyNoConflict: boolean;
   onlyPrereqMet: boolean;
@@ -42,7 +45,7 @@ const signature = (s: SearchSnapshot) =>
     s.category,
     [...s.days].sort(),
     s.timeOfDay,
-    s.credits,
+    s.program ?? '全部',
     s.onlyAvailable,
     s.onlyNoConflict,
     s.onlyPrereqMet,
@@ -115,11 +118,11 @@ export const snapshotChips = (s: SearchSnapshot): { label: string; tone: ChipTon
   if (s.semester && s.semester !== CURRENT_SEMESTER)
     chips.push({ label: `${s.semester.slice(0, 3)}-${s.semester.slice(3)} 歷年`, tone: 'plain' });
   if (s.department !== '全部') chips.push({ label: s.department, tone: 'dept' });
+  if (s.program && s.program !== '全部') chips.push({ label: s.program, tone: 'plain' });
   if (s.grade && s.grade !== '全部') chips.push({ label: gradeLabel(s.grade), tone: 'plain' });
   if (s.category !== '全部') chips.push({ label: s.category, tone: 'plain' });
   if (s.days.length) chips.push({ label: [...s.days].sort().map(d => `週${DAY_LABELS[d - 1]}`).join('・'), tone: 'plain' });
   if (s.timeOfDay !== '全部') chips.push({ label: s.timeOfDay, tone: 'plain' });
-  if (s.credits !== '全部') chips.push({ label: `${s.credits} 學分`, tone: 'plain' });
   if (s.onlyAvailable) chips.push({ label: '有餘額', tone: 'plain' });
   if (s.onlyNoConflict) chips.push({ label: '不衝堂', tone: 'plain' });
   if (s.onlyPrereqMet) chips.push({ label: '符合先修', tone: 'plain' });

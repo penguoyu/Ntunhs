@@ -416,7 +416,8 @@ export const CourseSelection: React.FC<CourseSelectionProps> = ({
   const [category, setCategory] = useState<CategoryFilter>(initialCategory);
   const [days, setDays] = useState<number[]>([]);
   const [timeOfDay, setTimeOfDay] = useState<TimeFilter>('全部');
-  const [credits, setCredits] = useState('全部');
+  // 學制（四技／二技…，依學校資料）
+  const [program, setProgram] = useState('全部');
   const [onlyAvailable, setOnlyAvailable] = useState(false);
   const [onlyNoConflict, setOnlyNoConflict] = useState(false);
   const [onlyPrereqMet, setOnlyPrereqMet] = useState(false);
@@ -430,17 +431,17 @@ export const CourseSelection: React.FC<CourseSelectionProps> = ({
   const searchBoxRef = useRef<HTMLDivElement>(null);
   const snapshot: SearchSnapshot = useMemo(
     () => ({
-      keyword, department, category, days, timeOfDay, credits,
+      keyword, department, category, days, timeOfDay, program,
       onlyAvailable, onlyNoConflict, onlyPrereqMet, onlyEMI, onlyFavorites,
       semester: semesterCode, grade,
     }),
-    [keyword, department, category, days, timeOfDay, credits, onlyAvailable, onlyNoConflict, onlyPrereqMet, onlyEMI, onlyFavorites, semesterCode, grade]
+    [keyword, department, category, days, timeOfDay, program, onlyAvailable, onlyNoConflict, onlyPrereqMet, onlyEMI, onlyFavorites, semesterCode, grade]
   );
   // 預設條件（本系或全部系所、其他條件都沒設）不記錄，例如按「清除所有條件」後
   const isDefaultSearch =
     !keyword.trim() && (department === homeDepartment || department === '全部') &&
     (category === initialCategory || category === '全部') && !days.length &&
-    timeOfDay === '全部' && credits === '全部' && !isPast && grade === '全部' &&
+    timeOfDay === '全部' && program === '全部' && !isPast && grade === '全部' &&
     ![onlyAvailable, onlyNoConflict, onlyPrereqMet, onlyEMI, onlyFavorites].some(Boolean);
   // 停止輸入／調整篩選 1.5 秒後自動記下這組條件；按 Enter 會立刻記錄
   const { record } = recent;
@@ -463,7 +464,8 @@ export const CourseSelection: React.FC<CourseSelectionProps> = ({
     setCategory(s.category as CategoryFilter);
     setDays(s.days);
     setTimeOfDay(s.timeOfDay as TimeFilter);
-    setCredits(s.credits);
+    // 舊紀錄的學分條件已取消，不還原
+    setProgram(s.program ?? '全部');
     setOnlyAvailable(s.onlyAvailable);
     setOnlyNoConflict(s.onlyNoConflict);
     setOnlyPrereqMet(s.onlyPrereqMet);
@@ -535,10 +537,16 @@ export const CourseSelection: React.FC<CourseSelectionProps> = ({
     () => Array.from(new Set(listCourses.map(c => c.department))).sort((a, b) => a.localeCompare(b, 'zh-Hant')),
     [listCourses]
   );
-  const creditOptions = useMemo(
-    () => Array.from(new Set(listCourses.map(c => c.credits))).sort((a, b) => a - b),
-    [listCourses]
-  );
+  // 學制選項依資料而定；四技、二技排前面，其他（例如日後加入的碩士班）依序排在後面
+  const programOptions = useMemo(() => {
+    const order = ['四技', '二技', '碩士', '博士'];
+    const rank = (p: string) => (order.includes(p) ? order.indexOf(p) : order.length);
+    // 只列出目前開課系所有開的學制，例如資管系只有四技
+    const inDept = listCourses.filter(c => department === '全部' || c.department === department);
+    const set = new Set(inDept.map(c => c.program).filter((p): p is string => !!p));
+    if (program !== '全部') set.add(program);
+    return Array.from(set).sort((a, b) => rank(a) - rank(b) || a.localeCompare(b, 'zh-Hant'));
+  }, [listCourses, department, program]);
   const gradeOptions = useMemo(
     () => Array.from(new Set(listCourses.map(c => c.grade).filter((g): g is string => !!g))).sort(),
     [listCourses]
@@ -567,7 +575,7 @@ export const CourseSelection: React.FC<CourseSelectionProps> = ({
       const slots = slotsOf(c);
       if (days.length && !slots.some(s => days.includes(s.day))) return false;
       if (timeOfDay !== '全部' && !slots.some(s => s.periods.some(p => TIME_RANGES[timeOfDay].includes(p)))) return false;
-      if (credits !== '全部' && c.credits !== Number(credits)) return false;
+      if (program !== '全部' && c.program !== program) return false;
       if (onlyEMI && !c.isEMI) return false;
       // 下面四項跟本學期的選課有關，查詢歷年開課時不套用
       if (!isPast) {
@@ -583,7 +591,7 @@ export const CourseSelection: React.FC<CourseSelectionProps> = ({
     if (sortKey === 'rating') list.sort((a, b) => b.rating - a.rating);
     return list;
   }, [
-    listCourses, keyword, department, grade, category, days, timeOfDay, credits, onlyAvailable, onlyEMI,
+    listCourses, keyword, department, grade, category, days, timeOfDay, program, onlyAvailable, onlyEMI,
     onlyFavorites, onlyPrereqMet, onlyNoConflict, sortKey, favorites, student, plannedCourses, isPast,
   ]);
 
@@ -598,7 +606,7 @@ export const CourseSelection: React.FC<CourseSelectionProps> = ({
     (category !== '全部' ? 1 : 0) +
     (days.length ? 1 : 0) +
     (timeOfDay !== '全部' ? 1 : 0) +
-    (credits !== '全部' ? 1 : 0) +
+    (program !== '全部' ? 1 : 0) +
     (isPast ? [onlyEMI] : [onlyAvailable, onlyNoConflict, onlyPrereqMet, onlyEMI, onlyFavorites]).filter(Boolean).length;
 
   const resetFilters = () => {
@@ -609,7 +617,7 @@ export const CourseSelection: React.FC<CourseSelectionProps> = ({
     setCategory('全部');
     setDays([]);
     setTimeOfDay('全部');
-    setCredits('全部');
+    setProgram('全部');
     setOnlyAvailable(false);
     setOnlyNoConflict(false);
     setOnlyPrereqMet(false);
@@ -713,6 +721,17 @@ export const CourseSelection: React.FC<CourseSelectionProps> = ({
       </div>
 
       <div>
+        <p className="text-xs font-medium text-text-secondary mb-1.5">學制</p>
+        <div className="flex flex-wrap gap-1.5">
+          {['全部', ...programOptions].map(p => (
+            <Chip key={p} active={program === p} onClick={() => setProgram(p)}>
+              {p}
+            </Chip>
+          ))}
+        </div>
+      </div>
+
+      <div>
         <p className="text-xs font-medium text-text-secondary mb-1.5">年級</p>
         <div className="flex flex-wrap gap-1.5">
           <Chip active={grade === '全部'} onClick={() => setGrade('全部')}>
@@ -772,25 +791,6 @@ export const CourseSelection: React.FC<CourseSelectionProps> = ({
             </Chip>
           ))}
         </div>
-      </div>
-
-      <div>
-        <label htmlFor="credits" className="block text-xs font-medium text-text-secondary mb-1.5">
-          學分
-        </label>
-        <select
-          id="credits"
-          value={credits}
-          onChange={e => setCredits(e.target.value)}
-          className="w-full px-3 py-2 rounded-lg border border-border-subtle bg-surface-card text-sm"
-        >
-          <option value="全部">全部</option>
-          {creditOptions.map(c => (
-            <option key={c} value={String(c)}>
-              {c} 學分
-            </option>
-          ))}
-        </select>
       </div>
 
       <div className="space-y-2.5 pt-1">
