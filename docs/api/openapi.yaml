@@ -1,0 +1,651 @@
+openapi: 3.0.3
+info:
+  title: 北護課程通 API 規格書
+  version: 1.0.0
+  description: |
+    北護課程通（NTUNHS Course Master）的後端 REST API 設計。
+
+    **實作狀態**：目前原型是純前端（GitHub Pages），下列 API 的邏輯已在瀏覽器內實作，
+    資料存在 localStorage；每支 API 以 `x-prototype` 標示原型中對應的程式。
+    正式上線時，前端改呼叫本規格的伺服器端點即可，邏輯層不需要重寫。
+
+    - 認證：OAuth 2.0 授權碼流程 + PKCE，存取權杖為 JWT（HS256，正式環境建議 RS256）。
+    - 所有 `/api/v1` 端點都需帶 `Authorization: Bearer <JWT>`，`/admin` 端點另需 `role=admin`。
+    - 時間一律為 ISO 8601（UTC+8），學期代碼為 4 碼，例如 `1151` = 115 學年度第 1 學期。
+  contact:
+    name: 第 5 組
+servers:
+  - url: https://course.ntunhs.edu.tw/api/v1
+    description: 正式環境（規劃）
+  - url: http://localhost:3000/api/v1
+    description: 本機開發（規劃）
+tags:
+  - name: 認證
+  - name: 課程查詢
+  - name: 預選與志願
+  - name: 候補
+  - name: 畢業審查
+  - name: 教室與路線
+  - name: 個人紀錄
+  - name: 管理端
+
+paths:
+  /oauth2/authorize:
+    servers:
+      - url: https://sso.ntunhs.edu.tw
+        description: 校園 SSO 認證伺服器（原型中為模擬）
+    get:
+      tags: [認證]
+      summary: 取得授權碼（OAuth 2.0 Authorization Code + PKCE）
+      security: []
+      x-prototype: src/lib/mockOAuth.ts authorize()、src/components/MockSsoLogin.tsx
+      parameters:
+        - { name: response_type, in: query, required: true, schema: { type: string, enum: [code] } }
+        - { name: client_id, in: query, required: true, schema: { type: string, example: ntunhs-course-master } }
+        - { name: redirect_uri, in: query, required: true, schema: { type: string, format: uri } }
+        - { name: scope, in: query, required: true, schema: { type: string, example: openid profile student:read } }
+        - { name: state, in: query, required: true, description: 防 CSRF 的隨機字串, schema: { type: string } }
+        - { name: code_challenge, in: query, required: true, description: BASE64URL(SHA-256(code_verifier)), schema: { type: string } }
+        - { name: code_challenge_method, in: query, required: true, schema: { type: string, enum: [S256] } }
+      responses:
+        '302':
+          description: 使用者同意後導回 redirect_uri，附上 `code`（60 秒內有效、只能用一次）與原本的 `state`
+        '400': { $ref: '#/components/responses/BadRequest' }
+  /oauth2/token:
+    servers:
+      - url: https://sso.ntunhs.edu.tw
+    post:
+      tags: [認證]
+      summary: 以授權碼換取存取權杖（JWT）
+      security: []
+      x-prototype: src/lib/mockOAuth.ts exchangeToken()、verifyJwt()
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required: [grant_type, code, code_verifier, client_id, redirect_uri]
+              properties:
+                grant_type: { type: string, enum: [authorization_code] }
+                code: { type: string }
+                code_verifier: { type: string, minLength: 43, maxLength: 128 }
+                client_id: { type: string }
+                redirect_uri: { type: string, format: uri }
+      responses:
+        '200':
+          description: 換發成功
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TokenResponse' }
+        '400':
+          description: "`invalid_grant`：授權碼過期、已使用，或 code_verifier 與 code_challenge 不符"
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/OAuthError' }
+
+  /courses:
+    get:
+      tags: [課程查詢]
+      summary: 關鍵字搜尋與篩選課程（FR-01、FR-02）
+      description: 回傳時一併標示與目前預選課表的衝堂、先修是否符合，前端直接顯示燈號。
+      x-prototype: src/components/CourseSelection.tsx（篩選）、src/lib/schedule.ts findConflicts()、checkPrerequisite()
+      parameters:
+        - { name: keyword, in: query, description: 比對課名、課號、教師、英文課名, schema: { type: string, maxLength: 50 } }
+        - { name: semester, in: query, schema: { type: string, example: '1151' } }
+        - { name: dept, in: query, description: 系所代碼，未給時預設為登入者本系, schema: { type: string } }
+        - { name: grade, in: query, schema: { type: integer, minimum: 1, maximum: 7 } }
+        - { name: category, in: query, schema: { $ref: '#/components/schemas/CourseCategory' } }
+        - { name: program, in: query, description: 學制，可多選, style: form, explode: false, schema: { type: array, items: { type: string, example: 四技 } } }
+        - { name: day, in: query, description: 星期 1～7，可多選, style: form, explode: false, schema: { type: array, items: { type: integer, minimum: 1, maximum: 7 } } }
+        - { name: timeOfDay, in: query, schema: { type: string, enum: [morning, afternoon, evening] } }
+        - { name: available, in: query, description: 只列尚有名額, schema: { type: boolean } }
+        - { name: noConflict, in: query, description: 只列不與預選課表衝堂, schema: { type: boolean } }
+        - { name: prereqMet, in: query, description: 只列已符合先修, schema: { type: boolean } }
+        - { name: emi, in: query, description: 只列全英語授課, schema: { type: boolean } }
+        - { name: page, in: query, schema: { type: integer, minimum: 1, default: 1 } }
+        - { name: pageSize, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 30 } }
+      responses:
+        '200':
+          description: 查詢結果
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CoursePage' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /courses/{courseId}:
+    get:
+      tags: [課程查詢]
+      summary: 課程詳情（含上課時段、教室、先修條件、每週進度）
+      x-prototype: src/components/CourseDetailModal.tsx、src/lib/weeklyPlan.ts
+      parameters: [ { $ref: '#/components/parameters/CourseId' } ]
+      responses:
+        '200':
+          description: 課程詳情
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Course' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /courses/{courseCode}/history:
+    get:
+      tags: [課程查詢]
+      summary: 同一課號在 110～114 學年度的開課紀錄
+      x-prototype: src/data/pastCourses.ts loadPastCourses()、src/components/RealCourseBody.tsx
+      parameters:
+        - { name: courseCode, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: 歷年開課（新到舊）
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/CourseSummary' } }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /me/plan:
+    get:
+      tags: [預選與志願]
+      summary: 取得我的預選課表與志願序（FR-05）
+      x-prototype: src/data/studentPlans.ts、src/App.tsx
+      parameters:
+        - { name: semester, in: query, schema: { type: string, example: '1151' } }
+      responses:
+        '200':
+          description: 預選課表
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SchedulePlan' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /me/plan/items:
+    post:
+      tags: [預選與志願]
+      summary: 加入預選（檢查衝堂、先修與 25 學分上限）
+      x-prototype: src/lib/schedule.ts findConflicts()、checkPrerequisite()、CREDIT_LIMIT
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [courseId]
+              properties:
+                courseId: { type: string }
+                acceptPrereqRisk: { type: boolean, default: false, description: 未符先修時，學生確認仍要預排 }
+      responses:
+        '201':
+          description: 已加入，回傳更新後的課表
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SchedulePlan' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: "`SCHEDULE_CONFLICT`：與已排課程衝堂，details 列出衝堂課程"
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422':
+          description: "`PREREQUISITE_NOT_MET`（未帶 acceptPrereqRisk）或 `CREDIT_LIMIT_EXCEEDED`（超過 25 學分）"
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '423':
+          description: "`STAGE_CLOSED`：目前選課階段已截止，不能修改"
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+  /me/plan/items/{courseId}:
+    delete:
+      tags: [預選與志願]
+      summary: 移除預選／退選
+      x-prototype: src/App.tsx、src/components/ConfirmDropModal.tsx
+      parameters: [ { $ref: '#/components/parameters/CourseId' } ]
+      responses:
+        '204': { description: 已移除；若為退選，釋出名額並觸發候補遞補 }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '423': { description: 階段已截止 }
+  /me/plan/priorities:
+    put:
+      tags: [預選與志願]
+      summary: 調整志願順序
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [courseIds]
+              properties:
+                courseIds: { type: array, items: { type: string }, description: 依志願序排列 }
+      responses:
+        '200':
+          description: 更新後的課表
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SchedulePlan' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+  /me/plan/submit:
+    post:
+      tags: [預選與志願]
+      summary: 送出志願登記，轉送校方選課系統分發
+      x-prototype: src/lib/schedule.ts allocate()（原型以志願加權抽籤模擬分發）
+      responses:
+        '202':
+          description: 已送出；分發完成後以通知告知結果
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/AllocationResult' } }
+        '423': { description: 階段已截止 }
+
+  /courses/{courseId}/waitlist:
+    post:
+      tags: [候補]
+      summary: 額滿課程登記候補（FR-07）
+      x-prototype: src/lib/waitlist.ts initialAhead()
+      parameters: [ { $ref: '#/components/parameters/CourseId' } ]
+      responses:
+        '201':
+          description: 已登記
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/WaitlistEntry' }
+        '409': { description: "`NOT_FULL`：課程尚有名額，請直接加選；或 `ALREADY_WAITLISTED`" }
+    delete:
+      tags: [候補]
+      summary: 取消候補
+      parameters: [ { $ref: '#/components/parameters/CourseId' } ]
+      responses:
+        '204': { description: 已取消 }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /me/waitlist:
+    get:
+      tags: [候補]
+      summary: 我的候補清單與目前順位
+      responses:
+        '200':
+          description: 候補清單
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/WaitlistEntry' } }
+  /internal/seat-released:
+    post:
+      tags: [候補]
+      summary: 校方選課系統通知名額釋出（Webhook），系統依序遞補
+      description: 遞補前再次檢查衝堂、先修與學分；不符者略過並通知，順延給下一位。
+      x-prototype: src/lib/waitlist.ts backfillBlock()、src/components/BackfillResultModal.tsx
+      security: [ { serviceKey: [] } ]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [courseId, seats]
+              properties:
+                courseId: { type: string }
+                seats: { type: integer, minimum: 1 }
+      responses:
+        '200': { description: 遞補結果（遞補成功或略過的學生與原因） }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /me/graduation-audit:
+    get:
+      tags: [畢業審查]
+      summary: 依已修課程與本學期課表計算各類學分缺額（FR-03、FR-04）
+      x-prototype: src/lib/audit.ts buildAudit()、src/data/graduation.ts
+      responses:
+        '200':
+          description: 審查結果
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/GraduationAudit' }
+
+  /rooms/{roomCode}:
+    get:
+      tags: [教室與路線]
+      summary: 教室所在大樓、樓層與地圖座標（FR-08）
+      x-prototype: src/lib/campus.ts parseRoom()、CAMPUS_BUILDINGS
+      parameters:
+        - { name: roomCode, in: path, required: true, schema: { type: string, example: G303 } }
+      responses:
+        '200':
+          description: 教室位置
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Room' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /routes/walking:
+    get:
+      tags: [教室與路線]
+      summary: 兩間教室間的步行路線與時間，判斷下課是否來得及
+      x-prototype: src/lib/campus.ts walkRoute()、levelOf()
+      parameters:
+        - { name: from, in: query, required: true, schema: { type: string, example: B201 } }
+        - { name: to, in: query, required: true, schema: { type: string, example: S501 } }
+        - { name: gapMinutes, in: query, description: 兩堂課之間的空檔分鐘數, schema: { type: integer } }
+      responses:
+        '200':
+          description: 路線
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/WalkRoute' }
+        '422': { description: "`OFF_CAMPUS`：有一間教室不在校本部，無法估算" }
+
+  /me/search-history:
+    get:
+      tags: [個人紀錄]
+      summary: 最近 5 筆搜尋條件
+      x-prototype: src/components/RecentSearches.tsx
+      responses:
+        '200':
+          description: 搜尋紀錄（新到舊）
+          content:
+            application/json:
+              schema: { type: array, maxItems: 5, items: { $ref: '#/components/schemas/SearchRecord' } }
+    delete:
+      tags: [個人紀錄]
+      summary: 清除搜尋紀錄
+      responses:
+        '204': { description: 已清除 }
+  /me/notifications:
+    get:
+      tags: [個人紀錄]
+      summary: 通知中心（分發、遞補、退選等結果）
+      parameters:
+        - { name: unread, in: query, schema: { type: boolean } }
+      responses:
+        '200':
+          description: 通知列表
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/Notification' } }
+  /me/notifications/{id}:
+    patch:
+      tags: [個人紀錄]
+      summary: 標示為已讀
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, properties: { read: { type: boolean } } }
+      responses:
+        '200': { description: 已更新 }
+
+  /admin/courses/import:
+    post:
+      tags: [管理端]
+      summary: 批次匯入開課資料（CSV／JSON），先預覽差異再套用（ADM-01）
+      x-prototype: src/lib/courseCsv.ts csvToCourseObjects()、src/components/AdminCourseImport.tsx
+      parameters:
+        - { name: dryRun, in: query, description: true 時只回傳差異不寫入, schema: { type: boolean, default: true } }
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file: { type: string, format: binary }
+      responses:
+        '200':
+          description: 差異報告
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ImportReport' }
+        '400': { description: "`INVALID_FILE`：格式錯誤，details 列出錯誤的列號與欄位" }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /admin/courses:
+    post:
+      tags: [管理端]
+      summary: 新增課程（ADM-02）
+      x-prototype: src/components/AdminCourseManagement.tsx
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Course' }
+      responses:
+        '201': { description: 已新增 }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { description: "`DUPLICATE_COURSE`：同學期課號重複" }
+  /admin/courses/{courseId}:
+    put:
+      tags: [管理端]
+      summary: 修改課程
+      parameters: [ { $ref: '#/components/parameters/CourseId' } ]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Course' }
+      responses:
+        '200': { description: 已更新 }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    delete:
+      tags: [管理端]
+      summary: 刪除課程
+      parameters: [ { $ref: '#/components/parameters/CourseId' } ]
+      responses:
+        '204': { description: 已刪除 }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { description: "`HAS_ENROLLMENT`：已有學生選課，需先處理" }
+  /admin/users:
+    get:
+      tags: [管理端]
+      summary: 帳號列表（ADM-03）
+      x-prototype: src/components/AdminUserManagement.tsx
+      parameters:
+        - { name: role, in: query, schema: { type: string, enum: [student, admin] } }
+        - { name: status, in: query, schema: { type: string, enum: [active, suspended] } }
+      responses:
+        '200':
+          description: 帳號列表（不含密碼雜湊）
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/User' } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /admin/users/{userId}:
+    patch:
+      tags: [管理端]
+      summary: 停用／啟用帳號、變更角色
+      parameters:
+        - { name: userId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                status: { type: string, enum: [active, suspended] }
+                role: { type: string, enum: [student, admin] }
+      responses:
+        '200': { description: 已更新 }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+security:
+  - bearerAuth: []
+
+components:
+  securitySchemes:
+    bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }
+    serviceKey: { type: apiKey, in: header, name: X-Service-Key, description: 僅供校方選課系統呼叫 }
+  parameters:
+    CourseId: { name: courseId, in: path, required: true, schema: { type: string } }
+  responses:
+    BadRequest:
+      description: "`VALIDATION_ERROR`：參數格式錯誤"
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+    Unauthorized:
+      description: "`UNAUTHORIZED`：未帶權杖、權杖過期或簽章不符"
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+    Forbidden:
+      description: "`FORBIDDEN`：角色權限不足"
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+    NotFound:
+      description: "`NOT_FOUND`：資源不存在"
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+  schemas:
+    Error:
+      type: object
+      required: [code, message]
+      properties:
+        code: { type: string, example: SCHEDULE_CONFLICT }
+        message: { type: string, example: 與「資料結構」週二 3-4 節衝堂 }
+        details: { type: object, additionalProperties: true }
+    OAuthError:
+      type: object
+      properties:
+        error: { type: string, example: invalid_grant }
+        error_description: { type: string }
+    TokenResponse:
+      type: object
+      properties:
+        access_token: { type: string, description: JWT，payload 含 sub、name、role、dept、exp }
+        token_type: { type: string, enum: [Bearer] }
+        expires_in: { type: integer, example: 3600 }
+        scope: { type: string }
+    CourseCategory:
+      type: string
+      enum: [專業必修, 必修, 專業選修, 跨系選修, 跨領域選修, 博雅通識, 臨床實習, 跨院臨床]
+    CourseSlot:
+      type: object
+      properties:
+        day: { type: integer, minimum: 1, maximum: 7 }
+        periods: { type: array, items: { type: integer, minimum: 1, maximum: 14 } }
+        room: { type: string, example: G303 }
+    CourseSummary:
+      type: object
+      properties:
+        id: { type: string }
+        code: { type: string }
+        semester: { type: string, example: '1151' }
+        name: { type: string }
+        credits: { type: integer }
+        category: { $ref: '#/components/schemas/CourseCategory' }
+        department: { type: string }
+        teacher: { type: string }
+        slots: { type: array, items: { $ref: '#/components/schemas/CourseSlot' } }
+        capacity: { type: integer }
+        enrolled: { type: integer }
+    Course:
+      allOf:
+        - $ref: '#/components/schemas/CourseSummary'
+        - type: object
+          properties:
+            englishName: { type: string }
+            program: { type: string, example: 四技 }
+            grade: { type: string }
+            isEMI: { type: boolean }
+            requires: { type: array, description: 先修條件，每組至少及格一科, items: { type: array, items: { type: string } } }
+            description: { type: string }
+    CourseListItem:
+      allOf:
+        - $ref: '#/components/schemas/CourseSummary'
+        - type: object
+          properties:
+            seatsLeft: { type: integer }
+            conflictsWith: { type: array, items: { type: string }, description: 與預選課表衝堂的課名 }
+            prereqMet: { type: boolean }
+            missingPrereq: { type: array, items: { type: string } }
+    CoursePage:
+      type: object
+      properties:
+        total: { type: integer }
+        page: { type: integer }
+        pageSize: { type: integer }
+        items: { type: array, items: { $ref: '#/components/schemas/CourseListItem' } }
+    SchedulePlan:
+      type: object
+      properties:
+        semester: { type: string }
+        stage: { type: string, enum: [預選, 初選, 加退選] }
+        totalCredits: { type: integer, maximum: 25 }
+        items:
+          type: array
+          items:
+            type: object
+            properties:
+              courseId: { type: string }
+              priority: { type: integer }
+              result: { type: string, enum: [pending, accepted, lost] }
+    AllocationResult:
+      type: object
+      properties:
+        courseId: { type: string }
+        outcome: { type: string, enum: [accepted, lost, full, conflict, prereq, credits] }
+    WaitlistEntry:
+      type: object
+      properties:
+        courseId: { type: string }
+        ahead: { type: integer, description: 排在前面的人數，0 表示候補第 1 位 }
+        joinedAt: { type: string, format: date-time }
+    GraduationAudit:
+      type: object
+      properties:
+        requiredTotal: { type: integer, example: 128 }
+        earnedTotal: { type: integer }
+        categories:
+          type: array
+          items:
+            type: object
+            properties:
+              key: { type: string, enum: [common, required, elective, general] }
+              required: { type: integer }
+              earned: { type: integer }
+              planned: { type: integer, description: 本學期課表中的學分 }
+              shortfall: { type: integer }
+    Room:
+      type: object
+      properties:
+        code: { type: string, example: G303 }
+        building: { type: string, example: 教學大樓 }
+        buildingCode: { type: string, example: G }
+        floor: { type: integer }
+        campus: { type: string, enum: [校本部, 城區部] }
+        x: { type: number }
+        y: { type: number }
+    WalkRoute:
+      type: object
+      properties:
+        minutes: { type: integer }
+        meters: { type: integer }
+        level: { type: string, enum: [ok, tight, late], description: 與空檔比較：來得及／很趕／來不及 }
+        path: { type: array, items: { type: array, items: { type: number }, minItems: 2, maxItems: 2 } }
+    SearchRecord:
+      type: object
+      properties:
+        keyword: { type: string }
+        filters: { type: object, additionalProperties: true }
+        at: { type: string, format: date-time }
+    Notification:
+      type: object
+      properties:
+        id: { type: string }
+        kind: { type: string, enum: [success, info, warning] }
+        title: { type: string }
+        desc: { type: string }
+        at: { type: string, format: date-time }
+        read: { type: boolean }
+    ImportReport:
+      type: object
+      properties:
+        added: { type: integer }
+        updated: { type: integer }
+        removed: { type: integer }
+        errors: { type: array, items: { type: object, properties: { row: { type: integer }, field: { type: string }, message: { type: string } } } }
+    User:
+      type: object
+      properties:
+        id: { type: string }
+        username: { type: string }
+        name: { type: string }
+        email: { type: string }
+        role: { type: string, enum: [student, admin] }
+        department: { type: string }
+        status: { type: string, enum: [active, suspended] }
+        lastLogin: { type: string, format: date-time }
