@@ -106,6 +106,8 @@ export interface Course {
   className?: string;
   /** 開課年級 */
   grade?: string;
+  /** 歷年開課（例如 '1142'）：只能查詢，不能預選或收藏 */
+  archivedSemester?: string;
   /** 課表備註（修課限制等） */
   note?: string;
   /** 名額上限為推估值（學校資料未提供） */

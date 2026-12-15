@@ -49,6 +49,8 @@ export const CourseDetailModal: React.FC<CourseDetailModalProps> = ({
 
   // 真實開課資料沒有評價、成績、週次等欄位，改顯示歷年開課紀錄
   const isReal = course.source === 'school';
+  // 歷年開課（從選課頁切換學年度查到的）：只能查看，不能預選、收藏或退選
+  const archived = course.archivedSemester;
 
   const conflictCourses = useMemo(() => {
     const combined = [...(scheduleCourses || []), ...(cartCourses || [])];
@@ -106,6 +108,7 @@ export const CourseDetailModal: React.FC<CourseDetailModalProps> = ({
             >
               <span className="material-symbols-outlined text-[1.125rem]">share</span>
             </button>
+            {!archived && (
             <button
               onClick={() => onToggleFavorite(course.id)}
               className="w-9 h-9 rounded-full bg-surface-container hover:bg-surface-container-high flex items-center justify-center text-primary active:scale-95 transition"
@@ -118,6 +121,7 @@ export const CourseDetailModal: React.FC<CourseDetailModalProps> = ({
                 star
               </span>
             </button>
+            )}
             <button
               onClick={onClose}
               className="w-9 h-9 rounded-full bg-surface-container hover:bg-surface-container-high flex items-center justify-center text-text-muted hover:text-on-surface active:scale-95 transition"
@@ -179,7 +183,7 @@ export const CourseDetailModal: React.FC<CourseDetailModalProps> = ({
               </div>
 
               <div className="flex items-center justify-between text-xs text-text-secondary pt-1 border-t border-border-subtle/60 flex-wrap gap-2">
-                {onOpenMap ? (
+                {onOpenMap && !archived ? (
                   <button
                     type="button"
                     onClick={() => onOpenMap(course)}
@@ -196,7 +200,7 @@ export const CourseDetailModal: React.FC<CourseDetailModalProps> = ({
                     <span className="truncate">{course.location}</span>
                   </div>
                 )}
-                {isReal ? (
+                {isReal && !archived ? (
                   <button
                     type="button"
                     onClick={() => setShowWeekly(true)}
@@ -736,6 +740,17 @@ export const CourseDetailModal: React.FC<CourseDetailModalProps> = ({
         </div>
 
         {/* Fixed Modal Bottom Action Bar */}
+        {archived ? (
+        <div className="p-4 pb-safe bg-surface-card border-t border-border-subtle shrink-0">
+          <div className="flex items-start gap-2 rounded-xl bg-amber-50 border border-amber-200 px-3.5 py-3 text-xs text-amber-900">
+            <span className="material-symbols-outlined text-[1.125rem] shrink-0">history</span>
+            <span>
+              這是 {archived.slice(0, 3)} 學年度第 {archived.slice(3)} 學期的歷年開課紀錄，僅供查詢，不能預選。
+              想選這門課，請把學年度切回 115 上學期查看本學期是否有開。
+            </span>
+          </div>
+        </div>
+        ) : (
         <div className="p-4 pb-safe bg-surface-card border-t border-border-subtle flex flex-col gap-2 shrink-0">
           <div className="flex items-center justify-between text-xs flex-wrap gap-1">
             {hasConflict ? (
@@ -765,10 +780,7 @@ export const CourseDetailModal: React.FC<CourseDetailModalProps> = ({
               </div>
               {onDropCourse && (
                 <button
-                  onClick={() => {
-                    onDropCourse(course.id);
-                    onClose();
-                  }}
+                  onClick={() => onDropCourse(course.id)}
                   className="px-4 py-3 rounded-xl border border-border-subtle text-text-secondary hover:text-conflict-danger hover:border-red-200 hover:bg-red-50 font-medium text-xs sm:text-sm flex items-center gap-1.5"
                 >
                   <span className="material-symbols-outlined text-[1.125rem]">remove_circle</span>
@@ -805,6 +817,7 @@ export const CourseDetailModal: React.FC<CourseDetailModalProps> = ({
             )}
           </div>
         </div>
+        )}
       </div>
       {showWeekly && <WeeklyPlanModal course={course} onClose={() => setShowWeekly(false)} />}
     </div>

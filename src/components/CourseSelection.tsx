@@ -23,7 +23,8 @@ import {
 } from 'lucide-react';
 import { Course, CourseSlot, StudentProfile, WaitlistEntry } from '../types';
 import { transitionsOf } from '../lib/campus';
-import { RecentSearchPanel, SearchSnapshot, useRecentSearches } from './RecentSearches';
+import { RecentSearchPanel, SearchSnapshot, gradeLabel, useRecentSearches } from './RecentSearches';
+import { ACADEMIC_YEARS, CURRENT_SEMESTER, hasSemester, loadPastCourses, semesterText } from '../data/pastCourses';
 import {
   CREDIT_LIMIT,
   Competition,
@@ -97,34 +98,46 @@ const matchCategory = (c: Course, f: CategoryFilter) => {
   return c.category.includes('選修');
 };
 
-const Chip: React.FC<{ active: boolean; onClick: () => void; children: React.ReactNode }> = ({
-  active,
-  onClick,
-  children,
-}) => (
+const Chip: React.FC<{
+  active: boolean;
+  onClick: () => void;
+  children: React.ReactNode;
+  disabled?: boolean;
+  title?: string;
+}> = ({ active, onClick, children, disabled, title }) => (
   <button
     type="button"
     onClick={onClick}
     aria-pressed={active}
+    disabled={disabled}
+    title={title}
     className={`px-2.5 py-1 rounded-lg text-xs font-medium border transition-colors ${
       active
         ? 'bg-primary text-white border-primary'
-        : 'bg-surface-card text-text-secondary border-border-subtle hover:border-border-strong'
+        : disabled
+          ? 'bg-surface-card text-text-muted/60 border-border-subtle border-dashed cursor-not-allowed'
+          : 'bg-surface-card text-text-secondary border-border-subtle hover:border-border-strong'
     }`}
   >
     {children}
   </button>
 );
 
-const Toggle: React.FC<{ checked: boolean; onChange: (v: boolean) => void; label: string }> = ({
+const Toggle: React.FC<{ checked: boolean; onChange: (v: boolean) => void; label: string; disabled?: boolean }> = ({
   checked,
   onChange,
   label,
+  disabled,
 }) => (
-  <label className="flex items-center gap-2 text-sm text-on-surface cursor-pointer select-none">
+  <label
+    className={`flex items-center gap-2 text-sm select-none ${
+      disabled ? 'text-text-muted cursor-not-allowed' : 'text-on-surface cursor-pointer'
+    }`}
+  >
     <input
       type="checkbox"
-      checked={checked}
+      checked={checked && !disabled}
+      disabled={disabled}
       onChange={e => onChange(e.target.checked)}
       className="w-4 h-4 rounded accent-primary"
     />
@@ -382,6 +395,24 @@ export const CourseSelection: React.FC<CourseSelectionProps> = ({
     [courses, student.department]
   );
   const [department, setDepartment] = useState(homeDepartment);
+  // 學年度＋學期：本學期可選課，110～114 學年度為歷年開課（僅供查詢）
+  const [semesterCode, setSemesterCode] = useState(CURRENT_SEMESTER);
+  const isPast = semesterCode !== CURRENT_SEMESTER;
+  const [pastCourses, setPastCourses] = useState<Course[] | null>(null);
+  const [pastError, setPastError] = useState(false);
+  useEffect(() => {
+    if (!isPast) return;
+    let alive = true;
+    setPastCourses(null);
+    setPastError(false);
+    loadPastCourses(semesterCode)
+      .then(list => alive && setPastCourses(list))
+      .catch(() => alive && setPastError(true));
+    return () => {
+      alive = false;
+    };
+  }, [semesterCode, isPast]);
+  const [grade, setGrade] = useState('全部');
   const [category, setCategory] = useState<CategoryFilter>(initialCategory);
   const [days, setDays] = useState<number[]>([]);
   const [timeOfDay, setTimeOfDay] = useState<TimeFilter>('全部');
@@ -401,14 +432,15 @@ export const CourseSelection: React.FC<CourseSelectionProps> = ({
     () => ({
       keyword, department, category, days, timeOfDay, credits,
       onlyAvailable, onlyNoConflict, onlyPrereqMet, onlyEMI, onlyFavorites,
+      semester: semesterCode, grade,
     }),
-    [keyword, department, category, days, timeOfDay, credits, onlyAvailable, onlyNoConflict, onlyPrereqMet, onlyEMI, onlyFavorites]
+    [keyword, department, category, days, timeOfDay, credits, onlyAvailable, onlyNoConflict, onlyPrereqMet, onlyEMI, onlyFavorites, semesterCode, grade]
   );
   // 預設條件（本系或全部系所、其他條件都沒設）不記錄，例如按「清除所有條件」後
   const isDefaultSearch =
     !keyword.trim() && (department === homeDepartment || department === '全部') &&
     (category === initialCategory || category === '全部') && !days.length &&
-    timeOfDay === '全部' && credits === '全部' &&
+    timeOfDay === '全部' && credits === '全部' && !isPast && grade === '全部' &&
     ![onlyAvailable, onlyNoConflict, onlyPrereqMet, onlyEMI, onlyFavorites].some(Boolean);
   // 停止輸入／調整篩選 1.5 秒後自動記下這組條件；按 Enter 會立刻記錄
   const { record } = recent;
@@ -437,6 +469,8 @@ export const CourseSelection: React.FC<CourseSelectionProps> = ({
     setOnlyPrereqMet(s.onlyPrereqMet);
     setOnlyEMI(s.onlyEMI);
     setOnlyFavorites(s.onlyFavorites);
+    setSemesterCode(s.semester && hasSemester(s.semester) ? s.semester : CURRENT_SEMESTER);
+    setGrade(s.grade ?? '全部');
     setHistoryOpen(false);
     record(s);
   };
@@ -493,13 +527,26 @@ export const CourseSelection: React.FC<CourseSelectionProps> = ({
     [scheduleCourses, cartCourses, scheduleIds]
   );
 
+  // 列表的資料來源：本學期，或切換到的歷年學期
+  const listCourses = useMemo(() => (isPast ? pastCourses ?? [] : courses), [isPast, pastCourses, courses]);
+  const pastLoading = isPast && !pastCourses && !pastError;
+
   const departments = useMemo(
-    () => Array.from(new Set(courses.map(c => c.department))).sort((a, b) => a.localeCompare(b, 'zh-Hant')),
-    [courses]
+    () => Array.from(new Set(listCourses.map(c => c.department))).sort((a, b) => a.localeCompare(b, 'zh-Hant')),
+    [listCourses]
   );
   const creditOptions = useMemo(
-    () => Array.from(new Set(courses.map(c => c.credits))).sort((a, b) => a - b),
-    [courses]
+    () => Array.from(new Set(listCourses.map(c => c.credits))).sort((a, b) => a - b),
+    [listCourses]
+  );
+  const gradeOptions = useMemo(
+    () => Array.from(new Set(listCourses.map(c => c.grade).filter((g): g is string => !!g))).sort(),
+    [listCourses]
+  );
+  // 學生自己的年級（例如「三年級」→ '3'），用來提供「帶入我的年級」
+  const myGrade = useMemo(
+    () => ['一', '二', '三', '四', '五', '六', '七'].findIndex(n => student.grade?.startsWith(n)) + 1,
+    [student.grade]
   );
   // 課表列數：平常顯示到第 9 節，有排晚上的課（或正在預覽）才往下延伸
   const maxPeriod = useMemo(
@@ -509,22 +556,26 @@ export const CourseSelection: React.FC<CourseSelectionProps> = ({
 
   const filtered = useMemo(() => {
     const kw = keyword.trim().toLowerCase();
-    const list = courses.filter(c => {
+    const list = listCourses.filter(c => {
       if (kw) {
         const haystack = [c.name, c.englishName, c.code, c.id, c.teacher, c.room, ...(c.tags ?? [])].join(' ').toLowerCase();
         if (!haystack.includes(kw)) return false;
       }
       if (department !== '全部' && c.department !== department) return false;
+      if (grade !== '全部' && c.grade !== grade) return false;
       if (!matchCategory(c, category)) return false;
       const slots = slotsOf(c);
       if (days.length && !slots.some(s => days.includes(s.day))) return false;
       if (timeOfDay !== '全部' && !slots.some(s => s.periods.some(p => TIME_RANGES[timeOfDay].includes(p)))) return false;
       if (credits !== '全部' && c.credits !== Number(credits)) return false;
-      if (onlyAvailable && seatsLeft(c) === 0) return false;
       if (onlyEMI && !c.isEMI) return false;
-      if (onlyFavorites && !favorites.includes(c.id)) return false;
-      if (onlyPrereqMet && !checkPrerequisite(c, student).met) return false;
-      if (onlyNoConflict && findConflicts(c, plannedCourses).length > 0) return false;
+      // 下面四項跟本學期的選課有關，查詢歷年開課時不套用
+      if (!isPast) {
+        if (onlyAvailable && seatsLeft(c) === 0) return false;
+        if (onlyFavorites && !favorites.includes(c.id)) return false;
+        if (onlyPrereqMet && !checkPrerequisite(c, student).met) return false;
+        if (onlyNoConflict && findConflicts(c, plannedCourses).length > 0) return false;
+      }
       return true;
     });
     if (sortKey === 'seats') list.sort((a, b) => seatsLeft(b) - seatsLeft(a));
@@ -532,8 +583,8 @@ export const CourseSelection: React.FC<CourseSelectionProps> = ({
     if (sortKey === 'rating') list.sort((a, b) => b.rating - a.rating);
     return list;
   }, [
-    courses, keyword, department, category, days, timeOfDay, credits, onlyAvailable, onlyEMI,
-    onlyFavorites, onlyPrereqMet, onlyNoConflict, sortKey, favorites, student, plannedCourses,
+    listCourses, keyword, department, grade, category, days, timeOfDay, credits, onlyAvailable, onlyEMI,
+    onlyFavorites, onlyPrereqMet, onlyNoConflict, sortKey, favorites, student, plannedCourses, isPast,
   ]);
 
   // 課程很多時分批顯示，篩選條件改變就回到第一批
@@ -541,15 +592,19 @@ export const CourseSelection: React.FC<CourseSelectionProps> = ({
   useEffect(() => setVisibleCount(PAGE_SIZE), [filtered]);
 
   const activeFilterCount =
+    (isPast ? 1 : 0) +
+    (grade !== '全部' ? 1 : 0) +
     (department !== '全部' ? 1 : 0) +
     (category !== '全部' ? 1 : 0) +
     (days.length ? 1 : 0) +
     (timeOfDay !== '全部' ? 1 : 0) +
     (credits !== '全部' ? 1 : 0) +
-    [onlyAvailable, onlyNoConflict, onlyPrereqMet, onlyEMI, onlyFavorites].filter(Boolean).length;
+    (isPast ? [onlyEMI] : [onlyAvailable, onlyNoConflict, onlyPrereqMet, onlyEMI, onlyFavorites]).filter(Boolean).length;
 
   const resetFilters = () => {
     setKeyword('');
+    setSemesterCode(CURRENT_SEMESTER);
+    setGrade('全部');
     setDepartment('全部');
     setCategory('全部');
     setDays([]);
@@ -598,8 +653,43 @@ export const CourseSelection: React.FC<CourseSelectionProps> = ({
   };
 
   /* ---------------- 篩選面板 ---------------- */
+  const currentYear = semesterCode.slice(0, 3);
+  const chooseYear = (y: string) =>
+    setSemesterCode(hasSemester(y + semesterCode.slice(3)) ? y + semesterCode.slice(3) : hasSemester(`${y}1`) ? `${y}1` : `${y}2`);
+
   const filterPanel = (
     <div className="space-y-5">
+      <div>
+        <p className="text-xs font-medium text-text-secondary mb-1.5">學年度</p>
+        <div className="flex flex-wrap gap-1.5">
+          {ACADEMIC_YEARS.map(y => (
+            <Chip key={y} active={currentYear === y} onClick={() => chooseYear(y)}>
+              {y}
+            </Chip>
+          ))}
+        </div>
+        <div className="mt-1.5 flex flex-wrap gap-1.5">
+          {['1', '2'].map(t => {
+            const code = currentYear + t;
+            const exists = hasSemester(code);
+            return (
+              <Chip
+                key={t}
+                active={semesterCode === code}
+                disabled={!exists}
+                title={exists ? undefined : `${currentYear} 學年度第 ${t} 學期還沒有開課資料`}
+                onClick={() => exists && setSemesterCode(code)}
+              >
+                {t === '1' ? '上學期' : '下學期'}
+              </Chip>
+            );
+          })}
+        </div>
+        <p className={`mt-1 text-[0.6875rem] ${isPast ? 'text-amber-700' : 'text-text-muted'}`}>
+          {isPast ? '歷年開課，僅供查詢，不能預選' : `${CURRENT_SEMESTER.slice(0, 3)} 上學期為本學期，可預選`}
+        </p>
+      </div>
+
       <div>
         <label htmlFor="dept" className="block text-xs font-medium text-text-secondary mb-1.5">
           開課系所
@@ -619,6 +709,29 @@ export const CourseSelection: React.FC<CourseSelectionProps> = ({
         </select>
         {homeDepartment !== '全部' && department === homeDepartment && (
           <p className="mt-1 text-[0.6875rem] text-secondary">已依您的學籍帶入本系，可改選其他系所</p>
+        )}
+      </div>
+
+      <div>
+        <p className="text-xs font-medium text-text-secondary mb-1.5">年級</p>
+        <div className="flex flex-wrap gap-1.5">
+          <Chip active={grade === '全部'} onClick={() => setGrade('全部')}>
+            全部
+          </Chip>
+          {gradeOptions.map(g => (
+            <Chip key={g} active={grade === g} onClick={() => setGrade(g)}>
+              {gradeLabel(g)}
+            </Chip>
+          ))}
+        </div>
+        {myGrade > 0 && grade !== String(myGrade) && gradeOptions.includes(String(myGrade)) && (
+          <button
+            type="button"
+            onClick={() => setGrade(String(myGrade))}
+            className="mt-1 text-[0.6875rem] text-primary hover:underline"
+          >
+            帶入我的年級（{student.grade}）
+          </button>
         )}
       </div>
 
@@ -681,11 +794,12 @@ export const CourseSelection: React.FC<CourseSelectionProps> = ({
       </div>
 
       <div className="space-y-2.5 pt-1">
-        <Toggle checked={onlyAvailable} onChange={setOnlyAvailable} label="有餘額" />
-        <Toggle checked={onlyNoConflict} onChange={setOnlyNoConflict} label="不衝堂" />
-        <Toggle checked={onlyPrereqMet} onChange={setOnlyPrereqMet} label="符合先修" />
+        <Toggle checked={onlyAvailable} onChange={setOnlyAvailable} label="有餘額" disabled={isPast} />
+        <Toggle checked={onlyNoConflict} onChange={setOnlyNoConflict} label="不衝堂" disabled={isPast} />
+        <Toggle checked={onlyPrereqMet} onChange={setOnlyPrereqMet} label="符合先修" disabled={isPast} />
         <Toggle checked={onlyEMI} onChange={setOnlyEMI} label="全英語授課 (EMI)" />
-        <Toggle checked={onlyFavorites} onChange={setOnlyFavorites} label="收藏" />
+        <Toggle checked={onlyFavorites} onChange={setOnlyFavorites} label="收藏" disabled={isPast} />
+        {isPast && <p className="text-[0.6875rem] text-text-muted">查詢歷年開課時，有餘額、不衝堂、符合先修、收藏不適用</p>}
       </div>
 
       <button
@@ -700,10 +814,12 @@ export const CourseSelection: React.FC<CourseSelectionProps> = ({
 
   /* ---------------- 課程列表 ---------------- */
   const courseRow = (c: Course) => {
+    // 歷年開課：只顯示當學期實際修課人數，不能預選、收藏或候補
+    const archived = !!c.archivedSemester;
     const inCart = cart.includes(c.id);
     const inSchedule = scheduleIds.includes(c.id);
-    const clashes = inSchedule ? [] : findConflicts(c, plannedCourses);
-    const prereq = checkPrerequisite(c, student);
+    const clashes = inSchedule || archived ? [] : findConflicts(c, plannedCourses);
+    const prereq = archived ? { met: true, missing: [] as string[][] } : checkPrerequisite(c, student);
     const left = seatsLeft(c);
     const competition = COMPETITION_STYLE[competitionLevel(c)];
     const isFav = favorites.includes(c.id);
@@ -713,8 +829,8 @@ export const CourseSelection: React.FC<CourseSelectionProps> = ({
     return (
       <li
         key={c.id}
-        onMouseEnter={() => setPreview(c)}
-        onMouseLeave={() => setPreview(p => (p?.id === c.id ? null : p))}
+        onMouseEnter={archived ? undefined : () => setPreview(c)}
+        onMouseLeave={archived ? undefined : () => setPreview(p => (p?.id === c.id ? null : p))}
         className={`p-3 sm:p-4 rounded-xl border bg-surface-card transition-colors ${
           inCart || inSchedule ? 'border-secondary/50' : 'border-border-subtle hover:border-border-strong'
         }`}
@@ -748,7 +864,7 @@ export const CourseSelection: React.FC<CourseSelectionProps> = ({
             </button>
             <p className="mt-0.5 text-xs text-text-secondary flex flex-wrap items-center gap-x-1">
               <span>{c.teacher} ・ {formatCourseTime(c)} ・</span>
-              {onOpenMap && c.room && c.room !== '未排' ? (
+              {onOpenMap && !archived && c.room && c.room !== '未排' ? (
                 <button
                   type="button"
                   onClick={() => onOpenMap(c)}
@@ -789,6 +905,17 @@ export const CourseSelection: React.FC<CourseSelectionProps> = ({
             )}
           </div>
 
+          {archived ? (
+            <div className="flex flex-col items-end gap-1 shrink-0 text-right">
+              <span className="text-xs font-medium text-text-secondary">修課 {c.enrolled} 人</span>
+              <span className="text-[0.6875rem] text-text-muted whitespace-nowrap">
+                {c.archivedSemester!.slice(0, 3)}-{c.archivedSemester!.slice(3)} 實際人數
+              </span>
+              <span className="mt-1 px-2 py-0.5 rounded-md border border-dashed border-border-strong text-[0.6875rem] text-text-muted whitespace-nowrap">
+                僅供查詢
+              </span>
+            </div>
+          ) : (
           <div className="flex flex-col items-end gap-2 shrink-0">
             <div
               className="flex flex-col items-end gap-1"
@@ -865,6 +992,7 @@ export const CourseSelection: React.FC<CourseSelectionProps> = ({
               )}
             </div>
           </div>
+          )}
         </div>
       </li>
     );
@@ -1245,9 +1373,25 @@ export const CourseSelection: React.FC<CourseSelectionProps> = ({
             </button>
           </div>
 
+          {isPast && (
+            <div className="mb-2.5 flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50/70 px-3 py-2 text-xs text-amber-900">
+              <History size={14} className="shrink-0 mt-0.5" />
+              <span className="flex-1">
+                正在查看 <b>{semesterText(semesterCode)}</b> 的歷年開課，人數為當學期實際修課人數，僅供查詢、不能預選。
+              </span>
+              <button
+                type="button"
+                onClick={() => setSemesterCode(CURRENT_SEMESTER)}
+                className="font-semibold text-primary hover:underline whitespace-nowrap"
+              >
+                回到本學期
+              </button>
+            </div>
+          )}
+
           <div className="flex items-center justify-between mb-2 text-xs text-text-muted">
             <span>
-              共 {filtered.length} 門課程
+              {isPast && `${semesterCode.slice(0, 3)}-${semesterCode.slice(3)} `}共 {filtered.length} 門課程
               {activeFilterCount > 0 && (
                 <button type="button" onClick={resetFilters} className="ml-2 text-primary hover:underline">
                   清除條件
@@ -1267,7 +1411,20 @@ export const CourseSelection: React.FC<CourseSelectionProps> = ({
             </select>
           </div>
 
-          {filtered.length === 0 ? (
+          {pastLoading || pastError ? (
+            <div className="py-16 text-center text-sm text-text-muted rounded-xl border border-dashed border-border-strong">
+              {pastError ? (
+                <>
+                  無法載入 {semesterText(semesterCode)} 的開課資料，
+                  <button type="button" onClick={() => setSemesterCode(CURRENT_SEMESTER)} className="text-primary hover:underline">
+                    回到本學期
+                  </button>
+                </>
+              ) : (
+                `載入 ${semesterText(semesterCode)} 開課資料中…`
+              )}
+            </div>
+          ) : filtered.length === 0 ? (
             <div className="py-16 text-center text-sm text-text-muted rounded-xl border border-dashed border-border-strong">
               沒有符合條件的課程
             </div>

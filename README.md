@@ -252,7 +252,7 @@ npm run lint
 
 1. 從學校網站下載各學年度的 `.xls`，放在同一個資料夾。
 2. 執行 `pip install xlrd`，再執行 `python scripts/convert_courses.py <xls 資料夾>`。
-3. 程式會重新產生 `src/data/generated/` 內的三個 JSON 檔，並以最新學期作為選課頁的課程。
+3. 程式會重新產生 `src/data/generated/` 內的三個 JSON 檔，並以最新學期作為選課頁的課程；其餘學期另存到 `src/data/generated/past/<學期>.json`，選課頁切換「學年度」時才載入（僅供查詢）。
 4. 更新 `src/App.tsx` 的 `DATA_VERSION`，瀏覽器裡的舊資料才會被換掉。
 
 學校資料沒有的欄位以示範值補上，畫面上都有標示：名額上限（依歷年修課人數推估）、先修條件（「…(二)」需先修「…(一)」等簡單規則）、評價星數／平均分數／當率／修課心得（固定的模擬值，心得只描述課程負擔，不是真實評語）、登記人數與分發機率。
