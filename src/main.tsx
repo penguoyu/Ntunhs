@@ -1,5 +1,6 @@
 import {createRoot} from 'react-dom/client';
 import App from './App.tsx';
+import { ErrorBoundary } from './components/ErrorBoundary';
 // 字型與圖示打包在專案內，沒有網路也能正常顯示
 import '@fontsource/inter/latin-400.css';
 import '@fontsource/inter/latin-500.css';
@@ -26,4 +27,11 @@ document.fonts
     /* 字型載入失敗時維持隱藏，不顯示英文字 */
   });
 
-createRoot(document.getElementById('root')!).render(<App />);
+const rootEl = document.getElementById('root');
+if (!rootEl) throw new Error('找不到 #root 元素，請確認 index.html');
+
+createRoot(rootEl).render(
+  <ErrorBoundary>
+    <App />
+  </ErrorBoundary>
+);

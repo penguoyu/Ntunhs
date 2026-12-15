@@ -42,6 +42,7 @@ import {
   seatsLeft,
 } from '../lib/schedule';
 import { CURRENT_STAGE, SELECTION_STAGES } from '../data/semester';
+import { STORAGE_KEYS } from '../lib/storage';
 
 const COMPETITION_STYLE: Record<Competition, { label: string; className: string }> = {
   open: { label: '登記未滿', className: 'text-secondary' },
@@ -429,7 +430,7 @@ export const CourseSelection: React.FC<CourseSelectionProps> = ({
   const [sortKey, setSortKey] = useState<SortKey>('default');
 
   // 最近搜尋紀錄（每位使用者各自一份，存在本機）
-  const recent = useRecentSearches(`ntunhs_recent_searches:${student.studentId || 'guest'}`);
+  const recent = useRecentSearches(STORAGE_KEYS.recentSearches(student.studentId || 'guest'));
   const [historyOpen, setHistoryOpen] = useState(false);
   const searchBoxRef = useRef<HTMLDivElement>(null);
   const snapshot: SearchSnapshot = useMemo(

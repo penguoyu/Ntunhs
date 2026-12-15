@@ -3,6 +3,7 @@ import { randomId } from '../lib/random';
 import { History, RotateCcw, Search, Trash2, X } from 'lucide-react';
 import { DAY_LABELS } from '../lib/schedule';
 import { CURRENT_SEMESTER } from '../data/pastCourses';
+import { readJSON, writeJSON } from '../lib/storage';
 
 const GRADE_NAMES = ['一', '二', '三', '四', '五', '六', '七'];
 /** '3' → '三年級' */
@@ -55,28 +56,18 @@ const signature = (s: SearchSnapshot) =>
     s.grade ?? '全部',
   ]);
 
-const load = (key: string): RecentSearch[] => {
-  try {
-    const raw = localStorage.getItem(key);
-    const parsed = raw ? JSON.parse(raw) : [];
-    return Array.isArray(parsed) ? parsed.slice(0, MAX_RECENT) : [];
-  } catch {
-    return [];
-  }
-};
+const load = (key: string): RecentSearch[] =>
+  readJSON<RecentSearch[]>(key, [], Array.isArray).slice(0, MAX_RECENT);
 
-/** 最近搜尋紀錄：存在本機 localStorage，每位使用者各自一份，最多 5 筆 */
+/** 最近搜尋紀錄：經由 src/lib/storage.ts 存在本機，每位使用者各自一份，最多 5 筆 */
 export const useRecentSearches = (storageKey: string) => {
   const [items, setItems] = useState<RecentSearch[]>(() => load(storageKey));
 
   useEffect(() => setItems(load(storageKey)), [storageKey]);
 
   useEffect(() => {
-    try {
-      localStorage.setItem(storageKey, JSON.stringify(items));
-    } catch {
-      /* 無法寫入時只保留在這次瀏覽 */
-    }
+    // 無法寫入時只保留在這次瀏覽
+    writeJSON(storageKey, items);
   }, [items, storageKey]);
 
   const record = useCallback((snap: SearchSnapshot) => {
