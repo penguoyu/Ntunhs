@@ -2,6 +2,11 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { randomId } from '../lib/random';
 import { History, RotateCcw, Search, Trash2, X } from 'lucide-react';
 import { DAY_LABELS } from '../lib/schedule';
+import { CURRENT_SEMESTER } from '../data/pastCourses';
+
+const GRADE_NAMES = ['一', '二', '三', '四', '五', '六', '七'];
+/** '3' → '三年級' */
+export const gradeLabel = (g: string) => `${GRADE_NAMES[Number(g) - 1] ?? g}年級`;
 
 /** 一次搜尋的完整條件（關鍵字＋所有篩選） */
 export interface SearchSnapshot {
@@ -16,6 +21,10 @@ export interface SearchSnapshot {
   onlyPrereqMet: boolean;
   onlyEMI: boolean;
   onlyFavorites: boolean;
+  /** 學期代碼，例如 '1142'；舊紀錄沒有這個欄位，視為本學期 */
+  semester?: string;
+  /** 開課年級 '1'～'4'；舊紀錄沒有這個欄位，視為全部 */
+  grade?: string;
 }
 
 export interface RecentSearch extends SearchSnapshot {
@@ -39,6 +48,8 @@ const signature = (s: SearchSnapshot) =>
     s.onlyPrereqMet,
     s.onlyEMI,
     s.onlyFavorites,
+    s.semester ?? CURRENT_SEMESTER,
+    s.grade ?? '全部',
   ]);
 
 const load = (key: string): RecentSearch[] => {
@@ -101,7 +112,10 @@ type ChipTone = 'dept' | 'keyword' | 'plain';
 export const snapshotChips = (s: SearchSnapshot): { label: string; tone: ChipTone }[] => {
   const chips: { label: string; tone: ChipTone }[] = [];
   if (s.keyword.trim()) chips.push({ label: `「${s.keyword.trim()}」`, tone: 'keyword' });
+  if (s.semester && s.semester !== CURRENT_SEMESTER)
+    chips.push({ label: `${s.semester.slice(0, 3)}-${s.semester.slice(3)} 歷年`, tone: 'plain' });
   if (s.department !== '全部') chips.push({ label: s.department, tone: 'dept' });
+  if (s.grade && s.grade !== '全部') chips.push({ label: gradeLabel(s.grade), tone: 'plain' });
   if (s.category !== '全部') chips.push({ label: s.category, tone: 'plain' });
   if (s.days.length) chips.push({ label: [...s.days].sort().map(d => `週${DAY_LABELS[d - 1]}`).join('・'), tone: 'plain' });
   if (s.timeOfDay !== '全部') chips.push({ label: s.timeOfDay, tone: 'plain' });

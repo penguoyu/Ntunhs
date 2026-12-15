@@ -23,6 +23,7 @@ import { AllocationResultModal } from './components/AllocationResultModal';
 import { AllocationResult, allocate, findConflicts, seatsLeft } from './lib/schedule';
 import { CampusMapModal } from './components/CampusMapModal';
 import { BackfillResult, BackfillResultModal } from './components/BackfillResultModal';
+import { ConfirmDropModal } from './components/ConfirmDropModal';
 import { backfillBlock, blockText, initialAhead } from './lib/waitlist';
 import { DisplaySettingsModal } from './components/DisplaySettingsModal';
 import { ShareScheduleModal } from './components/ShareScheduleModal';
@@ -365,7 +366,12 @@ export default function App() {
     }
   };
 
-  const handleDropCourse = (courseId: string) => {
+  // 退選前先跳出確認視窗，按「確定退選」才真的退選
+  const [confirmDropId, setConfirmDropId] = useState<string | null>(null);
+  const confirmDropCourse = confirmDropId ? courses.find(c => c.id === confirmDropId) : undefined;
+  const handleDropCourse = (courseId: string) => setConfirmDropId(courseId);
+
+  const dropCourse = (courseId: string) => {
     const target = courses.find(c => c.id === courseId);
     setScheduleIds(scheduleIds.filter(id => id !== courseId));
     if (!target) return;
@@ -775,6 +781,17 @@ export default function App() {
 
 
         {backfillResult && <BackfillResultModal result={backfillResult} onClose={() => setBackfillResult(null)} />}
+        {confirmDropCourse && (
+          <ConfirmDropModal
+            course={confirmDropCourse}
+            onConfirm={() => {
+              dropCourse(confirmDropCourse.id);
+              setConfirmDropId(null);
+              setInspectingCourse(null);
+            }}
+            onCancel={() => setConfirmDropId(null)}
+          />
+        )}
 
         {/* Global Toast Notification */}
         {toastMessage && (

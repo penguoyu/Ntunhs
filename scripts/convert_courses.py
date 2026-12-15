@@ -9,6 +9,7 @@
     courses.json         最新學期的課程（網站選課頁使用）
     course-history.json  其餘學期的歷年開課紀錄（以課名彙整）
     demo-plans.json      示範學生的課表、預選清單與已及格科目
+    past/<學期>.json     其餘學期的完整開課清單（選課頁「學年度」切換用，僅供查詢）
 
 學校資料沒有的欄位：
     名額上限 → 以歷年同名課程單班最高修課人數推估（capacityEstimated）
@@ -152,6 +153,44 @@ for c in by_sem[latest].values():
     courses.append(course)
 courses.sort(key=lambda c: (c['department'], c['program'] != '四技', c['grade'], c['className'], c['code']))
 
+
+# ---------- 歷年各學期開課清單（選課頁切換學年度時使用，僅供查詢） ----------
+def past_course(sem, c):
+    dept, college = DEPTS.get(c['deptCode'][:2], ('其他', '通識中心'))
+    program = PROGRAMS.get(c['deptCode'][2:], '')
+    first, extra = c['slots'][0], c['slots'][1:]
+    category = CATEGORY.get(c['category'], '專業選修')
+    pid = f"{sem}-{c['id']}"
+    course = {
+        'id': pid, 'code': f"{sem}-{c['no']}", 'name': c['name'], 'englishName': c['englishName'],
+        'credits': c['credits'], 'category': category, 'department': dept, 'college': college,
+        'program': program, 'className': c['className'], 'grade': c['grade'],
+        'teacher': c['teacher'].replace(',', '、'),
+        'location': first['room'] or '未排教室', 'building': (first['room'][:1] + ' 棟') if first['room'] else '',
+        'room': first['room'] or '未排', 'day': first['day'], 'periods': first['periods'],
+        'timeStr': '、'.join(f"週{DAY[s['day'] - 1]} 第 {span(s['periods'])} 節" for s in c['slots']),
+        # 歷年資料的修課人數是實際值；名額沒有意義，設成與人數相同
+        'enrolled': c['enrolled'], 'capacity': max(c['enrolled'], 1),
+        'isEMI': bool(re.search(r'EMI|全英', c['note'] + c['name'])),
+        'description': c['summary'] or '（學校資料未提供課程摘要）', 'note': c['note'],
+        'rating': round(3.6 + (stable(c['id']) % 13) / 10, 1), 'ratingCount': 8 + stable(c['id'] + 'n') % 60,
+        'averageScore': round(76 + (stable(c['id'] + 's') % 120) / 10, 1),
+        'passRate': round(90 + (stable(c['id'] + 'p') % 95) / 10, 1), 'tags': [t for t in [c['className'], program] if t],
+        'accentColor': ACCENT.get(category, 'primary'), 'source': 'school', 'archivedSemester': sem,
+    }
+    if extra:
+        course['extraSlots'] = extra
+    return course
+
+
+past = {}
+for sem, cs in by_sem.items():
+    if sem == latest:
+        continue
+    lst = [past_course(sem, c) for c in cs.values() if c['slots']]
+    lst.sort(key=lambda c: (c['department'], c['program'] != '四技', c['grade'], c['className'], c['code']))
+    past[sem] = lst
+
 # ---------- 示範學生 ----------
 def slots(c):
     return [(c['day'], p) for p in c['periods']] + [(s['day'], p) for s in c.get('extraSlots', []) for p in s['periods']]
@@ -213,6 +252,10 @@ dump = lambda name, data: json.dump(data, open(os.path.join(OUT, name), 'w', enc
 dump('courses.json', courses)
 dump('course-history.json', history_out)
 dump('demo-plans.json', plans)
+os.makedirs(os.path.join(OUT, 'past'), exist_ok=True)
+for sem, lst in past.items():
+    dump(os.path.join('past', f'{sem}.json'), lst)
+print('歷年學期：', '、'.join(f'{s}（{len(l)} 門）' for s, l in sorted(past.items())))
 print(f'{latest}: {len(courses)} 門課程，{len(history_out)} 個課名有歷年紀錄')
 by_id = {c['id']: c for c in courses}
 for k, p in plans.items():

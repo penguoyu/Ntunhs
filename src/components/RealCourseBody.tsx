@@ -66,6 +66,8 @@ export const RealCourseBody: React.FC<RealCourseBodyProps> = ({ course, student,
   const maxEnrolled = Math.max(1, ...(history ?? []).map(h => h.enrolled));
   const prereq = student ? checkPrerequisite(course, student) : null;
   const left = seatsLeft(course);
+  // 歷年開課（例如 '1142'）：人數是當學期實際值，沒有本學期的每週進度
+  const archived = course.archivedSemester;
   const weekRows = weeklyRowsOf(course);
   const firstWeek = weekRows[0];
   const firstTopic = weekRows[1]?.progress;
@@ -77,13 +79,15 @@ export const RealCourseBody: React.FC<RealCourseBodyProps> = ({ course, student,
     <>
       <div className="grid grid-cols-3 gap-2.5">
         <div className={metric}>
-          <span className="text-[0.6875rem] text-text-muted font-semibold">目前修課人數</span>
+          <span className="text-[0.6875rem] text-text-muted font-semibold">{archived ? '當學期修課人數' : '目前修課人數'}</span>
           <div className="my-1.5 flex items-baseline gap-1">
             <span className="font-semibold text-xl sm:text-2xl text-primary">{course.enrolled}</span>
             <span className="text-[0.6875rem] text-text-muted">人</span>
           </div>
           <span className="text-[0.6875rem] text-text-muted">
-            {left === 0 ? '已額滿' : `餘 ${left} 席`}（名額 {course.capacity} 為推估）
+            {archived
+              ? `${archived.slice(0, 3)}-${archived.slice(3)} 實際人數`
+              : `${left === 0 ? '已額滿' : `餘 ${left} 席`}（名額 ${course.capacity} 為推估）`}
           </span>
         </div>
         <div className={metric}>
@@ -109,6 +113,7 @@ export const RealCourseBody: React.FC<RealCourseBodyProps> = ({ course, student,
         <p className="text-xs text-text-secondary leading-relaxed whitespace-pre-line">{course.description}</p>
       </div>
 
+      {!archived && (
       <div className={`${card} flex items-center justify-between gap-3`}>
         <div className="min-w-0">
           <h4 className="font-medium text-xs sm:text-sm text-primary">每週上課進度</h4>
@@ -125,6 +130,7 @@ export const RealCourseBody: React.FC<RealCourseBodyProps> = ({ course, student,
           查看每週進度
         </button>
       </div>
+      )}
 
       <div className={`${card} text-xs`}>
         <div className="flex items-center justify-between mb-3">
