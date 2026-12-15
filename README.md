@@ -121,6 +121,7 @@ flowchart LR
 │   │   └── security-scan.yml   # npm audit + gitleaks 金鑰掃描
 │   └── dependabot.yml          # 每週檢查套件與 Actions 的安全更新
 ├── scripts/convert_courses.py  # 學校 .xls 轉成 JSON
+├── scripts/subset_icons.py     # 把圖示字型縮成只含用到的圖示
 ├── src/
 │   ├── components/             # 畫面元件（選課、詳情、地圖、登入、管理端…）
 │   ├── lib/                    # 商業邏輯（衝堂、分發、候補、審查、SSO 模擬…）
@@ -256,6 +257,17 @@ npm run lint
 4. 更新 `src/App.tsx` 的 `DATA_VERSION`，瀏覽器裡的舊資料才會被換掉。
 
 學校資料沒有的欄位以示範值補上，畫面上都有標示：名額上限（依歷年修課人數推估）、先修條件（「…(二)」需先修「…(一)」等簡單規則）、評價星數／平均分數／當率／修課心得（固定的模擬值，心得只描述課程負擔，不是真實評語）、登記人數與分發機率。
+
+## 圖示字型
+
+畫面上的圖示使用 Google Material Symbols。完整字型有 4 MB，手機還沒下載完時會先顯示成英文字（例如 `check_circle`），所以專案只打包實際用到的圖示（`src/assets/fonts/material-symbols-subset.woff2`，約 19 KB），並在字型載入完成前先隱藏圖示文字。
+
+新增或更換圖示名稱後，請重新產生字型檔：
+
+```bash
+pip install fonttools brotli
+python scripts/subset_icons.py
+```
 
 ## 授權
 
