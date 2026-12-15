@@ -1,10 +1,9 @@
 import React, { useState } from 'react';
-import { ActiveTab, StudentProfile, UserAccount } from '../types';
+import { ActiveTab, UserAccount } from '../types';
 
 interface HeaderProps {
   currentTab: ActiveTab;
   onSelectTab: (tab: ActiveTab) => void;
-  student: StudentProfile;
   currentUser: UserAccount | null;
   semester: string;
   onSelectSemester?: (sem: string) => void;
@@ -24,7 +23,6 @@ interface HeaderProps {
 export const Header: React.FC<HeaderProps> = ({
   currentTab,
   onSelectTab,
-  student,
   currentUser,
   semester,
   deviceMode,

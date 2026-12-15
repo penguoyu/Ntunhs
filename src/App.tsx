@@ -30,6 +30,7 @@ import { ShareScheduleModal } from './components/ShareScheduleModal';
 import { SharedScheduleModal } from './components/SharedScheduleModal';
 import { DisplayPrefs, applyDisplayPrefs, isDarkTheme, loadDisplayPrefs, saveDisplayPrefs, watchSystemTheme } from './lib/display';
 import { SharedSchedule, clearShareHash, parseShareHash } from './lib/shareSchedule';
+import { STORAGE_KEYS, readJSON, removeItem, resetIfVersionChanged, writeJSON } from './lib/storage';
 
 /**
  * 資料版本：修改 src/data 內的預設資料後請一併更新，
@@ -37,25 +38,22 @@ import { SharedSchedule, clearShareHash, parseShareHash } from './lib/shareSched
  */
 const DATA_VERSION = '2026-12-14-group-names';
 const DATA_KEYS = [
-  'ntunhs_courses_catalog',
+  STORAGE_KEYS.coursesCatalog,
   'ntunhs_cart',
   'ntunhs_tier1',
   'ntunhs_tier2',
   'ntunhs_schedule',
   'ntunhs_student_profile',
-  'ntunhs_users',
-  'ntunhs_current_user',
+  STORAGE_KEYS.users,
+  STORAGE_KEYS.currentUser,
   'ntunhs_favorites',
-  'ntunhs_user_plans',
+  STORAGE_KEYS.userPlans,
 ];
-try {
-  if (localStorage.getItem('ntunhs_data_version') !== DATA_VERSION) {
-    DATA_KEYS.forEach(k => localStorage.removeItem(k));
-    localStorage.setItem('ntunhs_data_version', DATA_VERSION);
-  }
-} catch {
-  /* localStorage 不可用時直接使用預設資料 */
-}
+resetIfVersionChanged(DATA_VERSION, DATA_KEYS);
+
+/** 從本機讀回的登入者至少要有 id 與角色，否則改用預設帳號 */
+const isUserAccount = (v: unknown): boolean =>
+  typeof v === 'object' && v !== null && typeof (v as UserAccount).id === 'string' && typeof (v as UserAccount).role === 'string';
 
 /** 舊分頁已合併到「選課」頁 */
 const MERGED_TABS: ActiveTab[] = ['my-schedule', 'simulation-cart', 'conflict-resolver'];
@@ -66,53 +64,32 @@ export default function App() {
   const semester = SEMESTER_LABEL;
 
   // Users & Auth state - default is strictly Student view (彭國瑜, 11124026)
-  const [users, setUsers] = useState<UserAccount[]>(() => {
-    try {
-      const saved = localStorage.getItem('ntunhs_users');
-      return saved ? JSON.parse(saved) : INITIAL_USERS;
-    } catch {
-      return INITIAL_USERS;
-    }
-  });
+  const [users, setUsers] = useState<UserAccount[]>(() =>
+    readJSON<UserAccount[]>(STORAGE_KEYS.users, INITIAL_USERS, Array.isArray)
+  );
 
-  const [currentUser, setCurrentUser] = useState<UserAccount | null>(() => {
-    try {
-      const saved = localStorage.getItem('ntunhs_current_user');
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (parsed && parsed.id) return parsed;
-      }
-      return DEFAULT_STUDENT_USER;
-    } catch {
-      return DEFAULT_STUDENT_USER;
-    }
-  });
+  const [currentUser, setCurrentUser] = useState<UserAccount | null>(() =>
+    readJSON<UserAccount>(STORAGE_KEYS.currentUser, DEFAULT_STUDENT_USER, isUserAccount)
+  );
 
   // Current tab - default is Student Course Search
   const [currentTab, setCurrentTab] = useState<ActiveTab>(() => {
     return currentUser?.role === 'admin' ? 'admin-courses' : 'search-courses';
   });
 
-  // Dynamic Courses catalog with localStorage persistence
-  const [courses, setCourses] = useState<Course[]>(() => {
-    try {
-      const saved = localStorage.getItem('ntunhs_courses_catalog');
-      return saved ? JSON.parse(saved) : COURSES_DATA;
-    } catch {
-      return COURSES_DATA;
-    }
-  });
+  // 開課資料（管理者異動後存在本機）
+  const [courses, setCourses] = useState<Course[]>(() =>
+    readJSON<Course[]>(STORAGE_KEYS.coursesCatalog, COURSES_DATA, Array.isArray)
+  );
 
   // 每位學生各自的課表、預選清單、收藏與學籍資料（以帳號 id 區分；訪客為空白課表）
   const [plans, setPlans] = useState<Record<string, StudentPlan>>(() => {
-    try {
-      const saved = localStorage.getItem('ntunhs_user_plans');
-      const parsed = saved ? JSON.parse(saved) : {};
-      delete parsed[GUEST_PLAN_KEY];
-      return parsed;
-    } catch {
-      return {};
-    }
+    const { [GUEST_PLAN_KEY]: _guest, ...saved } = readJSON<Record<string, StudentPlan>>(
+      STORAGE_KEYS.userPlans,
+      {},
+      v => typeof v === 'object' && v !== null && !Array.isArray(v)
+    );
+    return saved;
   });
 
   const planKey = currentUser?.role === 'student' ? currentUser.id : GUEST_PLAN_KEY;
@@ -162,25 +139,18 @@ export default function App() {
 
   // Persistence to local storage
   useEffect(() => {
-    localStorage.setItem('ntunhs_users', JSON.stringify(users));
+    writeJSON(STORAGE_KEYS.users, users);
   }, [users]);
 
   useEffect(() => {
-    if (currentUser) {
-      localStorage.setItem('ntunhs_current_user', JSON.stringify(currentUser));
-    } else {
-      localStorage.removeItem('ntunhs_current_user');
-    }
+    if (currentUser) writeJSON(STORAGE_KEYS.currentUser, currentUser);
+    else removeItem(STORAGE_KEYS.currentUser);
   }, [currentUser]);
 
   useEffect(() => {
     const { [GUEST_PLAN_KEY]: _guest, ...saved } = plans;
-    localStorage.setItem('ntunhs_user_plans', JSON.stringify(saved));
+    writeJSON(STORAGE_KEYS.userPlans, saved);
   }, [plans]);
-
-  useEffect(() => {
-    localStorage.setItem('ntunhs_courses_catalog', JSON.stringify(courses));
-  }, [courses]);
 
   const toastTimer = useRef<number | undefined>(undefined);
   const showToast = (msg: string) => {
@@ -188,6 +158,14 @@ export default function App() {
     window.clearTimeout(toastTimer.current);
     toastTimer.current = window.setTimeout(() => setToastMessage(null), 3200);
   };
+
+  useEffect(() => {
+    // 課程資料較大，容量不足時提醒管理者異動不會保留
+    if (!writeJSON(STORAGE_KEYS.coursesCatalog, courses)) {
+      showToast('本機儲存空間不足，課程異動只在這次瀏覽有效');
+    }
+    // oxlint-disable-next-line react/exhaustive-effect-dependencies -- 只在課程資料變更時寫入
+  }, [courses]);
 
   // 顯示設定：深色模式與字級
   const [displayPrefs, setDisplayPrefs] = useState<DisplayPrefs>(loadDisplayPrefs);
@@ -484,7 +462,6 @@ export default function App() {
         <Header
           currentTab={currentTab}
           onSelectTab={goToTab}
-          student={studentProfile}
           currentUser={currentUser}
           semester={semester}
           deviceMode={deviceMode}
@@ -675,7 +652,6 @@ export default function App() {
           currentTab={currentTab}
           onSelectTab={goToTab}
           cartCount={cart.length}
-          hasConflict={false}
           userRole={currentUser?.role}
           deviceMode={deviceMode}
         />

@@ -81,8 +81,8 @@ export const buildAudit = (student: Pick<StudentProfile, 'studentId'>, scheduleC
     generalMissing: record.generalMissing
       .map(m => {
         const taking = categories.general.inProgressCourses.filter(c => generalAreaOf(c.name) === m.area);
-        const inProgress = taking.reduce((sum, c) => sum + c.credits, 0);
-        return { ...m, inProgress, remaining: Math.max(0, m.credits - inProgress), taking };
+        const takingCredits = taking.reduce((sum, c) => sum + c.credits, 0);
+        return { ...m, inProgress: takingCredits, remaining: Math.max(0, m.credits - takingCredits), taking };
       }),
     // SDGs：已修課程的項目加上本學期課表新涵蓋的項目
     sdgEarned: record.sdgIds.length,

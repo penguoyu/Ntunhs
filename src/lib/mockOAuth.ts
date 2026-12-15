@@ -7,6 +7,7 @@
  * 真實系統中，/authorize 與 /token 位於學校的認證伺服器，簽章金鑰只存在伺服器端。
  */
 import { UserAccount } from '../types';
+import { STORAGE_KEYS, readText, removeItem, writeText } from './storage';
 
 export const SSO_ISSUER = 'https://sso.ntunhs.edu.tw（模擬）';
 export const SSO_AUTHORIZE_ENDPOINT = 'https://sso.ntunhs.edu.tw/oauth2/authorize';
@@ -21,11 +22,11 @@ export const SCOPE_LABELS: Record<string, string> = {
 };
 
 /** 模擬授權伺服器的簽章金鑰存放位置（值於執行時隨機產生，不寫在原始碼） */
-const SIGNING_KEY_STORE = 'ntunhs_sso_signing_key';
+const SIGNING_KEY_STORE = STORAGE_KEYS.ssoSigningKey;
 const CODE_TTL_MS = 60_000;
 const TOKEN_TTL_S = 60 * 60;
 const CODE_STORE_KEY = 'ntunhs_sso_codes';
-export const TOKEN_STORE_KEY = 'ntunhs_sso_token';
+export const TOKEN_STORE_KEY = STORAGE_KEYS.ssoToken;
 
 /* ---------- base64url 與隨機字串 ---------- */
 
@@ -60,19 +61,18 @@ export const pkceChallenge = async (verifier: string) => {
 
 /** 取得（或第一次產生）此瀏覽器專屬的 256-bit 隨機簽章金鑰 */
 const signingKeyBytes = (): Uint8Array<ArrayBuffer> => {
-  try {
-    const saved = localStorage.getItem(SIGNING_KEY_STORE);
-    if (saved) return b64urlToBytes(saved);
-  } catch {
-    /* 讀取失敗就重新產生 */
+  const saved = readText(SIGNING_KEY_STORE);
+  if (saved) {
+    try {
+      return b64urlToBytes(saved);
+    } catch {
+      /* 金鑰損毀就重新產生 */
+    }
   }
   const bytes = new Uint8Array(32);
   crypto.getRandomValues(bytes);
-  try {
-    localStorage.setItem(SIGNING_KEY_STORE, bytesToB64url(bytes));
-  } catch {
-    /* 無法儲存時，金鑰只在本次頁面有效 */
-  }
+  // 無法儲存時，金鑰只在本次頁面有效
+  writeText(SIGNING_KEY_STORE, bytesToB64url(bytes));
   return bytes;
 };
 
@@ -216,24 +216,6 @@ export const exchangeToken = async (
   return { ok: true, access_token, token_type: 'Bearer', expires_in: TOKEN_TTL_S, scope: entry.scope };
 };
 
-export const saveToken = (token: string) => {
-  try {
-    localStorage.setItem(TOKEN_STORE_KEY, token);
-  } catch {
-    /* ignore */
-  }
-};
-export const loadToken = () => {
-  try {
-    return localStorage.getItem(TOKEN_STORE_KEY);
-  } catch {
-    return null;
-  }
-};
-export const clearToken = () => {
-  try {
-    localStorage.removeItem(TOKEN_STORE_KEY);
-  } catch {
-    /* ignore */
-  }
-};
+export const saveToken = (token: string) => writeText(TOKEN_STORE_KEY, token);
+export const loadToken = () => readText(TOKEN_STORE_KEY);
+export const clearToken = () => removeItem(TOKEN_STORE_KEY);

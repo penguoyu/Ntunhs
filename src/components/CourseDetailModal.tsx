@@ -316,7 +316,7 @@ export const CourseDetailModal: React.FC<CourseDetailModalProps> = ({
             ].map(tab => (
               <button
                 key={tab.id}
-                onClick={() => setActiveTab(tab.id as any)}
+                onClick={() => setActiveTab(tab.id as typeof activeTab)}
                 className={`px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition shadow-xs ${
                   activeTab === tab.id
                     ? 'bg-primary text-white shadow-sm'
