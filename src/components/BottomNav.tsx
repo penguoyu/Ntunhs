@@ -5,7 +5,6 @@ interface BottomNavProps {
   currentTab: ActiveTab;
   onSelectTab: (tab: ActiveTab) => void;
   cartCount: number;
-  hasConflict?: boolean;
   userRole?: UserRole;
   deviceMode?: 'desktop' | 'mobile';
 }
@@ -14,7 +13,6 @@ export const BottomNav: React.FC<BottomNavProps> = ({
   currentTab,
   onSelectTab,
   cartCount,
-  hasConflict,
   userRole = 'student',
   deviceMode = 'desktop',
 }) => {

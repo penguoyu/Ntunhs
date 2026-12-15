@@ -1,6 +1,6 @@
 import { verifyAndHashNewPassword } from '../data/users';
 import React, { useState } from 'react';
-import { UserAccount, StudentProfile, Course } from '../types';
+import { ActiveTab, UserAccount, StudentProfile, Course } from '../types';
 import { SEMESTER_CODE } from '../data/semester';
 
 interface StudentAccountCenterProps {
@@ -11,7 +11,7 @@ interface StudentAccountCenterProps {
   onUpdateUser: (updatedUser: UserAccount) => void;
   onUpdateStudent: (updatedStudent: StudentProfile) => void;
   onOpenLogin: () => void;
-  onNavigateTab: (tab: any) => void;
+  onNavigateTab: (tab: ActiveTab) => void;
   onSwitchToAdmin: () => void;
   onLogout: () => void;
   showToast: (msg: string) => void;
