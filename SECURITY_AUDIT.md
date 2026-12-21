@@ -2,7 +2,7 @@
 
 - 專案：北護課程通 NTUNHS Course Master（第 5 組）
 - 儲存庫：<https://github.com/penguoyu/Ntunhs>
-- 檢測日期：2026-12-14（同日 CodeQL 完整掃描後再修正一次）
+- 檢測日期：2026-12-21 重新檢測（初次檢測 2026-12-14）
 - 證明文件（含截圖）：[docs/第5組_原始碼檢測與弱點掃描證明.pdf](docs/第5組_原始碼檢測與弱點掃描證明.pdf)
 - 結論：**無 Critical、High、Medium 風險 issue；原始碼中無硬編碼金鑰或憑證**
 
@@ -11,7 +11,7 @@
 | 工具 | 類型 | 修正前 | 修正後 |
 |---|---|---|---|
 | npm audit（npm 10.9） | 相依套件弱點（SCA） | 3 High、1 Moderate | **0** |
-| Semgrep 1.189（483 條規則） | 原始碼與設定檔（SAST） | 1 ERROR、15 WARNING | **0** |
+| Semgrep 1.189（483 條規則） | 原始碼與設定檔（SAST） | 1 ERROR、16 WARNING | **0** |
 | GitHub CodeQL（security-extended） | 原始碼（SAST），JS/TS、Python、Actions | 4 High | **0** |
 | gitleaks 8.28（目前檔案） | 硬編碼金鑰 | 1 筆 | **0** |
 | gitleaks 8.28（完整 git 歷史） | 硬編碼金鑰 | 1 筆 | **0**（1 筆已修正的歷史紀錄列入例外，見 3.2） |
@@ -87,6 +87,17 @@ CodeQL 在 Pull Request 上只回報「這次改動到的程式碼」，所以 P
 
 說明：`typescript/react/portability/i18next`（介面文字未國際化）屬多語系建議而非資安規則，未納入掃描。
 
+### 3.5 2026-12-21 重新檢測（Semgrep）
+
+12/14 之後合併了 PR #30～#34。在 main（8d41db2）以相同規則重新掃描，找到 2 個新問題並修正：
+
+| 規則 | 嚴重度 | 位置 | 修正 |
+|---|---|---|---|
+| `javascript.lang.security.audit.unsafe-dynamic-method` | WARNING | `src/data/pastCourses.ts` | 載入函式改放進 `Map`，先檢查學期代碼是 4 位數字，`__proto__` 等字串不會碰到物件原型；新增單元測試 |
+| `javascript.lang.security.audit.unsafe-formatstring` | INFO | `src/lib/storage.ts` | `console.warn` 改用固定格式字串 |
+
+原因是 CI 原本沒有跑 Semgrep。現在 `security-scan.yml` 會用同一套規則（semgrep-rules `42b26ef`）掃描，WARNING 以上即失敗。
+
 ## 4. 修正後的掃描紀錄
 
 ```text
@@ -94,17 +105,17 @@ $ npm audit
 found 0 vulnerabilities
 
 $ semgrep scan --metrics=off --config <規則> --exclude node_modules --exclude dist .
-Ran 483 rules on 60 files: 0 findings.
+Ran 483 rules on 97 files: 0 findings.
 
 $ gitleaks dir . --redact
 INF no leaks found
 
 $ gitleaks git . --redact
-INF 31 commits scanned.
+INF 63 commits scanned.
 INF no leaks found
 ```
 
-GitHub Actions：CodeQL 完整掃描（javascript-typescript、python、actions）critical=0、high=0、medium=0、low=0；npm audit、gitleaks 全部通過。
+GitHub Actions：CodeQL 完整掃描（javascript-typescript、python、actions）critical=0、high=0、medium=0、low=0；型別檢查與建置、npm audit、Semgrep、gitleaks 全部通過。
 
 ## 5. 仍需注意的設計限制
 
