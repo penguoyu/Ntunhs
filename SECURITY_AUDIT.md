@@ -13,6 +13,7 @@
 | npm audit（npm 10.9） | 相依套件弱點（SCA） | 3 High、1 Moderate | **0** |
 | Semgrep 1.189（483 條規則） | 原始碼與設定檔（SAST） | 1 ERROR、16 WARNING | **0** |
 | GitHub CodeQL（security-extended） | 原始碼（SAST），JS/TS、Python、Actions | 4 High | **0** |
+| OWASP ZAP 2.17.1（本機部署） | 網站弱點掃描（DAST） | 2 Medium、1 Low | **0**（僅 1 筆資訊類） |
 | gitleaks 8.28（目前檔案） | 硬編碼金鑰 | 1 筆 | **0** |
 | gitleaks 8.28（完整 git 歷史） | 硬編碼金鑰 | 1 筆 | **0**（1 筆已修正的歷史紀錄列入例外，見 3.2） |
 
@@ -98,6 +99,20 @@ CodeQL 在 Pull Request 上只回報「這次改動到的程式碼」，所以 P
 
 原因是 CI 原本沒有跑 Semgrep。現在 `security-scan.yml` 會用同一套規則（semgrep-rules `42b26ef`）掃描，WARNING 以上即失敗。
 
+### 3.6 網站弱點掃描（OWASP ZAP）
+
+掃描對象是本機部署環境：`npm run build` 後用 Docker 映像相同的 `serve -s dist -c ../serve.json` 在 localhost:3000 啟動，計畫檔為 [`scripts/zap-plan.yaml`](scripts/zap-plan.yaml)（spider＋被動掃描＋主動掃描）。不對 GitHub Pages 做主動掃描，因為那是 GitHub 的主機。
+
+| ZAP 規則 | 風險 | 修正 |
+|---|---|---|
+| 10038 Content Security Policy (CSP) Header Not Set | Medium | 加上 CSP：只允許同網域資源，不允許 inline script／style；學分核算單的 inline `<style>` 改為打包後的 CSS 檔 |
+| 10020 Missing Anti-clickjacking Header | Medium | `X-Frame-Options: DENY`、CSP `frame-ancestors 'none'` |
+| 10021 X-Content-Type-Options Header Missing | Low | `X-Content-Type-Options: nosniff` |
+
+另加上 Referrer-Policy、Permissions-Policy、Cross-Origin-Opener-Policy。標頭統一寫在 [`serve.json`](serve.json)，Docker 與 `npm run preview` 共用；CI 的 `security-scan.yml` 每次都會在 runner 的 localhost 跑 ZAP baseline，中風險以上即失敗。
+
+GitHub Pages 不能自訂標頭，打包時把 CSP 寫進 `index.html` 的 `<meta>`。`<meta>` 無法設定 `frame-ancestors`、也不能送出 `X-Frame-Options`，所以直接掃 GitHub Pages 網址仍會看到兩項中風險（Anti-clickjacking、CSP 缺 frame-ancestors），這是平台限制；正式上線應使用 Docker 映像或能自訂標頭的主機。
+
 ## 4. 修正後的掃描紀錄
 
 ```text
@@ -106,6 +121,9 @@ found 0 vulnerabilities
 
 $ semgrep scan --metrics=off --config <規則> --exclude node_modules --exclude dist .
 Ran 483 rules on 97 files: 0 findings.
+
+$ zap.sh -cmd -autorun scripts/zap-plan.yaml   # 目標 http://localhost:3000/
+High 0、Medium 0、Low 0、Informational 1（Modern Web Application）
 
 $ gitleaks dir . --redact
 INF no leaks found

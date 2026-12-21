@@ -109,8 +109,8 @@ jobs:
               for a in site['alerts']:
                   r = int(a['riskcode'])
                   count[names[r]] += 1
-                  if r >= 2:
-                      print(f"::error title=ZAP {a['riskdesc']}::{a['pluginid']} {a['name']}")
+                  level = 'error' if r >= 2 else 'notice'
+                  print(f"::{level} title=ZAP {a['riskdesc']}::{a['pluginid']} {a['name']}（{a.get('count', '?')} 處）")
           print('::notice title=ZAP 結果::' + ', '.join(f'{k}={v}' for k, v in count.items()))
           sys.exit(1 if count['high'] or count['medium'] else 0)
           PY
