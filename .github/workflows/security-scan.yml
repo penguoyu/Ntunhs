@@ -66,7 +66,14 @@ jobs:
           # 介面文字國際化（i18n）建議，不是資安規則
           rm -rf "$RUNNER_TEMP/rules/typescript/react/portability"
       - name: 掃描（ERROR=高、WARNING=中）
-        run: semgrep scan --metrics=off --disable-version-check --config "$RUNNER_TEMP/rules" --exclude node_modules --exclude dist --severity WARNING --severity ERROR --error .
+        run: |
+          semgrep scan --metrics=off --disable-version-check --config "$RUNNER_TEMP/rules" --exclude node_modules --exclude dist --severity WARNING --severity ERROR --error . 2>&1 | tee semgrep.log
+          echo "::notice title=Semgrep 結果::$(grep -E '^Ran [0-9]+ rules' semgrep.log | tail -1)"
+      - name: 全部規則（含低風險）統計
+        if: always()
+        run: |
+          semgrep scan --metrics=off --disable-version-check --config "$RUNNER_TEMP/rules" --exclude node_modules --exclude dist . > semgrep-all.log 2>&1 || true
+          echo "::notice title=Semgrep 全部規則::$(grep -E '^Ran [0-9]+ rules' semgrep-all.log | tail -1)"
 
   gitleaks:
     name: gitleaks 金鑰掃描（完整歷史）
