@@ -377,7 +377,7 @@ export const AdminCourseManagement: React.FC<AdminCourseManagementProps> = ({
 
           <select
             value={sortBy}
-            onChange={e => setSortBy(e.target.value as any)}
+            onChange={e => setSortBy(e.target.value as typeof sortBy)}
             className="px-3 py-2 rounded-xl border border-border-subtle bg-surface-bg text-xs font-medium"
           >
             <option value="id">依課程代碼排序</option>
@@ -743,7 +743,7 @@ export const AdminCourseManagement: React.FC<AdminCourseManagementProps> = ({
                   <label className="block text-xs font-medium text-on-surface mb-1">開課學院</label>
                   <select
                     value={formCollege}
-                    onChange={e => setFormCollege(e.target.value as any)}
+                    onChange={e => setFormCollege(e.target.value as Course['college'])}
                     className="w-full px-3 py-2 rounded-xl border border-border-subtle bg-surface-bg text-xs"
                   >
                     {COLLEGES.map(c => (
@@ -766,7 +766,7 @@ export const AdminCourseManagement: React.FC<AdminCourseManagementProps> = ({
                   <label className="block text-xs font-medium text-on-surface mb-1">修別類別</label>
                   <select
                     value={formCategory}
-                    onChange={e => setFormCategory(e.target.value as any)}
+                    onChange={e => setFormCategory(e.target.value as CourseCategory)}
                     className="w-full px-3 py-2 rounded-xl border border-border-subtle bg-surface-bg text-xs"
                   >
                     <option value="專業必修">專業必修</option>

@@ -18,7 +18,6 @@ export const AdminCourseImport: React.FC<AdminCourseImportProps> = ({
   const [parsedCourses, setParsedCourses] = useState<Course[] | null>(null);
   const [parseError, setParseError] = useState<string | null>(null);
   const [overwriteExisting, setOverwriteExisting] = useState(true);
-  const [importSource, setImportSource] = useState<'upload' | 'template' | 'api'>('upload');
 
   // Sample import data representing course search system export
   const sampleImportJson = JSON.stringify(
@@ -104,11 +103,11 @@ export const AdminCourseImport: React.FC<AdminCourseImportProps> = ({
       return;
     }
 
-    const isJson = /^[\[{]/.test(text.trim().replace(/^\uFEFF/, ''));
+    const isJson = /^[[{]/.test(text.trim().replace(/^\uFEFF/, ''));
     setDetectedFormat(isJson ? 'JSON' : 'CSV');
 
     try {
-      let data: any;
+      let data: unknown;
       if (isJson) {
         data = JSON.parse(text.trim().replace(/^\uFEFF/, ''));
       } else {
@@ -174,8 +173,8 @@ export const AdminCourseImport: React.FC<AdminCourseImportProps> = ({
       }
 
       setParsedCourses(validCourses);
-    } catch (err: any) {
-      setParseError(`${isJson ? 'JSON' : 'CSV'} 解析失敗：${err.message}`);
+    } catch (err: unknown) {
+      setParseError(`${isJson ? 'JSON' : 'CSV'} 解析失敗：${err instanceof Error ? err.message : String(err)}`);
       setParsedCourses(null);
     }
   };

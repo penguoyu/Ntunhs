@@ -1,7 +1,8 @@
 /**
- * 顯示設定：深色模式與字級。存在瀏覽器 localStorage，所有帳號共用同一台裝置的設定。
+ * 顯示設定：深色模式與字級。經由 src/lib/storage.ts 存在瀏覽器，所有帳號共用同一台裝置的設定。
  * 主題加在 <html class="dark">，字級改變 <html> 的 font-size（介面文字與間距都以 rem 計算，會一起放大）。
  */
+import { STORAGE_KEYS, readJSON, writeJSON } from './storage';
 export type ThemeMode = 'light' | 'dark' | 'system';
 export type FontScale = 'md' | 'lg' | 'xl';
 
@@ -10,29 +11,23 @@ export interface DisplayPrefs {
   scale: FontScale;
 }
 
-const STORE_KEY = 'ntunhs_display';
+const STORE_KEY = STORAGE_KEYS.displayPrefs;
 export const DEFAULT_DISPLAY: DisplayPrefs = { theme: 'light', scale: 'md' };
 
 export const FONT_SCALE_PERCENT: Record<FontScale, number> = { md: 100, lg: 112.5, xl: 125 };
 
 export const loadDisplayPrefs = (): DisplayPrefs => {
-  try {
-    const saved = JSON.parse(localStorage.getItem(STORE_KEY) || '{}') as Partial<DisplayPrefs>;
-    return {
-      theme: saved.theme === 'dark' || saved.theme === 'system' ? saved.theme : 'light',
-      scale: saved.scale === 'lg' || saved.scale === 'xl' ? saved.scale : 'md',
-    };
-  } catch {
-    return DEFAULT_DISPLAY;
-  }
+  const saved = readJSON<Partial<DisplayPrefs> | null>(STORE_KEY, null, v => typeof v === 'object');
+  if (!saved) return DEFAULT_DISPLAY;
+  return {
+    theme: saved.theme === 'dark' || saved.theme === 'system' ? saved.theme : 'light',
+    scale: saved.scale === 'lg' || saved.scale === 'xl' ? saved.scale : 'md',
+  };
 };
 
 export const saveDisplayPrefs = (prefs: DisplayPrefs) => {
-  try {
-    localStorage.setItem(STORE_KEY, JSON.stringify(prefs));
-  } catch {
-    /* 無法儲存時只在本次生效 */
-  }
+  // 無法儲存時只在本次生效
+  writeJSON(STORE_KEY, prefs);
 };
 
 const systemDark = () => window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false;

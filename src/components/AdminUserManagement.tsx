@@ -250,7 +250,7 @@ export const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
         <div className="flex items-center gap-3 w-full md:w-auto">
           <select
             value={roleFilter}
-            onChange={e => setRoleFilter(e.target.value as any)}
+            onChange={e => setRoleFilter(e.target.value as typeof roleFilter)}
             className="px-3 py-2 rounded-xl border border-border-subtle bg-surface-bg text-xs font-medium"
           >
             <option value="ALL">全部角色 (All Roles)</option>
@@ -260,7 +260,7 @@ export const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
 
           <select
             value={statusFilter}
-            onChange={e => setStatusFilter(e.target.value as any)}
+            onChange={e => setStatusFilter(e.target.value as typeof statusFilter)}
             className="px-3 py-2 rounded-xl border border-border-subtle bg-surface-bg text-xs font-medium"
           >
             <option value="ALL">全部狀態 (All Status)</option>
@@ -671,7 +671,7 @@ export const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
                   <label className="block text-xs font-medium text-on-surface mb-1">帳號啟用狀態</label>
                   <select
                     value={formStatus}
-                    onChange={e => setFormStatus(e.target.value as any)}
+                    onChange={e => setFormStatus(e.target.value as typeof formStatus)}
                     className="w-full px-3 py-2 rounded-xl border border-border-subtle bg-surface-bg text-xs font-medium"
                   >
                     <option value="active">正常啟用 (Active)</option>

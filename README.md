@@ -12,6 +12,7 @@
 ## 目錄
 
 - [系統架構圖](#系統架構圖)
+- [系統分析與設計文件](#系統分析與設計文件)（DFD、ERD、API 規格書）
 - [主要功能](#主要功能)
 - [專案結構](#專案結構)
 - [部署說明](#部署說明)
@@ -47,6 +48,7 @@ flowchart LR
             Campus["campus.ts<br/>教室位置與步行時間"]
             OAuth["mockOAuth.ts<br/>模擬 OAuth 2.0 + PKCE + JWT"]
             Csv["courseCsv.ts<br/>課程 CSV 匯入匯出"]
+            Store["storage.ts<br/>本機儲存存取層<br/>（例外處理、格式驗證）"]
         end
         subgraph Data["資料層"]
             Static["src/data<br/>115-1 課程、110-114 歷年紀錄（JSON）<br/>示範帳號、畢業門檻"]
@@ -57,9 +59,12 @@ flowchart LR
     User --> UI
     UI --> Logic
     Logic --> Static
-    Logic <--> LS
+    Logic --> Store
+    Store <--> LS
     Detail -. 外部連結 .-> GMaps["Google 地圖<br/>（只開啟網址，不用 API 金鑰）"]
 ```
+
+完整版系統架構圖（含規劃中的 REST API 與四個外部系統）見 [docs/系統分析/系統架構圖.png](docs/系統分析/系統架構圖.png)。
 
 ### 開發、資安檢測與部署流程
 
@@ -76,6 +81,18 @@ flowchart LR
     Build --> Pages["GitHub Pages<br/>penguoyu.github.io/Ntunhs"]
     Dependabot["Dependabot<br/>每週檢查套件更新"] -->|自動開 PR| Repo
 ```
+
+## 系統分析與設計文件
+
+| 文件 | 檔案 | 說明 |
+|---|---|---|
+| 系統架構圖 | [系統架構圖.png](docs/系統分析/系統架構圖.png) | 前端三層架構、規劃的 API 閘道、外部系統、CI/CD 與 SAST |
+| DFD 環境圖 | [DFD_環境圖.png](docs/系統分析/DFD_環境圖.png) | 系統與 6 個外部實體之間的資料流（Gane & Sarson 符號） |
+| DFD 0 階圖 | [DFD_0階圖.png](docs/系統分析/DFD_0階圖.png) | 8 個處理程序、5 個資料儲存，與環境圖平衡 |
+| ERD | [ERD.png](docs/系統分析/ERD.png) | 15 個實體、主鍵／外鍵與基數（鴨掌符號） |
+| API 規格書 | [docs/api/openapi.yaml](docs/api/openapi.yaml)、[API規格書.md](docs/api/API規格書.md) | OpenAPI 3.0，24 支端點，標示原型中對應的程式 |
+
+說明與資料字典見 [docs/系統分析/README.md](docs/系統分析/README.md)。
 
 ## 主要功能
 
@@ -121,13 +138,21 @@ flowchart LR
 │   │   └── security-scan.yml   # npm audit + gitleaks 金鑰掃描
 │   └── dependabot.yml          # 每週檢查套件與 Actions 的安全更新
 ├── scripts/convert_courses.py  # 學校 .xls 轉成 JSON
+├── scripts/subset_icons.py     # 把圖示字型縮成只含用到的圖示
 ├── src/
-│   ├── components/             # 畫面元件（選課、詳情、地圖、登入、管理端…）
-│   ├── lib/                    # 商業邏輯（衝堂、分發、候補、審查、SSO 模擬…）
+│   ├── components/             # 介面層：畫面元件（選課、詳情、地圖、登入、管理端…）
+│   │   └── ErrorBoundary.tsx   # 全站錯誤邊界，畫面出錯時顯示復原選項
+│   ├── lib/                    # 邏輯層：衝堂、分發、候補、審查、SSO 模擬…
+│   │   ├── storage.ts          # 本機儲存存取層（所有 localStorage 讀寫都經過這裡）
+│   │   └── __tests__/          # 單元測試（Vitest）
 │   ├── data/                   # 課程資料、示範帳號、學期設定
 │   ├── App.tsx                 # 主畫面與狀態管理
 │   └── main.tsx                # 程式進入點
+├── docs/
+│   ├── 系統分析/               # 系統架構圖、DFD、ERD
+│   └── api/                    # API 規格書（OpenAPI 3.0）
 ├── .env.example                # 環境變數範例（不含真實值）
+├── .oxlintrc.json              # 程式碼檢查規則
 ├── Dockerfile                  # 選用：以容器執行
 ├── SECURITY_AUDIT.md           # 資安檢測報告
 └── vite.config.ts
@@ -161,7 +186,9 @@ npm run dev
 
 | 指令 | 用途 |
 |---|---|
-| `npm run lint` | TypeScript 型別檢查 |
+| `npm run typecheck` | TypeScript 型別檢查 |
+| `npm run lint` | 程式碼檢查（oxlint：TypeScript、React Hooks 規則） |
+| `npm test` | 單元測試（Vitest，涵蓋衝堂、先修、分發、候補、畢審、CSV、教室路線、儲存層、OAuth） |
 | `npm run build` | 打包到 `dist/` |
 | `npm run preview` | 在本機預覽打包後的網站 |
 | `npm audit` | 檢查套件弱點 |
@@ -228,8 +255,16 @@ docker run -p 3000:3000 ntunhs-course-master
 
 ```bash
 npm audit --audit-level=moderate
+npm run typecheck
 npm run lint
+npm test
 ```
+
+## 程式碼品質
+
+- **分層**：介面層 `src/components` 只負責畫面；衝堂、分發、候補、畢審等規則都在邏輯層 `src/lib`，是不依賴 React 的純函式；資料讀寫集中在 `src/lib/storage.ts`。正式上線改接後端時，只需替換儲存層與資料來源。
+- **例外處理**：全站 `ErrorBoundary` 避免整頁變白；儲存層處理無痕模式、容量已滿與資料損毀，失敗時回傳預設值並提示；CSV／JSON 匯入逐列檢查並列出錯誤欄位；OAuth 權杖驗證失敗會說明原因。
+- **自動檢查**：每次 push 與 PR 都跑型別檢查、oxlint、單元測試與打包，任一失敗就無法合併。
 
 ## 團隊分工
 
@@ -256,6 +291,17 @@ npm run lint
 4. 更新 `src/App.tsx` 的 `DATA_VERSION`，瀏覽器裡的舊資料才會被換掉。
 
 學校資料沒有的欄位以示範值補上，畫面上都有標示：名額上限（依歷年修課人數推估）、先修條件（「…(二)」需先修「…(一)」等簡單規則）、評價星數／平均分數／當率／修課心得（固定的模擬值，心得只描述課程負擔，不是真實評語）、登記人數與分發機率。
+
+## 圖示字型
+
+畫面上的圖示使用 Google Material Symbols。完整字型有 4 MB，手機還沒下載完時會先顯示成英文字（例如 `check_circle`），所以專案只打包實際用到的圖示（`src/assets/fonts/material-symbols-subset.woff2`，約 19 KB），並在字型載入完成前先隱藏圖示文字。
+
+新增或更換圖示名稱後，請重新產生字型檔：
+
+```bash
+pip install fonttools brotli
+python scripts/subset_icons.py
+```
 
 ## 授權
 

@@ -3,6 +3,7 @@ import { randomId } from '../lib/random';
 import { History, RotateCcw, Search, Trash2, X } from 'lucide-react';
 import { DAY_LABELS } from '../lib/schedule';
 import { CURRENT_SEMESTER } from '../data/pastCourses';
+import { readJSON, writeJSON } from '../lib/storage';
 
 const GRADE_NAMES = ['一', '二', '三', '四', '五', '六', '七'];
 /** '3' → '三年級' */
@@ -15,7 +16,10 @@ export interface SearchSnapshot {
   category: string;
   days: number[];
   timeOfDay: string;
-  credits: string;
+  /** 已取消的學分條件；舊紀錄可能還有，畫面上不再顯示 */
+  credits?: string;
+  /** 學制（四技／二技…，可複選）；舊紀錄沒有這個欄位，視為全部 */
+  programs?: string[];
   onlyAvailable: boolean;
   onlyNoConflict: boolean;
   onlyPrereqMet: boolean;
@@ -42,7 +46,7 @@ const signature = (s: SearchSnapshot) =>
     s.category,
     [...s.days].sort(),
     s.timeOfDay,
-    s.credits,
+    [...(s.programs ?? [])].sort(),
     s.onlyAvailable,
     s.onlyNoConflict,
     s.onlyPrereqMet,
@@ -52,28 +56,18 @@ const signature = (s: SearchSnapshot) =>
     s.grade ?? '全部',
   ]);
 
-const load = (key: string): RecentSearch[] => {
-  try {
-    const raw = localStorage.getItem(key);
-    const parsed = raw ? JSON.parse(raw) : [];
-    return Array.isArray(parsed) ? parsed.slice(0, MAX_RECENT) : [];
-  } catch {
-    return [];
-  }
-};
+const load = (key: string): RecentSearch[] =>
+  readJSON<RecentSearch[]>(key, [], Array.isArray).slice(0, MAX_RECENT);
 
-/** 最近搜尋紀錄：存在本機 localStorage，每位使用者各自一份，最多 5 筆 */
+/** 最近搜尋紀錄：經由 src/lib/storage.ts 存在本機，每位使用者各自一份，最多 5 筆 */
 export const useRecentSearches = (storageKey: string) => {
   const [items, setItems] = useState<RecentSearch[]>(() => load(storageKey));
 
   useEffect(() => setItems(load(storageKey)), [storageKey]);
 
   useEffect(() => {
-    try {
-      localStorage.setItem(storageKey, JSON.stringify(items));
-    } catch {
-      /* 無法寫入時只保留在這次瀏覽 */
-    }
+    // 無法寫入時只保留在這次瀏覽
+    writeJSON(storageKey, items);
   }, [items, storageKey]);
 
   const record = useCallback((snap: SearchSnapshot) => {
@@ -115,11 +109,11 @@ export const snapshotChips = (s: SearchSnapshot): { label: string; tone: ChipTon
   if (s.semester && s.semester !== CURRENT_SEMESTER)
     chips.push({ label: `${s.semester.slice(0, 3)}-${s.semester.slice(3)} 歷年`, tone: 'plain' });
   if (s.department !== '全部') chips.push({ label: s.department, tone: 'dept' });
+  if (s.programs?.length) chips.push({ label: s.programs.join('・'), tone: 'plain' });
   if (s.grade && s.grade !== '全部') chips.push({ label: gradeLabel(s.grade), tone: 'plain' });
   if (s.category !== '全部') chips.push({ label: s.category, tone: 'plain' });
   if (s.days.length) chips.push({ label: [...s.days].sort().map(d => `週${DAY_LABELS[d - 1]}`).join('・'), tone: 'plain' });
   if (s.timeOfDay !== '全部') chips.push({ label: s.timeOfDay, tone: 'plain' });
-  if (s.credits !== '全部') chips.push({ label: `${s.credits} 學分`, tone: 'plain' });
   if (s.onlyAvailable) chips.push({ label: '有餘額', tone: 'plain' });
   if (s.onlyNoConflict) chips.push({ label: '不衝堂', tone: 'plain' });
   if (s.onlyPrereqMet) chips.push({ label: '符合先修', tone: 'plain' });
