@@ -24,7 +24,7 @@ export const STORAGE_KEYS = {
 export const STORAGE_PREFIX = 'ntunhs_';
 
 const warn = (action: string, key: string, err: unknown) => {
-  console.warn(`[storage] ${action}「${key}」失敗：`, err instanceof Error ? err.message : err);
+  console.warn('[storage] %s「%s」失敗：%s', action, key, err instanceof Error ? err.message : String(err));
 };
 
 /** 讀取字串；讀不到或無法存取時回傳 null */

@@ -43,6 +43,31 @@ jobs:
           node-version: 22
       - run: npm audit --audit-level=moderate
 
+  semgrep:
+    name: Semgrep 原始碼掃描（中風險以上即失敗）
+    runs-on: ubuntu-latest
+    env:
+      SEMGREP_VERSION: 1.189.0
+      # semgrep/semgrep-rules 固定在這個 commit，結果才能和弱點掃描證明文件一致
+      SEMGREP_RULES_COMMIT: 42b26ef1bb1f6335270e25cc27133deb16edd416
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: 安裝 Semgrep 與規則
+        run: |
+          python3 -m pip install --quiet "semgrep==${SEMGREP_VERSION}"
+          git clone --quiet --filter=blob:none https://github.com/semgrep/semgrep-rules.git "$RUNNER_TEMP/semgrep-rules"
+          git -C "$RUNNER_TEMP/semgrep-rules" checkout --quiet "$SEMGREP_RULES_COMMIT"
+          for d in javascript typescript html dockerfile yaml/github-actions generic/secrets; do
+            t="$RUNNER_TEMP/rules/${d//\//_}"; mkdir -p "$t"
+            (cd "$RUNNER_TEMP/semgrep-rules/$d" && find . \( -name '*.yaml' -o -name '*.yml' \) ! -name '*.test.yaml' ! -name '*.test.yml' ! -name '*.fixed.*' -exec cp --parents {} "$t"/ \;)
+          done
+          # 介面文字國際化（i18n）建議，不是資安規則
+          rm -rf "$RUNNER_TEMP/rules/typescript/react/portability"
+      - name: 掃描（ERROR=高、WARNING=中）
+        run: semgrep scan --metrics=off --disable-version-check --config "$RUNNER_TEMP/rules" --exclude node_modules --exclude dist --severity WARNING --severity ERROR --error .
+
   gitleaks:
     name: gitleaks 金鑰掃描（完整歷史）
     runs-on: ubuntu-latest
