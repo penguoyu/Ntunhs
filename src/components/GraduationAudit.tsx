@@ -4,6 +4,7 @@ import { SEMESTER_CODE } from '../data/semester';
 import { AuditCategoryKey } from '../data/graduation';
 import { buildAudit } from '../lib/audit';
 import { checkPrerequisite } from '../lib/schedule';
+import printSheetCss from '../styles/print-sheet.css?url';
 
 const RING = 251.2; // 圓環周長 2πr，r = 40
 
@@ -48,12 +49,11 @@ export const GraduationAudit: React.FC<GraduationAuditProps> = ({
     const doc = w.document;
     doc.documentElement.lang = 'zh-Hant';
     doc.title = `學分核算單_${student.studentId}`;
-    const style = doc.createElement('style');
-    style.textContent =
-      "body{font-family:'Noto Sans TC','Microsoft JhengHei',sans-serif;margin:32px;color:#131b2e}h1{font-size:20px;margin:0 0 4px}p{margin:2px 0;font-size:13px;color:#475569}" +
-      'table{border-collapse:collapse;width:100%;margin-top:14px;font-size:13px}th,td{border:1px solid #cbd5e1;padding:6px 8px;text-align:left}th{background:#eef2ff}' +
-      '.note{margin-top:18px;font-size:11px;color:#64748b}@media print{button{display:none}}';
-    doc.head.appendChild(style);
+    // 樣式用打包後的 CSS 檔，不寫 inline <style>，網站的 CSP（style-src 'self'）才不會擋掉
+    const link = doc.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = new URL(printSheetCss, window.location.href).href;
+    doc.head.appendChild(link);
 
     const el = (tag: string, text?: string | number, className?: string) => {
       const node = doc.createElement(tag);
@@ -104,7 +104,9 @@ export const GraduationAudit: React.FC<GraduationAuditProps> = ({
     const printBtn = el('button', '列印／另存為 PDF');
     printBtn.addEventListener('click', () => w.print());
     body.appendChild(printBtn);
-    setTimeout(() => w.print(), 300);
+    // 等樣式載入後再跳出列印視窗，列印出來才有表格框線
+    if (link.sheet) setTimeout(() => w.print(), 300);
+    else link.addEventListener('load', () => w.print(), { once: true });
   };
 
   return (

@@ -1,0 +1,11 @@
+/* 學分核算單（另開視窗列印）用的樣式。放成獨立檔案，CSP 不需要允許 inline style */
+body{font-family:'Noto Sans TC','Microsoft JhengHei',sans-serif;margin:32px;color:#131b2e}
+h1{font-size:20px;margin:0 0 4px}
+p{margin:2px 0;font-size:13px;color:#475569}
+table{border-collapse:collapse;width:100%;margin-top:14px;font-size:13px}
+th,td{border:1px solid #cbd5e1;padding:6px 8px;text-align:left}
+th{background:#eef2ff}
+.note{margin-top:18px;font-size:11px;color:#64748b}
+@media print {
+  button{display:none}
+}

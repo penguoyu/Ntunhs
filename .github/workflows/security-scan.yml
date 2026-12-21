@@ -1,4 +1,4 @@
-# 相依套件弱點掃描（npm audit）＋ 金鑰外洩掃描（gitleaks，含完整 git 歷史）
+# 型別檢查與打包、npm audit、Semgrep、OWASP ZAP（本機部署）、gitleaks（含完整 git 歷史）
 # 有中風險（moderate）以上的套件弱點，或找到硬編碼金鑰，這個檢查就會失敗
 name: 弱點與金鑰掃描
 
@@ -74,6 +74,46 @@ jobs:
         run: |
           semgrep scan --metrics=off --disable-version-check --config "$RUNNER_TEMP/rules" --exclude node_modules --exclude dist . > semgrep-all.log 2>&1 || true
           echo "::notice title=Semgrep 全部規則::$(grep -E '^Ran [0-9]+ rules' semgrep-all.log | tail -1)"
+
+  zap:
+    name: OWASP ZAP 網站掃描（本機部署，中風險以上即失敗）
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+      - name: 打包並用 Docker 版相同的 serve 與安全標頭啟動網站
+        run: |
+          npm ci --legacy-peer-deps
+          npm run build
+          npm install --no-save serve@14.2.8
+          nohup npx serve -s dist -l 3000 -c ../serve.json > serve.log 2>&1 &
+          for i in $(seq 1 30); do curl -sf http://localhost:3000/ > /dev/null && break; sleep 1; done
+          curl -sI http://localhost:3000/
+      - name: ZAP baseline 掃描（只掃這台 runner 上的 localhost）
+        run: |
+          mkdir -p zap && chmod 777 zap
+          docker run --rm --network host -v "$PWD/zap:/zap/wrk:rw" ghcr.io/zaproxy/zaproxy:stable \
+            zap-baseline.py -t http://localhost:3000/ -J zap.json -r zap.html -I
+      - name: 統計風險等級（Medium 以上即失敗）
+        run: |
+          python3 - <<'PY'
+          import json, sys
+          d = json.load(open('zap/zap.json'))
+          names = {3: 'high', 2: 'medium', 1: 'low', 0: 'info'}
+          count = {v: 0 for v in names.values()}
+          for site in d['site']:
+              for a in site['alerts']:
+                  r = int(a['riskcode'])
+                  count[names[r]] += 1
+                  if r >= 2:
+                      print(f"::error title=ZAP {a['riskdesc']}::{a['pluginid']} {a['name']}")
+          print('::notice title=ZAP 結果::' + ', '.join(f'{k}={v}' for k, v in count.items()))
+          sys.exit(1 if count['high'] or count['medium'] else 0)
+          PY
 
   gitleaks:
     name: gitleaks 金鑰掃描（完整歷史）
