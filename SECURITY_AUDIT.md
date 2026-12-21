@@ -109,7 +109,7 @@ CodeQL 在 Pull Request 上只回報「這次改動到的程式碼」，所以 P
 | 10020 Missing Anti-clickjacking Header | Medium | `X-Frame-Options: DENY`、CSP `frame-ancestors 'none'` |
 | 10021 X-Content-Type-Options Header Missing | Low | `X-Content-Type-Options: nosniff` |
 
-另加上 Referrer-Policy、Permissions-Policy、Cross-Origin-Opener-Policy。標頭統一寫在 [`serve.json`](serve.json)，Docker 與 `npm run preview` 共用；CI 的 `security-scan.yml` 每次都會在 runner 的 localhost 跑 ZAP baseline，中風險以上即失敗。
+另加上 Referrer-Policy、Permissions-Policy、Cross-Origin-Opener-Policy；CI 上較新版 ZAP 規則提出的 2 項 Low（Cross-Origin-Resource-Policy、Cross-Origin-Embedder-Policy）也一併補上。標頭統一寫在 [`serve.json`](serve.json)，Docker 與 `npm run preview` 共用；CI 的 `security-scan.yml` 每次都會在 runner 的 localhost 跑 ZAP baseline，中風險以上即失敗。
 
 GitHub Pages 不能自訂標頭，打包時把 CSP 寫進 `index.html` 的 `<meta>`。`<meta>` 無法設定 `frame-ancestors`、也不能送出 `X-Frame-Options`，所以直接掃 GitHub Pages 網址仍會看到兩項中風險（Anti-clickjacking、CSP 缺 frame-ancestors），這是平台限制；正式上線應使用 Docker 映像或能自訂標頭的主機。
 
