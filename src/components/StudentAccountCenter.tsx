@@ -374,25 +374,25 @@ export const StudentAccountCenter: React.FC<StudentAccountCenterProps> = ({
           </form>
         )}
 
-        {/* Tab 2: Academic Progress & Bidding Rights */}
+        {/* Tab 2: Academic Progress & Allocation Rules */}
         {activeTab === 'academic' && (
           <div className="space-y-6">
             <div>
               <h3 className="font-semibold text-base text-primary mb-1">學籍狀態與選課權益審查</h3>
               <p className="text-xs text-text-muted">
-                {SEMESTER_CODE} 修業狀況、選課優先順序與微學程進度
+                {SEMESTER_CODE} 修業狀況、選課分發方式與微學程進度
               </p>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div className="p-4 rounded-2xl bg-surface-container-low border border-border-subtle">
                 <div className="text-xs text-text-muted flex items-center gap-1">
-                  <span className="material-symbols-outlined text-[1rem] text-primary">military_tech</span>
-                  <span>選課抽籤優先權等</span>
+                  <span className="material-symbols-outlined text-[1rem] text-primary">shuffle</span>
+                  <span>選課分發方式</span>
                 </div>
-                <div className="text-xl font-semibold text-primary mt-2">甲級 (權重 1.2x)</div>
+                <div className="text-xl font-semibold text-primary mt-2">志願序隨機分發</div>
                 <p className="text-[0.6875rem] text-text-muted mt-1 leading-relaxed">
-                  三年級以上、前學期無逾期未繳費或記過紀錄，享專業選修抽籤優先加權。
+                  截止後依學分上限與志願序電腦隨機分發，不分等級、不加權，也不看登記先後。
                 </p>
               </div>
 

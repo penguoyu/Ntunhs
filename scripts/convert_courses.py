@@ -200,8 +200,9 @@ def clash(a, b):
     return bool(set(slots(a)) & set(slots(b)))
 
 
-def build_plan(class_name, dept, grade, earlier):
-    """class_name: 本學期所屬班級；grade: 年級；earlier: 過去就讀的 (學年, 班級前綴)，用來推算已及格科目"""
+def build_plan(class_name, dept, grade, earlier, extra=()):
+    """class_name: 本學期所屬班級；grade: 年級；earlier: 過去就讀的 (學年, 班級前綴)，用來推算已及格科目；
+    extra: 指定一定要排進課表的課名（Demo 用，例如讓同一天有不同大樓的連堂課，方便展示走路路線）"""
     passed = []
     for year, prefix in earlier:
         for sem in (year + '1', year + '2'):
@@ -237,12 +238,19 @@ def build_plan(class_name, dept, grade, earlier):
     if busy:
         cart.insert(1 if cart else 0, busy[0])  # 刻意放一門衝堂課，方便展示提醒
     fav = [c['id'] for c in free if c not in cart][:2]
+    for name in extra:  # 預選清單與收藏照原本規則挑，指定課程最後才排進課表（可超過 16 學分）
+        c = next(c for c in courses if c['name'] == name and c['department'] == dept and c['grade'] == grade)
+        assert not any(clash(c, s) for s in schedule), f'{name} 與課表衝堂'
+        schedule.append(c)
+        cart = [x for x in cart if x is not c]
+        fav = [i for i in fav if i != c['id']]
     return {'className': class_name, 'scheduleIds': [c['id'] for c in schedule], 'cart': [c['id'] for c in cart],
             'favorites': fav, 'passedCourses': passed}
 
 
 plans = {
-    'usr_stu_1': build_plan('資四三A', '資訊管理系', '3', [('113', '資四一'), ('114', '資四二')]),
+    'usr_stu_1': build_plan('資四三A', '資訊管理系', '3', [('113', '資四一'), ('114', '資四二')],
+                            extra=['進階網路程式設計']),  # 週一 G201 → F601 → G202，Demo 走路路線
     'usr_stu_2': build_plan('護四四A', '護理系', '4', [('112', '護四一'), ('113', '護四二'), ('114', '護四三')]),
     'usr_stu_3': build_plan('生四二A', '生死與健康心理諮商系', '2', [('114', '生四一')]),
     'usr_stu_4': build_plan('健四三A', '健康事業管理系', '3', [('113', '健四一'), ('114', '健四二')]),

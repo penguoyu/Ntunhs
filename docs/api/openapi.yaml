@@ -226,7 +226,7 @@ paths:
     post:
       tags: [預選與志願]
       summary: 送出志願登記，轉送校方選課系統分發
-      x-prototype: src/lib/schedule.ts allocate()（原型以志願加權抽籤模擬分發）
+      x-prototype: src/lib/schedule.ts allocate()（原型依志願序隨機分發模擬，不加權）
       responses:
         '202':
           description: 已送出；分發完成後以通知告知結果
