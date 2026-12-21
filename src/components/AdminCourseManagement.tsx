@@ -758,7 +758,7 @@ export const AdminCourseManagement: React.FC<AdminCourseManagementProps> = ({
                     required
                     value={formDepartment}
                     onChange={e => setFormDepartment(e.target.value)}
-                    placeholder="例如: 資訊管理系 (IM)"
+                    placeholder="例如：資訊管理系"
                     className="w-full px-3 py-2 rounded-xl border border-border-subtle bg-surface-bg text-xs"
                   />
                 </div>
