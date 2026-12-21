@@ -1134,7 +1134,7 @@ export const CourseSelection: React.FC<CourseSelectionProps> = ({
                     ) : !checkPrerequisite(c, student).met ? (
                       <span className="text-amber-700"> ・ 未符先修</span>
                     ) : (
-                      <span> ・ 預估 {Math.round(admissionChance(c, i + 1) * 100)}%</span>
+                      <span> ・ 預估 {Math.round(admissionChance(c) * 100)}%</span>
                     )}
                     {plannedClash.has(c.id) && <span className="text-conflict-danger font-semibold"> ・ 衝堂</span>}
                   </p>
@@ -1182,7 +1182,7 @@ export const CourseSelection: React.FC<CourseSelectionProps> = ({
             <Send size={15} /> 送出登記並分發（模擬）
           </button>
           <p className="mt-1.5 text-[0.6875rem] text-text-muted text-center">
-            登記人數超過餘額時依志願序加權抽籤，登記先後不影響結果
+            依志願序電腦隨機分發，不加權，登記先後不影響結果
           </p>
         </div>
       </div>

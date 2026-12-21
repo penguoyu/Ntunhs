@@ -122,16 +122,17 @@ export const competitionLevel = (c: Course): Competition => {
   return ratio <= 1 ? 'open' : ratio <= 2 ? 'tight' : 'hot';
 };
 
-/** 第 1～3 志願在分發時的加權（示範規則） */
-const RANK_WEIGHT = [1.5, 1.25, 1.1];
-
-/** 依登記人數、餘額與志願序估算分發機率（0～1） */
-export const admissionChance = (c: Course, rank: number): number => {
+/**
+ * 依登記人數與餘額估算分發機率（0～1）。
+ * 北護採志願序電腦隨機分發：不分等級、沒有加權，也不看登記先後，
+ * 登記人數超過餘額時每位登記者機會相同。
+ */
+export const admissionChance = (c: Course): number => {
   const left = seatsLeft(c);
   if (left === 0) return 0;
   const registered = registeredCount(c);
   if (registered <= left) return 1;
-  return Math.min(0.95, (left / registered) * (RANK_WEIGHT[rank - 1] ?? 1));
+  return left / registered;
 };
 
 export type AllocationOutcome = 'accepted' | 'lost' | 'full' | 'conflict' | 'prereq' | 'credits';
@@ -145,7 +146,7 @@ export interface AllocationResult {
 
 /**
  * 模擬電腦分發：依志願序逐一處理，先檢查衝堂／先修／學分上限，
- * 通過後再依 admissionChance 抽籤。
+ * 通過後再依 admissionChance 隨機抽籤（志願序只決定處理順序，不加權）。
  */
 export const allocate = (
   cart: Course[],
@@ -157,7 +158,7 @@ export const allocate = (
   let credits = accepted.reduce((sum, c) => sum + c.credits, 0);
   const results = cart.map((course, i): AllocationResult => {
     const rank = i + 1;
-    const chance = admissionChance(course, rank);
+    const chance = admissionChance(course);
     const base = { course, rank, chance };
     if (seatsLeft(course) === 0) return { ...base, outcome: 'full' };
     if (!checkPrerequisite(course, student).met) return { ...base, outcome: 'prereq' };
