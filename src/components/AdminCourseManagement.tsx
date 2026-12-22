@@ -518,14 +518,14 @@ export const AdminCourseManagement: React.FC<AdminCourseManagementProps> = ({
             <table className="w-full text-left border-collapse text-xs">
               <thead>
                 <tr className="border-b border-border-subtle bg-surface-container-low text-text-muted font-semibold">
-                  <th className="py-3 px-4">課程代碼 / 編號</th>
-                  <th className="py-3 px-4">課程名稱</th>
-                  <th className="py-3 px-4">開課系所 / 學院</th>
-                  <th className="py-3 px-4">類別 / 學分</th>
-                  <th className="py-3 px-4">授課教師</th>
-                  <th className="py-3 px-4">時段與教室</th>
-                  <th className="py-3 px-4">預選 / 上限</th>
-                  <th className="py-3 px-4 text-center">操作維護</th>
+                  <th className="py-3 px-4 whitespace-nowrap">課程代碼 / 編號</th>
+                  <th className="py-3 px-4 whitespace-nowrap">課程名稱</th>
+                  <th className="py-3 px-4 whitespace-nowrap">開課系所 / 學院</th>
+                  <th className="py-3 px-4 whitespace-nowrap">類別 / 學分</th>
+                  <th className="py-3 px-4 whitespace-nowrap">授課教師</th>
+                  <th className="py-3 px-4 whitespace-nowrap">時段與教室</th>
+                  <th className="py-3 px-4 whitespace-nowrap">預選 / 上限</th>
+                  <th className="py-3 px-4 text-center whitespace-nowrap">操作維護</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border-subtle">
@@ -533,7 +533,7 @@ export const AdminCourseManagement: React.FC<AdminCourseManagementProps> = ({
                   const fillPercent = Math.min(100, Math.round((course.enrolled / course.capacity) * 100));
                   return (
                     <tr key={course.id} className="hover:bg-surface-container-low transition-colors group">
-                      <td className="py-3.5 px-4 font-mono font-semibold text-primary">
+                      <td className="py-3.5 px-4 font-mono font-semibold text-primary whitespace-nowrap">
                         <div className="flex items-center gap-1.5">
                           <span>{course.id}</span>
                           {course.isEMI && (
@@ -545,24 +545,24 @@ export const AdminCourseManagement: React.FC<AdminCourseManagementProps> = ({
                         <div className="text-[0.6875rem] text-text-muted font-normal">{course.code}</div>
                       </td>
 
-                      <td className="py-3.5 px-4">
+                      <td className="py-3.5 px-4 min-w-52">
                         <button
                           onClick={() => onViewCourseDetail(course)}
                           className="font-semibold text-sm text-on-surface hover:text-primary transition-colors text-left"
                         >
                           {course.name}
                         </button>
-                        <div className="text-[0.6875rem] text-text-muted truncate max-w-xs">
+                        <div className="text-[0.6875rem] text-text-muted truncate max-w-52 xl:max-w-xs" title={course.englishName}>
                           {course.englishName}
                         </div>
                       </td>
 
-                      <td className="py-3.5 px-4">
+                      <td className="py-3.5 px-4 whitespace-nowrap">
                         <div className="font-semibold text-on-surface">{course.department}</div>
                         <div className="text-[0.6875rem] text-text-muted">{course.college}</div>
                       </td>
 
-                      <td className="py-3.5 px-4">
+                      <td className="py-3.5 px-4 whitespace-nowrap">
                         <span className={`px-2 py-0.5 rounded-full text-[0.6875rem] font-semibold ${
                           course.category.includes('必修')
                             ? 'bg-rose-100 text-rose-800'
@@ -575,16 +575,24 @@ export const AdminCourseManagement: React.FC<AdminCourseManagementProps> = ({
                         <div className="text-[0.6875rem] text-text-muted mt-1">{course.credits} 學分</div>
                       </td>
 
-                      <td className="py-3.5 px-4 font-semibold text-on-surface">
-                        {course.teacher}
+                      <td className="py-3.5 px-4 min-w-32 font-semibold text-on-surface">
+                        {/* 多位教師共同授課時只在姓名之間換行，不把名字拆開 */}
+                        {course.teacher.split('、').map((name, i, all) => (
+                          <span key={i} className="inline-block">
+                            {name}{i < all.length - 1 && '、'}
+                          </span>
+                        ))}
                       </td>
 
-                      <td className="py-3.5 px-4">
-                        <div className="font-semibold text-on-surface">{course.timeStr}</div>
+                      <td className="py-3.5 px-4 whitespace-nowrap">
+                        {/* 一門課有多個時段時，每個時段各佔一行 */}
+                        {course.timeStr.split('、').map(slot => (
+                          <div key={slot} className="font-semibold text-on-surface">{slot}</div>
+                        ))}
                         <div className="text-[0.6875rem] text-text-muted">{course.location}</div>
                       </td>
 
-                      <td className="py-3.5 px-4">
+                      <td className="py-3.5 px-4 whitespace-nowrap">
                         <div className="flex items-center gap-2">
                           <span className="font-semibold font-mono">
                             {course.enrolled} / {course.capacity}

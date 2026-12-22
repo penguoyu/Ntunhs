@@ -406,7 +406,7 @@ export const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
       ) : (
         <div className="bg-surface-card rounded-2xl shadow-sm border border-border-subtle overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse text-xs">
+            <table className="w-full text-left border-collapse text-xs whitespace-nowrap">
               <thead>
                 <tr className="border-b border-border-subtle bg-surface-container-low text-text-muted font-semibold">
                   <th className="py-3 px-4">使用者名稱 / 帳號</th>
@@ -459,7 +459,7 @@ export const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
                         </span>
                       </td>
 
-                      <td className="py-3.5 px-4 font-semibold text-on-surface">
+                      <td className="py-3.5 px-4 min-w-36 font-semibold text-on-surface whitespace-normal">
                         {user.department}
                       </td>
 
@@ -487,7 +487,10 @@ export const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
                       </td>
 
                       <td className="py-3.5 px-4 text-text-muted font-mono text-[0.6875rem]">
-                        {user.lastLogin || '從未登入'}
+                        {/* 日期與時間各佔一行，避免日期被從中間折斷 */}
+                        {(user.lastLogin || '從未登入').split(' ').map(part => (
+                          <div key={part}>{part}</div>
+                        ))}
                       </td>
 
                       <td className="py-3.5 px-4 text-center">
