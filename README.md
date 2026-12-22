@@ -5,7 +5,7 @@
 - 線上展示：<https://penguoyu.github.io/Ntunhs/>
 - 技術：React 19、TypeScript、Vite 8、Tailwind CSS 4（純前端，資料存在瀏覽器 localStorage）
 - 部署：GitHub Actions 自動打包，發布到 GitHub Pages
-- 資安：CodeQL、npm audit、gitleaks、Dependabot 自動掃描，結果見 [SECURITY_AUDIT.md](SECURITY_AUDIT.md)
+- 資安：CodeQL、Semgrep、npm audit、OWASP ZAP、gitleaks、Dependabot 自動掃描，網站送出 CSP 等安全標頭，結果見 [SECURITY_AUDIT.md](SECURITY_AUDIT.md)
 
 > 本系統是課堂專題的模擬展示，不是學校正式選課系統。登入、權限與選課分發都在瀏覽器裡模擬；課程清單來自學校公開的全校修課資料表，評價、名額、分發機率等欄位為模擬資料，畫面上都有標示。
 
@@ -76,6 +76,8 @@ flowchart LR
     Repo --> CI{"GitHub Actions"}
     CI --> CodeQL["CodeQL<br/>原始碼掃描"]
     CI --> Audit["npm audit<br/>套件弱點"]
+    CI --> Semgrep["Semgrep<br/>原始碼規則掃描"]
+    CI --> ZAP["OWASP ZAP<br/>網站弱點掃描（本機部署）"]
     CI --> Leaks["gitleaks<br/>金鑰外洩（含歷史）"]
     CI -->|push 到 main| Build["npm ci → npm run build<br/>帶入 secret DEMO_PASSWORD"]
     Build --> Pages["GitHub Pages<br/>penguoyu.github.io/Ntunhs"]
@@ -135,7 +137,7 @@ flowchart LR
 │   ├── workflows/
 │   │   ├── deploy-pages.yml    # push 到 main 時自動部署到 GitHub Pages
 │   │   ├── codeql.yml          # CodeQL 原始碼安全掃描
-│   │   └── security-scan.yml   # npm audit + gitleaks 金鑰掃描
+│   │   └── security-scan.yml   # 打包測試、npm audit、Semgrep、ZAP、gitleaks
 │   └── dependabot.yml          # 每週檢查套件與 Actions 的安全更新
 ├── scripts/convert_courses.py  # 學校 .xls 轉成 JSON
 ├── scripts/subset_icons.py     # 把圖示字型縮成只含用到的圖示
@@ -246,10 +248,13 @@ docker run -p 3000:3000 ntunhs-course-master
 | GitHub CodeQL（security-extended） | 原始碼漏洞（SAST）：JavaScript/TypeScript、Python、GitHub Actions | 每次 push、PR、每週一 |
 | npm audit | 相依套件已知弱點（SCA），中風險以上即失敗 | 每次 push、PR、每週一 |
 | gitleaks | 硬編碼金鑰與憑證，掃描目前檔案與完整 git 歷史 | 每次 push、PR、每週一 |
-| Semgrep | 原始碼與設定檔規則掃描（JS/TS、React、HTML、Dockerfile、Actions、secrets） | 手動，結果收錄於報告 |
+| Semgrep（483 條規則） | 原始碼與設定檔規則掃描（JS/TS、React、HTML、Dockerfile、Actions、secrets），中風險以上即失敗 | 每次 push 到 main、PR、每週一 |
+| OWASP ZAP | 網站弱點掃描（DAST），只掃 CI 主機上以 Docker 相同設定啟動的 localhost 網站，中風險以上即失敗 | 每次 push 到 main、PR、每週一 |
 | Dependabot | 套件與 Actions 的安全更新，自動開 PR | 每週 |
 
-最新結果：無 Critical、High、Medium 風險 issue。詳細紀錄與修正內容見 [SECURITY_AUDIT.md](SECURITY_AUDIT.md)；即時結果在儲存庫的 **Security** 與 **Actions** 分頁。
+最新結果：無 Critical、High、Medium 風險 issue。
+
+安全標頭（CSP、X-Frame-Options、X-Content-Type-Options 等）統一寫在 `serve.json`：Docker 與 `npm run preview` 會送出這些 HTTP 標頭；GitHub Pages 不能自訂標頭，打包時會把 CSP 寫進 `index.html` 的 `<meta>`（meta 無法設定 frame-ancestors 與 X-Frame-Options，這是 GitHub Pages 的平台限制）。詳細紀錄與修正內容見 [SECURITY_AUDIT.md](SECURITY_AUDIT.md)；即時結果在儲存庫的 **Security** 與 **Actions** 分頁。
 
 自行檢查：
 

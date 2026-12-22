@@ -28,8 +28,17 @@ export const semesterText = (code: string) => `${code.slice(0, 3)} 學年度第 
 
 const cache = new Map<string, Promise<Course[]>>();
 
+/** 學期代碼 → 載入函式。只收打包時就存在的檔案，查詢時不會碰到物件原型上的屬性。 */
+const loaderBySemester = new Map(
+  Object.entries(loaders).flatMap(([path, load]) => {
+    const code = path.match(/(\d{4})\.json$/)?.[1];
+    return code ? [[code, load] as const] : [];
+  }),
+);
+
 export const loadPastCourses = (code: string): Promise<Course[]> => {
-  const load = loaders[`./generated/past/${code}.json`];
+  if (!/^\d{4}$/.test(code)) return Promise.resolve([]);
+  const load = loaderBySemester.get(code);
   if (!load) return Promise.resolve([]);
   if (!cache.has(code)) {
     const p = load().catch(err => {

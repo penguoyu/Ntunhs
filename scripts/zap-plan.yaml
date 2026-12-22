@@ -1,0 +1,38 @@
+# OWASP ZAP 自動化計畫：只掃描自己啟動的本機網站（npm run build 後以 serve 加上 serve.json 啟動在 localhost:3000）
+# 執行：zap.sh -cmd -autorun scripts/zap-plan.yaml
+env:
+  contexts:
+    - name: local
+      urls:
+        - http://localhost:3000/
+      includePaths:
+        - http://localhost:3000.*
+  parameters:
+    failOnError: false
+    progressToStdout: true
+jobs:
+  - type: passiveScan-config
+    parameters:
+      maxAlertsPerRule: 10
+  - type: spider
+    parameters:
+      context: local
+      maxDuration: 3
+  - type: passiveScan-wait
+    parameters:
+      maxDuration: 3
+  - type: activeScan
+    parameters:
+      context: local
+      maxScanDurationInMins: 15
+  - type: passiveScan-wait
+  - type: report
+    parameters:
+      template: traditional-json
+      reportDir: zap-report
+      reportFile: zap.json
+  - type: report
+    parameters:
+      template: traditional-html
+      reportDir: zap-report
+      reportFile: zap.html

@@ -15,8 +15,10 @@ RUN npm run lint && npm run build
 # Stage 2：只放打包好的檔案，用非 root 帳號提供服務
 FROM node:22-alpine@sha256:2dcba0c1231f6aeb65339ab6c76a46f4c1e5f697de5a48243abdcbf50edbc498 AS runner
 WORKDIR /app
-RUN npm install -g serve@14
+RUN npm install -g serve@14.2.8
 COPY --from=builder --chown=node:node /app/dist ./dist
+# 安全標頭（CSP、X-Frame-Options 等），見 serve.json
+COPY --chown=node:node serve.json ./serve.json
 USER node
 EXPOSE 3000
-CMD ["serve", "-s", "dist", "-l", "3000"]
+CMD ["serve", "-s", "dist", "-l", "3000", "-c", "../serve.json"]
