@@ -32,7 +32,7 @@ export const CURRENT_STUDENT: StudentProfile = {
   gpa: 3.85,
   rank: '6 / 54',
   status: '在學良好',
-  microDegree: '醫療資訊與智慧照護微學程',
+  microDegree: '醫療資訊學程',
   microDegreeCredits: 8,
   microDegreeTarget: 15,
   passedCourses: demoPlans.usr_stu_1.passedCourses,

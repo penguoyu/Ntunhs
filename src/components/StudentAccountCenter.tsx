@@ -380,7 +380,7 @@ export const StudentAccountCenter: React.FC<StudentAccountCenterProps> = ({
             <div>
               <h3 className="font-semibold text-base text-primary mb-1">學籍狀態與選課權益審查</h3>
               <p className="text-xs text-text-muted">
-                {SEMESTER_CODE} 修業狀況、選課分發方式與微學程進度
+                {SEMESTER_CODE} 修業狀況、選課分發方式與學程進度
               </p>
             </div>
 
@@ -425,10 +425,10 @@ export const StudentAccountCenter: React.FC<StudentAccountCenterProps> = ({
               <div className="flex items-center justify-between">
                 <div>
                   <span className="px-2 py-0.5 rounded-full bg-primary text-white text-[0.6875rem] font-semibold">
-                    已核定修讀微學程
+                    已核定修讀學程
                   </span>
                   <h4 className="font-semibold text-base text-primary mt-1">{student.microDegree}</h4>
-                  <p className="text-xs text-text-muted">示範資料：學程名稱與學分依各學生設定</p>
+                  <p className="text-xs text-text-muted">學程名稱為本校系上實際開設；學分進度為示範資料</p>
                 </div>
                 <div className="text-right">
                   <div className="text-xs text-text-muted">學分修讀進度</div>
@@ -444,7 +444,7 @@ export const StudentAccountCenter: React.FC<StudentAccountCenterProps> = ({
                 ></div>
               </div>
               <div className="flex justify-between items-center text-[0.6875rem] text-text-muted mt-2">
-                <span>{student.microDegreeCredits >= student.microDegreeTarget ? '已達學分門檻，可申請證書' : `尚餘 ${student.microDegreeTarget - student.microDegreeCredits} 學分可取得證書`}</span>
+                <span>{student.microDegreeCredits >= student.microDegreeTarget ? '已達學分門檻，可申請學程認證' : `尚餘 ${student.microDegreeTarget - student.microDegreeCredits} 學分完成學程`}</span>
                 <button
                   onClick={() => onNavigateTab('search-courses')}
                   className="text-primary font-semibold hover:underline"
@@ -455,7 +455,7 @@ export const StudentAccountCenter: React.FC<StudentAccountCenterProps> = ({
             </div>
             ) : (
               <div className="p-5 rounded-2xl bg-surface-container-low border border-border-subtle text-xs text-text-muted">
-                尚未申請修讀微學程。可到「課程查詢」搜尋有興趣的跨領域課程。
+                尚未申請修讀學程。可到「課程查詢」搜尋有興趣的跨領域課程。
               </div>
             )}
 
