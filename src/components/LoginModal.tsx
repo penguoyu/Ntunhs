@@ -3,6 +3,7 @@ import { UserAccount } from '../types';
 import { DEMO_PASSWORD, hashPassword, verifyPassword } from '../data/users';
 import { MockSsoLogin } from './MockSsoLogin';
 import { clearToken, decodeJwt, loadToken } from '../lib/mockOAuth';
+import { DEPARTMENTS_BY_COLLEGE } from '../data/departments';
 
 interface LoginModalProps {
   isOpen: boolean;
@@ -34,7 +35,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
   // Register form
   const [regName, setRegName] = useState('');
   const [regStudentId, setRegStudentId] = useState('');
-  const [regDepartment, setRegDepartment] = useState('資訊管理系 四技三年級');
+  const [regDepartment, setRegDepartment] = useState('資訊管理系');
   const [regEmail, setRegEmail] = useState('');
   const [regPassword, setRegPassword] = useState('');
   // 自行註冊一律為學生；管理者帳號只能由現有管理者在「帳號管理」建立
@@ -455,14 +456,13 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                   onChange={e => setRegDepartment(e.target.value)}
                   className="w-full px-3 py-2 rounded-xl border border-border-subtle bg-surface-bg text-sm"
                 >
-                  <option value="資訊管理系 四技三年級">資訊管理系 (IM)</option>
-                  <option value="護理系 四年級">護理系 (NUR)</option>
-                  <option value="健康事業管理系 三年級">健康事業管理系 (HA)</option>
-                  <option value="高齡健康照護系 二年級">高齡健康照護系 (LTC)</option>
-                  <option value="生死與健康心理諮商系 三年級">生死與健康心理諮商系 (DPC)</option>
-                  <option value="語言治療與聽力學系 二年級">語言治療與聽力學系 (SLPA)</option>
-                  <option value="運動保健系 三年級">運動保健系 (SPE/EX)</option>
-                  <option value="助產及婦女健康照護系">助產及婦女健康照護系 (NMW)</option>
+                  {DEPARTMENTS_BY_COLLEGE.map(([college, depts]) => (
+                    <optgroup key={college} label={college}>
+                      {depts.map(d => (
+                        <option key={d} value={d}>{d}</option>
+                      ))}
+                    </optgroup>
+                  ))}
                 </select>
               </div>
 

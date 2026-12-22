@@ -28,6 +28,7 @@ import { backfillBlock, blockText, initialAhead } from './lib/waitlist';
 import { DisplaySettingsModal } from './components/DisplaySettingsModal';
 import { ShareScheduleModal } from './components/ShareScheduleModal';
 import { SharedScheduleModal } from './components/SharedScheduleModal';
+import { programsOf } from './data/programs';
 import { DisplayPrefs, applyDisplayPrefs, isDarkTheme, loadDisplayPrefs, saveDisplayPrefs, watchSystemTheme } from './lib/display';
 import { SharedSchedule, clearShareHash, parseShareHash } from './lib/shareSchedule';
 import { STORAGE_KEYS, readJSON, removeItem, resetIfVersionChanged, writeJSON } from './lib/storage';
@@ -36,7 +37,7 @@ import { STORAGE_KEYS, readJSON, removeItem, resetIfVersionChanged, writeJSON } 
  * 資料版本：修改 src/data 內的預設資料後請一併更新，
  * 瀏覽器中舊的 localStorage 快取就會被清掉，改用新的預設資料。
  */
-const DATA_VERSION = '2026-12-21-demo-walk-route';
+const DATA_VERSION = '2026-12-22-programs';
 const DATA_KEYS = [
   STORAGE_KEYS.coursesCatalog,
   'ntunhs_cart',
@@ -637,7 +638,7 @@ export default function App() {
               <button onClick={() => showToast('已下載選課法規與選修修課須知 (PDF)')} className="hover:text-primary transition-colors">
                 選課法規與須知
               </button>
-              <button onClick={() => showToast(studentProfile.microDegree ? `${studentProfile.microDegree}：認列門檻 ${studentProfile.microDegreeTarget} 學分` : '微學程依各學程規定認列學分，請洽開課系所')} className="hover:text-primary transition-colors">
+              <button onClick={() => { const dp = programsOf(studentProfile.department); showToast(dp ? `${dp[0]}學程：${dp[1].programs.map(p => p.name).join('、')}${dp[1].rule ? `（${dp[1].rule}）` : ''}。進度請看帳號中心「學籍與選課權益」` : '學程依各系規定認列學分，請洽開課系所'); }} className="hover:text-primary transition-colors">
                 跨領域學程指南
               </button>
               <button onClick={() => showToast('課務諮詢專線：(02)2822-7101 分機 2210')} className="hover:text-primary transition-colors">

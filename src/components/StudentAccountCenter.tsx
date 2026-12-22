@@ -2,6 +2,7 @@ import { verifyAndHashNewPassword } from '../data/users';
 import React, { useState } from 'react';
 import { ActiveTab, UserAccount, StudentProfile, Course } from '../types';
 import { SEMESTER_CODE } from '../data/semester';
+import { programProgress, programsOf } from '../data/programs';
 
 interface StudentAccountCenterProps {
   currentUser: UserAccount | null;
@@ -31,6 +32,7 @@ export const StudentAccountCenter: React.FC<StudentAccountCenterProps> = ({
   showToast,
 }) => {
   const [activeTab, setActiveTab] = useState<'profile' | 'academic' | 'courses' | 'security'>('profile');
+  const deptPrograms = programsOf(student.department);
   
   // Profile edit form
   const [name, setName] = useState(currentUser?.name || student.name);
@@ -380,7 +382,7 @@ export const StudentAccountCenter: React.FC<StudentAccountCenterProps> = ({
             <div>
               <h3 className="font-semibold text-base text-primary mb-1">學籍狀態與選課權益審查</h3>
               <p className="text-xs text-text-muted">
-                {SEMESTER_CODE} 修業狀況、選課分發方式與微學程進度
+                {SEMESTER_CODE} 修業狀況、選課分發方式與學程進度
               </p>
             </div>
 
@@ -419,43 +421,78 @@ export const StudentAccountCenter: React.FC<StudentAccountCenterProps> = ({
               </div>
             </div>
 
-            {/* Micro-Degree Card */}
-            {student.microDegree && student.microDegreeTarget > 0 ? (
-            <div className="p-5 rounded-2xl bg-primary/5 border border-primary/15">
-              <div className="flex items-center justify-between">
+            {/* 本系學程：依學校公開資料（src/data/programs.ts） */}
+            {deptPrograms ? (
+              <div className="p-5 rounded-2xl bg-primary/5 border border-primary/15 space-y-3">
                 <div>
-                  <span className="px-2 py-0.5 rounded-full bg-primary text-white text-[0.6875rem] font-semibold">
-                    已核定修讀微學程
-                  </span>
-                  <h4 className="font-semibold text-base text-primary mt-1">{student.microDegree}</h4>
-                  <p className="text-xs text-text-muted">示範資料：學程名稱與學分依各學生設定</p>
+                  <h4 className="font-semibold text-base text-primary">{deptPrograms[0]}學程</h4>
+                  {deptPrograms[1].rule && <p className="text-xs text-text-secondary mt-0.5">{deptPrograms[1].rule}</p>}
                 </div>
-                <div className="text-right">
-                  <div className="text-xs text-text-muted">學分修讀進度</div>
-                  <div className="text-xl font-semibold font-mono text-primary">
-                    {student.microDegreeCredits} / {student.microDegreeTarget} 學分
-                  </div>
+                {deptPrograms[1].programs.map(p => {
+                  const enrolled = student.microDegree === p.name;
+                  const prog = p.courses ? programProgress(p, student.passedCourses ?? [], scheduleCourses.map(c => c.name)) : null;
+                  const target = p.credits ?? student.microDegreeTarget;
+                  const done = prog ? prog.doneCredits : student.microDegreeCredits;
+                  const going = prog ? prog.inProgressCredits : 0;
+                  return (
+                    <div
+                      key={p.name}
+                      className={`p-4 rounded-xl border ${enrolled ? 'bg-surface-card border-primary/30' : 'bg-surface-card/60 border-border-subtle'}`}
+                    >
+                      <div className="flex items-start justify-between gap-3">
+                        <div>
+                          <div className="flex items-center gap-2">
+                            <span className="font-semibold text-sm text-on-surface">{p.name}</span>
+                            <span
+                              className={`px-2 py-0.5 rounded-full text-[0.6875rem] font-semibold ${
+                                enrolled ? 'bg-primary text-white' : 'bg-surface-container-low text-text-muted'
+                              }`}
+                            >
+                              {enrolled ? '修讀中' : '未修讀'}
+                            </span>
+                          </div>
+                          <p className="text-[0.6875rem] text-text-muted mt-0.5">
+                            {[p.credits && `最低 ${p.credits} 學分`, p.creditNote].filter(Boolean).join('，')}
+                          </p>
+                        </div>
+                        {enrolled && target > 0 && (
+                          <div className="text-right shrink-0">
+                            <div className="text-[0.6875rem] text-text-muted">已及格{going > 0 ? '＋修課中' : ''}</div>
+                            <div className="text-lg font-semibold font-mono text-primary">
+                              {done}{going > 0 && <span className="text-secondary">+{going}</span>} / {target}
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                      {enrolled && target > 0 && (
+                        <>
+                          <div className="w-full h-2 rounded-full bg-border-subtle mt-3 overflow-hidden flex">
+                            <div className="h-full bg-primary" style={{ width: `${Math.min(100, (done / target) * 100)}%` }}></div>
+                            <div className="h-full bg-secondary/60" style={{ width: `${Math.min(100 - Math.min(100, (done / target) * 100), (going / target) * 100)}%` }}></div>
+                          </div>
+                          <div className="flex justify-between items-center gap-3 text-[0.6875rem] text-text-muted mt-2">
+                            <span>
+                              {prog
+                                ? `已及格：${prog.done.map(c => c.name).join('、') || '無'}${prog.inProgress.length ? `；本學期修課中：${prog.inProgress.map(c => c.name).join('、')}` : ''}`
+                                : '學分進度為示範資料'}
+                            </span>
+                            <span className="shrink-0">{done + going >= target ? '修完本學期即達門檻' : `還差 ${target - done - going} 學分`}</span>
+                          </div>
+                        </>
+                      )}
+                    </div>
+                  );
+                })}
+                <div className="flex justify-between items-center text-[0.6875rem] text-text-muted">
+                  <span>資料來源：{deptPrograms[1].source}</span>
+                  <button onClick={() => onNavigateTab('search-courses')} className="text-primary font-semibold hover:underline">
+                    搜尋學程課程 →
+                  </button>
                 </div>
               </div>
-              <div className="w-full h-2 rounded-full bg-border-subtle mt-3 overflow-hidden">
-                <div
-                  className="h-full rounded-full bg-primary"
-                  style={{ width: `${Math.min(100, (student.microDegreeCredits / student.microDegreeTarget) * 100)}%` }}
-                ></div>
-              </div>
-              <div className="flex justify-between items-center text-[0.6875rem] text-text-muted mt-2">
-                <span>{student.microDegreeCredits >= student.microDegreeTarget ? '已達學分門檻，可申請證書' : `尚餘 ${student.microDegreeTarget - student.microDegreeCredits} 學分可取得證書`}</span>
-                <button
-                  onClick={() => onNavigateTab('search-courses')}
-                  className="text-primary font-semibold hover:underline"
-                >
-                  搜尋學程推薦選修課程 →
-                </button>
-              </div>
-            </div>
             ) : (
               <div className="p-5 rounded-2xl bg-surface-container-low border border-border-subtle text-xs text-text-muted">
-                尚未申請修讀微學程。可到「課程查詢」搜尋有興趣的跨領域課程。
+                尚未申請修讀學程。可到「課程查詢」搜尋有興趣的跨領域課程。
               </div>
             )}
 
