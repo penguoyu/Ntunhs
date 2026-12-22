@@ -251,9 +251,9 @@ def build_plan(class_name, dept, grade, earlier, extra=()):
 plans = {
     'usr_stu_1': build_plan('資四三A', '資訊管理系', '3', [('113', '資四一'), ('114', '資四二')],
                             extra=['進階網路程式設計']),  # 週一 G201 → F601 → G202，Demo 走路路線
-    'usr_stu_2': build_plan('護四四A', '護理系', '4', [('112', '護四一'), ('113', '護四二'), ('114', '護四三')]),
+    'usr_stu_2': build_plan('護四四B', '護理系', '4', [('112', '護四一'), ('113', '護四二'), ('114', '護四三')]),
     'usr_stu_3': build_plan('生四二A', '生死與健康心理諮商系', '2', [('114', '生四一')]),
-    'usr_stu_4': build_plan('健四三A', '健康事業管理系', '3', [('113', '健四一'), ('114', '健四二')]),
+    'usr_stu_4': build_plan('健四三B', '健康事業管理系', '3', [('113', '健四一'), ('114', '健四二')]),
 }
 
 dump = lambda name, data: json.dump(data, open(os.path.join(OUT, name), 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))

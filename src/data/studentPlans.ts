@@ -61,9 +61,9 @@ const DEMO_PLANS: Record<string, StudentPlan> = {
     profile: {
       name: '林季蓁',
       studentId: '11112045',
-      department: '護理系 四年級A班',
+      department: '護理系 四年級B班',
       grade: '四年級',
-      classGroup: 'A班',
+      classGroup: 'B班',
       gpa: 3.72,
       rank: '9 / 62',
       status: '在學良好',
@@ -102,9 +102,9 @@ const DEMO_PLANS: Record<string, StudentPlan> = {
     profile: {
       name: '吳晉全',
       studentId: '11141088',
-      department: '健康事業管理系 三年級A班',
+      department: '健康事業管理系 三年級B班',
       grade: '三年級',
-      classGroup: 'A班',
+      classGroup: 'B班',
       gpa: 3.48,
       rank: '15 / 50',
       status: '在學良好',

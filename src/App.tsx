@@ -36,7 +36,7 @@ import { STORAGE_KEYS, readJSON, removeItem, resetIfVersionChanged, writeJSON } 
  * 資料版本：修改 src/data 內的預設資料後請一併更新，
  * 瀏覽器中舊的 localStorage 快取就會被清掉，改用新的預設資料。
  */
-const DATA_VERSION = '2026-12-22-class-a';
+const DATA_VERSION = '2026-12-22-class-ab';
 const DATA_KEYS = [
   STORAGE_KEYS.coursesCatalog,
   'ntunhs_cart',
