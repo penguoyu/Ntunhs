@@ -275,7 +275,7 @@ npm test
 
 ## 團隊分工
 
-第 5 組共 6 人，報告書分工如下（詳見需求分析報告書「表 9-1 分工狀況」）。程式與文件的實際貢獻可在 [Commits](https://github.com/penguoyu/Ntunhs/commits/main) 與 [Contributors](https://github.com/penguoyu/Ntunhs/graphs/contributors) 查看。
+第 5 組共 6 人。分工以報告書表 9-1 為準，程式與儲存庫由彭國瑜維護，並使用 Claude 協助開發。
 
 | 組員 | 負責內容 |
 |---|---|
