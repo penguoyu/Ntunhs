@@ -26,9 +26,9 @@ export const COURSES_DATA = (coursesJson as unknown as Course[]).map(c => ({
 export const CURRENT_STUDENT: StudentProfile = {
   name: '彭國瑜',
   studentId: '11124026',
-  department: '資訊管理系 四技三年級甲班',
+  department: '資訊管理系 四技三年級A班',
   grade: '三年級',
-  classGroup: '甲班',
+  classGroup: 'A班',
   gpa: 3.85,
   rank: '6 / 54',
   status: '在學良好',
