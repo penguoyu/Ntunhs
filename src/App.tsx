@@ -8,6 +8,7 @@ import { SEMESTER_LABEL } from './data/semester';
 import { Header } from './components/Header';
 import { BottomNav } from './components/BottomNav';
 import { CourseSelection } from './components/CourseSelection';
+import { AutoScheduleModal } from './components/AutoScheduleModal';
 import { GraduationAudit } from './components/GraduationAudit';
 import { CourseDetailModal } from './components/CourseDetailModal';
 import { NotificationModal } from './components/NotificationModal';
@@ -198,6 +199,23 @@ export default function App() {
     if (fresh.length === 0) return;
     setCart([...cart, ...fresh]);
     showToast(fresh.length === 1 ? '已加入預選' : `已把 ${fresh.length} 門課加入預選`);
+  };
+
+  // 一鍵自動排課：套用後記住原本的預選清單，在使用者再改動預選之前都可以復原
+  const [isAutoScheduleOpen, setIsAutoScheduleOpen] = useState(false);
+  const [autoScheduleUndo, setAutoScheduleUndo] = useState<{ planKey: string; before: string[]; after: string[] } | null>(null);
+  const canUndoAutoSchedule = autoScheduleUndo?.planKey === planKey && autoScheduleUndo.after.join() === cart.join();
+  const handleApplyAutoSchedule = (ids: string[], planLabel: string) => {
+    setAutoScheduleUndo({ planKey, before: cart, after: ids });
+    setCart(ids);
+    setIsAutoScheduleOpen(false);
+    showToast(`已套用「${planLabel}」，預選清單有 ${ids.length} 門課`);
+  };
+  const handleUndoAutoSchedule = () => {
+    if (!autoScheduleUndo) return;
+    setCart(autoScheduleUndo.before);
+    setAutoScheduleUndo(null);
+    showToast('已還原成原本的預選清單');
   };
 
   // 從畢業審查跳到選課頁時要預先套用的修別篩選；手動切換分頁時清除
@@ -545,6 +563,8 @@ export default function App() {
               favorites={favorites}
               compact={deviceMode === 'mobile'}
               onShareSchedule={() => setIsShareOpen(true)}
+              onAutoSchedule={() => setIsAutoScheduleOpen(true)}
+              onUndoAutoSchedule={canUndoAutoSchedule ? handleUndoAutoSchedule : undefined}
               initialCategory={pendingCategory}
               onToggleCart={handleToggleCart}
               onReorderCart={setCart}
@@ -667,6 +687,25 @@ export default function App() {
             onAddToCart={handleAddSharedToCart}
             onViewCourseDetail={course => setInspectingCourse(course)}
             onClose={closeShared}
+          />
+        )}
+
+        {/* 要放在課程詳情之前：從排課視窗點課名時，詳情才會疊在上面 */}
+        {isAutoScheduleOpen && (
+          <AutoScheduleModal
+            courses={courses}
+            student={studentProfile}
+            scheduleCourses={scheduleCourses}
+            cartCourses={cart
+              .filter(id => !scheduleIds.includes(id))
+              .map(id => courses.find(c => c.id === id))
+              .filter((c): c is Course => !!c)}
+            favoriteCourses={courses.filter(c => favorites.includes(c.id) && !scheduleIds.includes(c.id))}
+            compact={deviceMode === 'mobile'}
+            onApply={handleApplyAutoSchedule}
+            onViewCourseDetail={course => setInspectingCourse(course)}
+            // 從排課視窗點開課程詳情時，按 Esc 不要連底下的排課視窗一起關掉
+            onClose={() => !inspectingCourse && setIsAutoScheduleOpen(false)}
           />
         )}
 
