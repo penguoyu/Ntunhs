@@ -32,9 +32,10 @@ export const CURRENT_STUDENT: StudentProfile = {
   gpa: 3.85,
   rank: '6 / 54',
   status: '在學良好',
-  microDegree: '醫療資訊學程',
-  microDegreeCredits: 8,
-  microDegreeTarget: 15,
+  // 人工智慧應用學程：進度依已及格科目與本學期課表自動計算（src/data/programs.ts）
+  microDegree: '人工智慧應用學程',
+  microDegreeCredits: 0,
+  microDegreeTarget: 20,
   passedCourses: demoPlans.usr_stu_1.passedCourses,
 };
 

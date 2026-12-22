@@ -89,8 +89,8 @@ const DEMO_PLANS: Record<string, StudentPlan> = {
       rank: '3 / 48',
       status: '在學良好',
       microDegree: '殯葬學程',
-      microDegreeCredits: 4,
-      microDegreeTarget: 12,
+      microDegreeCredits: 4, // 殯葬學程科目未公開，學分進度為示範
+      microDegreeTarget: 20,
       passedCourses: demoPlans.usr_stu_3.passedCourses,
       email: 'ko.hy@ntunhs.edu.tw',
       phone: '0933-210-987',
