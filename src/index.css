@@ -256,6 +256,16 @@ html:not(.icons-ready) .material-symbols-outlined {
   100% { transform: scale(1); }
 }
 .bump-added { display: inline-block; animation: bump-added 0.5s ease-out; }
+/* 一鍵自動排課：新排進來的課依星期先後落到課表上 */
+@keyframes plan-reveal {
+  0% { opacity: 0; transform: translateY(-14px) scale(0.92); }
+  100% { opacity: 1; transform: none; }
+}
+.plan-reveal button.border-dashed { animation: plan-reveal 0.4s ease-out backwards; }
+.plan-reveal div:nth-child(3) > button.border-dashed { animation-delay: 0.08s; }
+.plan-reveal div:nth-child(4) > button.border-dashed { animation-delay: 0.16s; }
+.plan-reveal div:nth-child(5) > button.border-dashed { animation-delay: 0.24s; }
+.plan-reveal div:nth-child(6) > button.border-dashed { animation-delay: 0.32s; }
 /* 教室地圖：路線虛線流動、目標教室標記呼吸 */
 @keyframes route-dash { to { stroke-dashoffset: -18; } }
 .route-dash { animation: route-dash 0.9s linear infinite; }
@@ -268,7 +278,7 @@ html:not(.icons-ready) .material-symbols-outlined {
 .pin-pulse { animation: pin-pulse 1.6s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) {
   .flash-added, .bump-added { animation-duration: 0.01s; }
-  .route-dash, .route-dash-lg, .pin-pulse { animation: none; }
+  .route-dash, .route-dash-lg, .pin-pulse, .plan-reveal button.border-dashed { animation: none; }
 }
 
 /* 深色模式下，原本放在深藍卡片上的淺色字維持淺色 */

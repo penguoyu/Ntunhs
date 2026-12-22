@@ -20,6 +20,8 @@ import {
   UserPlus,
   Footprints,
   History,
+  Undo2,
+  WandSparkles,
 } from 'lucide-react';
 import { Course, CourseSlot, StudentProfile, WaitlistEntry } from '../types';
 import { transitionsOf } from '../lib/campus';
@@ -63,6 +65,10 @@ interface CourseSelectionProps {
   compact?: boolean;
   /** 開啟「分享課表」 */
   onShareSchedule?: () => void;
+  /** 開啟「一鍵自動排課」 */
+  onAutoSchedule?: () => void;
+  /** 剛套用自動排課時可以復原成原本的預選清單；沒有可復原的內容時不傳 */
+  onUndoAutoSchedule?: () => void;
   /** 進入頁面時預先套用的修別篩選（例如從畢業審查跳來時帶入「通識」） */
   initialCategory?: '全部' | '必修' | '選修' | '通識';
   onToggleCart: (courseId: string) => void;
@@ -379,6 +385,8 @@ export const CourseSelection: React.FC<CourseSelectionProps> = ({
   favorites,
   compact = false,
   onShareSchedule,
+  onAutoSchedule,
+  onUndoAutoSchedule,
   initialCategory = '全部',
   onToggleCart,
   onReorderCart,
@@ -1021,7 +1029,7 @@ export const CourseSelection: React.FC<CourseSelectionProps> = ({
   const planner = (
     <div className="space-y-4">
       {onShareSchedule && (
-        <div className="flex items-center justify-between -mb-1">
+        <div className="flex items-center justify-between mb-2">
           <span className="text-sm font-semibold text-on-surface">我的課表</span>
           <button
             type="button"
@@ -1032,6 +1040,18 @@ export const CourseSelection: React.FC<CourseSelectionProps> = ({
             分享課表
           </button>
         </div>
+      )}
+      {onAutoSchedule && (
+        <button
+          type="button"
+          onClick={() => {
+            setSheetOpen(false);
+            onAutoSchedule();
+          }}
+          className="w-full py-2.5 rounded-lg bg-primary text-white text-sm font-semibold flex items-center justify-center gap-1.5 hover:bg-primary-container"
+        >
+          <WandSparkles size={16} /> 一鍵自動排課
+        </button>
       )}
       <Timetable
         scheduleCourses={scheduleCourses}
@@ -1098,6 +1118,14 @@ export const CourseSelection: React.FC<CourseSelectionProps> = ({
           </span>
         </div>
 
+        {onUndoAutoSchedule && (
+          <div className="px-4 py-2 border-b border-border-subtle bg-secondary-fixed/30 flex items-center justify-between gap-2 text-xs text-on-secondary-fixed">
+            <span>已套用自動排課的結果</span>
+            <button type="button" onClick={onUndoAutoSchedule} className="font-semibold flex items-center gap-1 hover:underline">
+              <Undo2 size={13} /> 還原成原本的預選
+            </button>
+          </div>
+        )}
         {cartOnly.length === 0 ? (
           <p className="px-4 py-6 text-center text-sm text-text-muted">
             還沒有預選課程。在左側列表按「預選」加入。
