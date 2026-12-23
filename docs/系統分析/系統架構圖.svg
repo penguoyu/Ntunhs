@@ -1,139 +1,158 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1640" height="965" viewBox="0 0 1640 965" font-family="'Noto Sans CJK TC',sans-serif"><defs><marker id="a" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1a1a1a"/></marker></defs><rect width="100%" height="100%" fill="#fff"/><rect x="30" y="330" width="170" height="200" rx="8" fill="#e8eef5" stroke="#1a1a1a" stroke-width="1.4"/>
-<text x="115" y="386.3" font-size="18" font-weight="700" text-anchor="middle" fill="#1a1a1a">使用者</text>
-<text x="115" y="435.2" font-size="16" font-weight="400" text-anchor="middle" fill="#1a1a1a">學生</text>
-<text x="115" y="456.0" font-size="16" font-weight="400" text-anchor="middle" fill="#1a1a1a">課程管理者</text>
-<text x="115" y="504.6" font-size="13" font-weight="400" text-anchor="middle" fill="#444">桌機／手機瀏覽器</text>
-<rect x="250" y="60" width="820" height="640" rx="8" fill="#f7f9fc" stroke="#123F6B" stroke-width="2"/>
-<text x="660" y="96.3" font-size="18" font-weight="700" text-anchor="middle" fill="#123F6B">北護課程通　單頁式網頁應用（React 19 + TypeScript + Vite，RWD）</text>
-<rect x="270" y="120" width="780" height="160" rx="8" fill="#fff" stroke="#9fb3c8" stroke-width="1.4"/>
-<text x="300" y="147.6" font-size="16" font-weight="700" text-anchor="start" fill="#123F6B">介面層</text>
-<text x="370" y="146.6" font-size="13" font-weight="400" text-anchor="start" fill="#5B7A99">src/components</text>
-<rect x="285" y="168" width="120" height="96" rx="6" fill="#e3edf7" stroke="none" stroke-width="1.4"/>
-<text x="345.0" y="212.2" font-size="15" font-weight="700" text-anchor="middle" fill="#1a1a1a">選課工作區</text>
-<text x="345.0" y="232.2" font-size="12" font-weight="400" text-anchor="middle" fill="#333">搜尋・篩選・週課表</text>
-<rect x="412" y="168" width="120" height="96" rx="6" fill="#e3edf7" stroke="none" stroke-width="1.4"/>
-<text x="472.0" y="212.2" font-size="15" font-weight="700" text-anchor="middle" fill="#1a1a1a">課程詳情</text>
-<text x="472.0" y="232.2" font-size="12" font-weight="400" text-anchor="middle" fill="#333">歷年開課・每週進度</text>
-<rect x="539" y="168" width="120" height="96" rx="6" fill="#e3edf7" stroke="none" stroke-width="1.4"/>
-<text x="599.0" y="212.2" font-size="15" font-weight="700" text-anchor="middle" fill="#1a1a1a">畢業審查</text>
-<text x="599.0" y="232.2" font-size="12" font-weight="400" text-anchor="middle" fill="#333">學分缺額</text>
-<rect x="666" y="168" width="120" height="96" rx="6" fill="#e3edf7" stroke="none" stroke-width="1.4"/>
-<text x="726.0" y="212.2" font-size="15" font-weight="700" text-anchor="middle" fill="#1a1a1a">教室地圖</text>
-<text x="726.0" y="232.2" font-size="12" font-weight="400" text-anchor="middle" fill="#333">趕課步行路線</text>
-<rect x="793" y="168" width="120" height="96" rx="6" fill="#e3edf7" stroke="none" stroke-width="1.4"/>
-<text x="853.0" y="212.2" font-size="15" font-weight="700" text-anchor="middle" fill="#1a1a1a">管理後台</text>
-<text x="853.0" y="232.2" font-size="12" font-weight="400" text-anchor="middle" fill="#333">開課維護・匯入・帳號</text>
-<rect x="920" y="168" width="120" height="96" rx="6" fill="#e3edf7" stroke="none" stroke-width="1.4"/>
-<text x="980.0" y="212.2" font-size="15" font-weight="700" text-anchor="middle" fill="#1a1a1a">登入</text>
-<text x="980.0" y="232.2" font-size="12" font-weight="400" text-anchor="middle" fill="#333">模擬 SSO</text>
-<rect x="270" y="310" width="780" height="160" rx="8" fill="#fff" stroke="#9fb3c8" stroke-width="1.4"/>
-<text x="300" y="337.6" font-size="16" font-weight="700" text-anchor="start" fill="#123F6B">邏輯層</text>
-<text x="370" y="336.6" font-size="13" font-weight="400" text-anchor="start" fill="#5B7A99">src/lib</text>
-<rect x="285" y="358" width="120" height="96" rx="6" fill="#e3edf7" stroke="none" stroke-width="1.4"/>
-<text x="345.0" y="402.2" font-size="15" font-weight="700" text-anchor="middle" fill="#1a1a1a">schedule.ts</text>
-<text x="345.0" y="422.2" font-size="12" font-weight="400" text-anchor="middle" fill="#333">衝堂・先修・分發</text>
-<rect x="412" y="358" width="120" height="96" rx="6" fill="#e3edf7" stroke="none" stroke-width="1.4"/>
-<text x="472.0" y="402.2" font-size="15" font-weight="700" text-anchor="middle" fill="#1a1a1a">waitlist.ts</text>
-<text x="472.0" y="422.2" font-size="12" font-weight="400" text-anchor="middle" fill="#333">候補遞補</text>
-<rect x="539" y="358" width="120" height="96" rx="6" fill="#e3edf7" stroke="none" stroke-width="1.4"/>
-<text x="599.0" y="402.2" font-size="15" font-weight="700" text-anchor="middle" fill="#1a1a1a">audit.ts</text>
-<text x="599.0" y="422.2" font-size="12" font-weight="400" text-anchor="middle" fill="#333">畢業審查</text>
-<rect x="666" y="358" width="120" height="96" rx="6" fill="#e3edf7" stroke="none" stroke-width="1.4"/>
-<text x="726.0" y="402.2" font-size="15" font-weight="700" text-anchor="middle" fill="#1a1a1a">campus.ts</text>
-<text x="726.0" y="422.2" font-size="12" font-weight="400" text-anchor="middle" fill="#333">教室與路線</text>
-<rect x="793" y="358" width="120" height="96" rx="6" fill="#e3edf7" stroke="none" stroke-width="1.4"/>
-<text x="853.0" y="402.2" font-size="15" font-weight="700" text-anchor="middle" fill="#1a1a1a">courseCsv.ts</text>
-<text x="853.0" y="422.2" font-size="12" font-weight="400" text-anchor="middle" fill="#333">匯入匯出</text>
-<rect x="920" y="358" width="120" height="96" rx="6" fill="#e3edf7" stroke="none" stroke-width="1.4"/>
-<text x="980.0" y="402.2" font-size="15" font-weight="700" text-anchor="middle" fill="#1a1a1a">mockOAuth.ts</text>
-<text x="980.0" y="422.2" font-size="12" font-weight="400" text-anchor="middle" fill="#333">OAuth+PKCE+JWT</text>
-<rect x="270" y="500" width="780" height="160" rx="8" fill="#fff" stroke="#9fb3c8" stroke-width="1.4"/>
-<text x="300" y="527.6" font-size="16" font-weight="700" text-anchor="start" fill="#123F6B">資料層</text>
-<text x="370" y="526.5" font-size="13" font-weight="400" text-anchor="start" fill="#5B7A99">src/data・src/lib/storage.ts</text>
-<rect x="285" y="548" width="120" height="96" rx="6" fill="#e6f2ef" stroke="none" stroke-width="1.4"/>
-<text x="345.0" y="592.2" font-size="15" font-weight="700" text-anchor="middle" fill="#1a1a1a">115-1 開課</text>
-<text x="345.0" y="612.2" font-size="12" font-weight="400" text-anchor="middle" fill="#333">771 門（JSON）</text>
-<rect x="412" y="548" width="120" height="96" rx="6" fill="#e6f2ef" stroke="none" stroke-width="1.4"/>
-<text x="472.0" y="592.2" font-size="15" font-weight="700" text-anchor="middle" fill="#1a1a1a">110～114 歷年</text>
-<text x="472.0" y="612.2" font-size="12" font-weight="400" text-anchor="middle" fill="#333">開課紀錄（JSON）</text>
-<rect x="539" y="548" width="120" height="96" rx="6" fill="#e6f2ef" stroke="none" stroke-width="1.4"/>
-<text x="599.0" y="592.2" font-size="15" font-weight="700" text-anchor="middle" fill="#1a1a1a">畢業門檻</text>
-<text x="599.0" y="612.2" font-size="12" font-weight="400" text-anchor="middle" fill="#333">示範帳號</text>
-<rect x="666" y="548" width="120" height="96" rx="6" fill="#e6f2ef" stroke="none" stroke-width="1.4"/>
-<text x="726.0" y="592.2" font-size="15" font-weight="700" text-anchor="middle" fill="#1a1a1a">localStorage</text>
-<text x="726.0" y="612.2" font-size="12" font-weight="400" text-anchor="middle" fill="#333">課表・志願・候補</text>
-<rect x="793" y="548" width="120" height="96" rx="6" fill="#e6f2ef" stroke="none" stroke-width="1.4"/>
-<text x="853.0" y="592.2" font-size="15" font-weight="700" text-anchor="middle" fill="#1a1a1a">localStorage</text>
-<text x="853.0" y="612.2" font-size="12" font-weight="400" text-anchor="middle" fill="#333">通知・搜尋紀錄</text>
-<rect x="920" y="548" width="120" height="96" rx="6" fill="#e6f2ef" stroke="none" stroke-width="1.4"/>
-<text x="980.0" y="592.2" font-size="15" font-weight="700" text-anchor="middle" fill="#1a1a1a">localStorage</text>
-<text x="980.0" y="612.2" font-size="12" font-weight="400" text-anchor="middle" fill="#333">帳號（PBKDF2）</text>
-<path d="M660,280 L660,310" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#a)"/>
-<path d="M660,470 L660,500" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#a)"/>
-<text x="700" y="301.6" font-size="13" font-weight="400" text-anchor="start" fill="#444">呼叫</text>
-<text x="700" y="491.6" font-size="13" font-weight="400" text-anchor="start" fill="#444">讀寫</text>
-<path d="M200,430 L250,430" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-start="url(#a)" marker-end="url(#a)"/>
-<text x="225" y="419.2" font-size="12" font-weight="400" text-anchor="middle" fill="#444">HTTPS</text>
-<rect x="1110" y="60" width="200" height="640" rx="8" fill="#fff" stroke="#5B7A99" stroke-width="1.4" stroke-dasharray="7 5"/>
-<text x="1210" y="94.9" font-size="17" font-weight="700" text-anchor="middle" fill="#5B7A99">REST API 閘道</text>
-<text x="1210" y="117.0" font-size="17" font-weight="700" text-anchor="middle" fill="#5B7A99">（規劃）</text>
-<text x="1210" y="167.6" font-size="14" font-weight="400" text-anchor="middle" fill="#333">/api/v1</text>
-<text x="1210" y="185.8" font-size="14" font-weight="400" text-anchor="middle" fill="#333">共 24 支端點</text>
-<text x="1210" y="204.0" font-size="14" font-weight="400" text-anchor="middle" fill="#333">JWT 驗證</text>
-<text x="1210" y="222.2" font-size="14" font-weight="400" text-anchor="middle" fill="#333">見 API 規格書</text>
-<text x="1210" y="547.6" font-size="13" font-weight="400" text-anchor="middle" fill="#666">原型中由</text>
-<text x="1210" y="564.5" font-size="13" font-weight="400" text-anchor="middle" fill="#666">邏輯層在瀏覽器</text>
-<text x="1210" y="581.4" font-size="13" font-weight="400" text-anchor="middle" fill="#666">直接執行</text>
-<path d="M1070,380 L1110,380" fill="none" stroke="#1a1a1a" stroke-width="1.5" stroke-dasharray="6 4" marker-start="url(#a)" marker-end="url(#a)"/>
-<rect x="1360" y="70" width="250" height="100" rx="8" fill="#e8eef5" stroke="#1a1a1a" stroke-width="1.4"/>
-<text x="1485" y="103.6" font-size="16" font-weight="700" text-anchor="middle" fill="#1a1a1a">校園 SSO</text>
-<text x="1485" y="128.6" font-size="13" font-weight="400" text-anchor="middle" fill="#1a1a1a">OAuth 2.0／JWT</text>
-<text x="1485" y="152.2" font-size="12" font-weight="400" text-anchor="middle" fill="#0F7B6C">原型：模擬授權伺服器</text>
-<path d="M1310,120 L1360,120" fill="none" stroke="#1a1a1a" stroke-width="1.5" stroke-dasharray="6 4" marker-start="url(#a)" marker-end="url(#a)"/>
-<rect x="1360" y="205" width="250" height="100" rx="8" fill="#e8eef5" stroke="#1a1a1a" stroke-width="1.4"/>
-<text x="1485" y="238.6" font-size="16" font-weight="700" text-anchor="middle" fill="#1a1a1a">e-Portfolio</text>
-<text x="1485" y="263.6" font-size="13" font-weight="400" text-anchor="middle" fill="#1a1a1a">修課紀錄・畢業門檻</text>
-<text x="1485" y="287.2" font-size="12" font-weight="400" text-anchor="middle" fill="#0F7B6C">原型：示範資料</text>
-<path d="M1310,255 L1360,255" fill="none" stroke="#1a1a1a" stroke-width="1.5" stroke-dasharray="6 4" marker-start="url(#a)" marker-end="url(#a)"/>
-<rect x="1360" y="340" width="250" height="100" rx="8" fill="#e8eef5" stroke="#1a1a1a" stroke-width="1.4"/>
-<text x="1485" y="373.6" font-size="16" font-weight="700" text-anchor="middle" fill="#1a1a1a">校方選課系統</text>
-<text x="1485" y="398.6" font-size="13" font-weight="400" text-anchor="middle" fill="#1a1a1a">名額・志願分發</text>
-<text x="1485" y="422.2" font-size="12" font-weight="400" text-anchor="middle" fill="#0F7B6C">原型：模擬抽籤分發</text>
-<path d="M1310,390 L1360,390" fill="none" stroke="#1a1a1a" stroke-width="1.5" stroke-dasharray="6 4" marker-start="url(#a)" marker-end="url(#a)"/>
-<rect x="1360" y="475" width="250" height="100" rx="8" fill="#e8eef5" stroke="#1a1a1a" stroke-width="1.4"/>
-<text x="1485" y="508.6" font-size="16" font-weight="700" text-anchor="middle" fill="#1a1a1a">校園 GIS</text>
-<text x="1485" y="533.5" font-size="13" font-weight="400" text-anchor="middle" fill="#1a1a1a">教室座標・步道</text>
-<text x="1485" y="557.2" font-size="12" font-weight="400" text-anchor="middle" fill="#0F7B6C">原型：依校本部地圖自製</text>
-<path d="M1310,525 L1360,525" fill="none" stroke="#1a1a1a" stroke-width="1.5" stroke-dasharray="6 4" marker-start="url(#a)" marker-end="url(#a)"/>
-<rect x="1360" y="610" width="250" height="100" rx="8" fill="#e8eef5" stroke="#1a1a1a" stroke-width="1.4"/>
-<text x="1485" y="643.6" font-size="16" font-weight="700" text-anchor="middle" fill="#1a1a1a">Google 地圖</text>
-<text x="1485" y="668.5" font-size="13" font-weight="400" text-anchor="middle" fill="#1a1a1a">城區部導航</text>
-<text x="1485" y="692.2" font-size="12" font-weight="400" text-anchor="middle" fill="#0F7B6C">外部連結（不用金鑰）</text>
-<path d="M1310,660 L1360,660" fill="none" stroke="#1a1a1a" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#a)"/>
-<rect x="250" y="740" width="1360" height="170" rx="8" fill="#fff" stroke="#0F7B6C" stroke-width="1.8"/>
-<text x="280" y="770.6" font-size="16" font-weight="700" text-anchor="start" fill="#0F7B6C">開發、資安檢測與部署</text>
-<rect x="285" y="795" width="215" height="90" rx="6" fill="#e6f2ef" stroke="none" stroke-width="1.4"/>
-<text x="392.5" y="836.2" font-size="15" font-weight="700" text-anchor="middle" fill="#1a1a1a">GitHub 儲存庫</text>
-<text x="392.5" y="856.2" font-size="12" font-weight="400" text-anchor="middle" fill="#333">main 分支</text>
-<rect x="550" y="795" width="215" height="90" rx="6" fill="#e6f2ef" stroke="none" stroke-width="1.4"/>
-<text x="657.5" y="836.2" font-size="15" font-weight="700" text-anchor="middle" fill="#1a1a1a">GitHub Actions</text>
-<text x="657.5" y="856.2" font-size="12" font-weight="400" text-anchor="middle" fill="#333">型別檢查與打包</text>
-<path d="M500,840 L550,840" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#a)"/>
-<rect x="815" y="795" width="215" height="90" rx="6" fill="#e6f2ef" stroke="none" stroke-width="1.4"/>
-<text x="922.5" y="836.2" font-size="15" font-weight="700" text-anchor="middle" fill="#1a1a1a">SAST 掃描</text>
-<text x="922.5" y="856.2" font-size="12" font-weight="400" text-anchor="middle" fill="#333">CodeQL・npm audit・gitleaks</text>
-<path d="M765,840 L815,840" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#a)"/>
-<rect x="1080" y="795" width="215" height="90" rx="6" fill="#e6f2ef" stroke="none" stroke-width="1.4"/>
-<text x="1187.5" y="836.2" font-size="15" font-weight="700" text-anchor="middle" fill="#1a1a1a">中風險以上</text>
-<text x="1187.5" y="856.2" font-size="12" font-weight="400" text-anchor="middle" fill="#333">掃描失敗即擋下</text>
-<path d="M1030,840 L1080,840" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#a)"/>
-<rect x="1345" y="795" width="215" height="90" rx="6" fill="#e6f2ef" stroke="none" stroke-width="1.4"/>
-<text x="1452.5" y="836.2" font-size="15" font-weight="700" text-anchor="middle" fill="#1a1a1a">GitHub Pages</text>
-<text x="1452.5" y="856.2" font-size="12" font-weight="400" text-anchor="middle" fill="#333">HTTPS 靜態網站</text>
-<path d="M1295,840 L1345,840" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#a)"/>
-<path d="M1452,885 L1452,925 L115,925 L115,530" fill="none" stroke="#0F7B6C" stroke-width="1.5" marker-end="url(#a)"/>
-<text x="800" y="947.5" font-size="13" font-weight="400" text-anchor="middle" fill="#0F7B6C">使用者經由 HTTPS 開啟 penguoyu.github.io/Ntunhs</text>
-<line x1="1110" y1="728" x2="1150" y2="728" stroke="#1a1a1a" stroke-width="1.5"/>
-<text x="1158" y="732.2" font-size="12" font-weight="400" text-anchor="start" fill="#1a1a1a">已實作</text>
-<line x1="1220" y1="728" x2="1260" y2="728" stroke="#1a1a1a" stroke-width="1.5" stroke-dasharray="6 4"/>
-<text x="1268" y="732.2" font-size="12" font-weight="400" text-anchor="start" fill="#1a1a1a">規劃／原型以模擬代替</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="916" viewBox="0 0 1500 916" font-family="'Noto Sans CJK TC','Noto Sans TC',sans-serif"><defs><marker id="a" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1a1a1a"/></marker></defs><rect width="100%" height="100%" fill="#fff"/><rect x="20" y="210" width="130" height="190" rx="8" fill="#e8eef5" stroke="#1a1a1a" stroke-width="1.5"/>
+<text x="85" y="252.7" font-size="19" font-weight="700" text-anchor="middle" fill="#1a1a1a">使用者</text>
+<text x="85" y="299.7" font-size="17" font-weight="400" text-anchor="middle" fill="#1a1a1a">學生</text>
+<text x="85" y="322.2" font-size="17" font-weight="400" text-anchor="middle" fill="#1a1a1a">課程管理者</text>
+<text x="85" y="361.7" font-size="14" font-weight="400" text-anchor="middle" fill="#333">電腦或手機的</text>
+<text x="85" y="380.1" font-size="14" font-weight="400" text-anchor="middle" fill="#333">瀏覽器</text>
+<rect x="200" y="20" width="740" height="612" rx="8" fill="#f7f9fc" stroke="#123F6B" stroke-width="2.2"/>
+<text x="570.0" y="50.3" font-size="18" font-weight="700" text-anchor="middle" fill="#123F6B">北護課程通：單頁式網頁應用（React 19、TypeScript、Vite、響應式）</text>
+<rect x="214" y="66" width="712" height="190" rx="8" fill="#fff" stroke="#8ba3bc" stroke-width="1.5"/>
+<text x="230" y="92.0" font-size="17" font-weight="700" text-anchor="start" fill="#123F6B">介面層</text>
+<text x="292" y="90.9" font-size="14" font-weight="400" text-anchor="start" fill="#4F6B87">src/App.tsx、src/components</text>
+<rect x="226" y="104" width="166" height="64" rx="6" fill="#e3edf7" stroke="none" stroke-width="1.3"/>
+<text x="309.0" y="129.9" font-size="17" font-weight="700" text-anchor="middle" fill="#1a1a1a">選課工作區</text>
+<text x="309.0" y="153.9" font-size="14" font-weight="400" text-anchor="middle" fill="#2b2b2b">搜尋・篩選・週課表</text>
+<rect x="399" y="104" width="166" height="64" rx="6" fill="#e3edf7" stroke="none" stroke-width="1.3"/>
+<text x="482.0" y="129.9" font-size="17" font-weight="700" text-anchor="middle" fill="#1a1a1a">自動排課</text>
+<text x="482.0" y="153.9" font-size="14" font-weight="400" text-anchor="middle" fill="#2b2b2b">三種不衝堂方案</text>
+<rect x="572" y="104" width="166" height="64" rx="6" fill="#e3edf7" stroke="none" stroke-width="1.3"/>
+<text x="655.0" y="129.9" font-size="17" font-weight="700" text-anchor="middle" fill="#1a1a1a">課程詳情</text>
+<text x="655.0" y="153.9" font-size="14" font-weight="400" text-anchor="middle" fill="#2b2b2b">歷年開課・每週進度</text>
+<rect x="745" y="104" width="166" height="64" rx="6" fill="#e3edf7" stroke="none" stroke-width="1.3"/>
+<text x="828.0" y="129.9" font-size="17" font-weight="700" text-anchor="middle" fill="#1a1a1a">畢業審查</text>
+<text x="828.0" y="153.9" font-size="14" font-weight="400" text-anchor="middle" fill="#2b2b2b">學分缺額</text>
+<rect x="226" y="176" width="166" height="64" rx="6" fill="#e3edf7" stroke="none" stroke-width="1.3"/>
+<text x="309.0" y="201.9" font-size="17" font-weight="700" text-anchor="middle" fill="#1a1a1a">教室地圖</text>
+<text x="309.0" y="225.9" font-size="14" font-weight="400" text-anchor="middle" fill="#2b2b2b">趕課步行路線</text>
+<rect x="399" y="176" width="166" height="64" rx="6" fill="#e3edf7" stroke="none" stroke-width="1.3"/>
+<text x="482.0" y="201.9" font-size="17" font-weight="700" text-anchor="middle" fill="#1a1a1a">候補與通知</text>
+<text x="482.0" y="225.9" font-size="14" font-weight="400" text-anchor="middle" fill="#2b2b2b">額滿登記・遞補結果</text>
+<rect x="572" y="176" width="166" height="64" rx="6" fill="#e3edf7" stroke="none" stroke-width="1.3"/>
+<text x="655.0" y="201.9" font-size="17" font-weight="700" text-anchor="middle" fill="#1a1a1a">登入與帳號</text>
+<text x="655.0" y="225.9" font-size="14" font-weight="400" text-anchor="middle" fill="#2b2b2b">SSO・密碼・分享課表</text>
+<rect x="745" y="176" width="166" height="64" rx="6" fill="#e3edf7" stroke="none" stroke-width="1.3"/>
+<text x="828.0" y="201.9" font-size="17" font-weight="700" text-anchor="middle" fill="#1a1a1a">管理後台</text>
+<text x="828.0" y="225.9" font-size="14" font-weight="400" text-anchor="middle" fill="#2b2b2b">開課・匯入・帳號・監控</text>
+<rect x="214" y="276" width="712" height="190" rx="8" fill="#fff" stroke="#8ba3bc" stroke-width="1.5"/>
+<text x="230" y="301.9" font-size="17" font-weight="700" text-anchor="start" fill="#123F6B">邏輯層</text>
+<text x="292" y="300.9" font-size="14" font-weight="400" text-anchor="start" fill="#4F6B87">src/lib（不依賴 React，可單元測試）</text>
+<rect x="226" y="314" width="166" height="64" rx="6" fill="#e3edf7" stroke="none" stroke-width="1.3"/>
+<text x="309.0" y="339.9" font-size="17" font-weight="700" text-anchor="middle" fill="#1a1a1a">schedule.ts</text>
+<text x="309.0" y="363.9" font-size="14" font-weight="400" text-anchor="middle" fill="#2b2b2b">衝堂・先修・分發</text>
+<rect x="399" y="314" width="166" height="64" rx="6" fill="#e3edf7" stroke="none" stroke-width="1.3"/>
+<text x="482.0" y="339.9" font-size="17" font-weight="700" text-anchor="middle" fill="#1a1a1a">autoSchedule.ts</text>
+<text x="482.0" y="363.9" font-size="14" font-weight="400" text-anchor="middle" fill="#2b2b2b">自動排課</text>
+<rect x="572" y="314" width="166" height="64" rx="6" fill="#e3edf7" stroke="none" stroke-width="1.3"/>
+<text x="655.0" y="339.9" font-size="17" font-weight="700" text-anchor="middle" fill="#1a1a1a">courseSearch.ts</text>
+<text x="655.0" y="363.9" font-size="14" font-weight="400" text-anchor="middle" fill="#2b2b2b">關鍵字搜尋</text>
+<rect x="745" y="314" width="166" height="64" rx="6" fill="#e3edf7" stroke="none" stroke-width="1.3"/>
+<text x="828.0" y="339.9" font-size="17" font-weight="700" text-anchor="middle" fill="#1a1a1a">audit.ts</text>
+<text x="828.0" y="363.9" font-size="14" font-weight="400" text-anchor="middle" fill="#2b2b2b">畢業審查</text>
+<rect x="226" y="386" width="166" height="64" rx="6" fill="#e3edf7" stroke="none" stroke-width="1.3"/>
+<text x="309.0" y="411.9" font-size="17" font-weight="700" text-anchor="middle" fill="#1a1a1a">campus.ts</text>
+<text x="309.0" y="435.9" font-size="14" font-weight="400" text-anchor="middle" fill="#2b2b2b">教室與路線</text>
+<rect x="399" y="386" width="166" height="64" rx="6" fill="#e3edf7" stroke="none" stroke-width="1.3"/>
+<text x="482.0" y="411.9" font-size="17" font-weight="700" text-anchor="middle" fill="#1a1a1a">waitlist.ts</text>
+<text x="482.0" y="435.9" font-size="14" font-weight="400" text-anchor="middle" fill="#2b2b2b">候補遞補</text>
+<rect x="572" y="386" width="166" height="64" rx="6" fill="#e3edf7" stroke="none" stroke-width="1.3"/>
+<text x="655.0" y="411.9" font-size="17" font-weight="700" text-anchor="middle" fill="#1a1a1a">mockOAuth.ts</text>
+<text x="655.0" y="435.9" font-size="14" font-weight="400" text-anchor="middle" fill="#2b2b2b">OAuth・PKCE・JWT</text>
+<rect x="745" y="386" width="166" height="64" rx="6" fill="#e3edf7" stroke="none" stroke-width="1.3"/>
+<text x="828.0" y="411.9" font-size="17" font-weight="700" text-anchor="middle" fill="#1a1a1a">courseImport.ts</text>
+<text x="828.0" y="435.9" font-size="14" font-weight="400" text-anchor="middle" fill="#2b2b2b">匯入檢查</text>
+<rect x="214" y="486" width="712" height="118" rx="8" fill="#fff" stroke="#8ba3bc" stroke-width="1.5"/>
+<text x="230" y="511.9" font-size="17" font-weight="700" text-anchor="start" fill="#123F6B">資料層</text>
+<text x="292" y="510.9" font-size="14" font-weight="400" text-anchor="start" fill="#4F6B87">src/data、src/lib/storage.ts</text>
+<rect x="226" y="524" width="166" height="64" rx="6" fill="#e0f0ec" stroke="none" stroke-width="1.3"/>
+<text x="309.0" y="550.0" font-size="17" font-weight="700" text-anchor="middle" fill="#1a1a1a">115-1 開課</text>
+<text x="309.0" y="573.9" font-size="14" font-weight="400" text-anchor="middle" fill="#2b2b2b">771 門（JSON）</text>
+<rect x="399" y="524" width="166" height="64" rx="6" fill="#e0f0ec" stroke="none" stroke-width="1.3"/>
+<text x="482.0" y="550.0" font-size="17" font-weight="700" text-anchor="middle" fill="#1a1a1a">110～114 歷年</text>
+<text x="482.0" y="573.9" font-size="14" font-weight="400" text-anchor="middle" fill="#2b2b2b">開課紀錄（JSON）</text>
+<rect x="572" y="524" width="166" height="64" rx="6" fill="#e0f0ec" stroke="none" stroke-width="1.3"/>
+<text x="655.0" y="550.0" font-size="17" font-weight="700" text-anchor="middle" fill="#1a1a1a">學籍與門檻</text>
+<text x="655.0" y="573.9" font-size="14" font-weight="400" text-anchor="middle" fill="#2b2b2b">示範學生・學程</text>
+<rect x="745" y="524" width="166" height="64" rx="6" fill="#e0f0ec" stroke="none" stroke-width="1.3"/>
+<text x="828.0" y="550.0" font-size="17" font-weight="700" text-anchor="middle" fill="#1a1a1a">localStorage</text>
+<text x="828.0" y="573.9" font-size="14" font-weight="400" text-anchor="middle" fill="#2b2b2b">帳號・課表・候補・搜尋</text>
+<path d="M570.0,256 L570.0,276" fill="none" stroke="#1a1a1a" stroke-width="1.7" marker-end="url(#a)"/>
+<text x="582.0" y="270.7" font-size="13.5" font-weight="400" text-anchor="start" fill="#333">呼叫</text>
+<path d="M570.0,466 L570.0,486" fill="none" stroke="#1a1a1a" stroke-width="1.7" marker-end="url(#a)"/>
+<text x="582.0" y="480.7" font-size="13.5" font-weight="400" text-anchor="start" fill="#333">讀寫</text>
+<path d="M150,305 L200,305" fill="none" stroke="#1a1a1a" stroke-width="1.7" marker-start="url(#a)" marker-end="url(#a)"/>
+<text x="175" y="294.6" font-size="13" font-weight="400" text-anchor="middle" fill="#333">HTTPS</text>
+<rect x="990" y="20" width="210" height="528" rx="8" fill="#fff" stroke="#4F6B87" stroke-width="1.8" stroke-dasharray="7 5"/>
+<text x="1095.0" y="52.3" font-size="18" font-weight="700" text-anchor="middle" fill="#4F6B87">後端（規劃）</text>
+<rect x="1006" y="74" width="178" height="74" rx="6" fill="#fff" stroke="#4F6B87" stroke-width="1.3" stroke-dasharray="7 5"/>
+<text x="1095.0" y="105.0" font-size="17" font-weight="700" text-anchor="middle" fill="#1a1a1a">REST API</text>
+<text x="1095.0" y="128.9" font-size="14" font-weight="400" text-anchor="middle" fill="#2b2b2b">43 支・JWT 驗證</text>
+<rect x="1006" y="166" width="178" height="74" rx="6" fill="#fff" stroke="#4F6B87" stroke-width="1.3" stroke-dasharray="7 5"/>
+<text x="1095.0" y="196.9" font-size="17" font-weight="700" text-anchor="middle" fill="#1a1a1a">SSE 推播</text>
+<text x="1095.0" y="220.9" font-size="14" font-weight="400" text-anchor="middle" fill="#2b2b2b">名額・候補順位</text>
+<rect x="1006" y="258" width="178" height="74" rx="6" fill="#fff" stroke="#4F6B87" stroke-width="1.3" stroke-dasharray="7 5"/>
+<text x="1095.0" y="288.9" font-size="17" font-weight="700" text-anchor="middle" fill="#1a1a1a">Redis 快取</text>
+<text x="1095.0" y="312.9" font-size="14" font-weight="400" text-anchor="middle" fill="#2b2b2b">熱門課程・剩餘名額</text>
+<rect x="1006" y="350" width="178" height="74" rx="6" fill="#fff" stroke="#4F6B87" stroke-width="1.3" stroke-dasharray="7 5"/>
+<text x="1095.0" y="380.9" font-size="17" font-weight="700" text-anchor="middle" fill="#1a1a1a">關聯式資料庫</text>
+<text x="1095.0" y="404.9" font-size="14" font-weight="400" text-anchor="middle" fill="#2b2b2b">ERD 18 個實體</text>
+<text x="1095.0" y="480.4" font-size="14" font-weight="400" text-anchor="middle" fill="#444">原型沒有後端，</text>
+<text x="1095.0" y="498.9" font-size="14" font-weight="400" text-anchor="middle" fill="#444">由邏輯層在瀏覽器</text>
+<text x="1095.0" y="517.4" font-size="14" font-weight="400" text-anchor="middle" fill="#444">直接執行</text>
+<path d="M940,300 L990,300" fill="none" stroke="#1a1a1a" stroke-width="1.7" stroke-dasharray="6 4" marker-start="url(#a)" marker-end="url(#a)"/>
+<rect x="1250" y="20" width="230" height="126" rx="8" fill="#e8eef5" stroke="#1a1a1a" stroke-width="1.5"/>
+<text x="1365.0" y="54.3" font-size="18" font-weight="700" text-anchor="middle" fill="#1a1a1a">校園 SSO</text>
+<text x="1365.0" y="87.2" font-size="15" font-weight="400" text-anchor="middle" fill="#1a1a1a">OAuth 2.0 登入</text>
+<text x="1365.0" y="118.9" font-size="14" font-weight="400" text-anchor="middle" fill="#0B6B5D">原型：模擬授權伺服器</text>
+<path d="M1200,83 L1250,83" fill="none" stroke="#1a1a1a" stroke-width="1.7" stroke-dasharray="6 4" marker-start="url(#a)" marker-end="url(#a)"/>
+<rect x="1250" y="154" width="230" height="126" rx="8" fill="#e8eef5" stroke="#1a1a1a" stroke-width="1.5"/>
+<text x="1365.0" y="188.3" font-size="18" font-weight="700" text-anchor="middle" fill="#1a1a1a">e-Portfolio</text>
+<text x="1365.0" y="221.2" font-size="15" font-weight="400" text-anchor="middle" fill="#1a1a1a">修課紀錄・畢業門檻</text>
+<text x="1365.0" y="252.9" font-size="14" font-weight="400" text-anchor="middle" fill="#0B6B5D">原型：示範資料</text>
+<path d="M1200,217 L1250,217" fill="none" stroke="#1a1a1a" stroke-width="1.7" stroke-dasharray="6 4" marker-start="url(#a)" marker-end="url(#a)"/>
+<rect x="1250" y="288" width="230" height="126" rx="8" fill="#e8eef5" stroke="#1a1a1a" stroke-width="1.5"/>
+<text x="1365.0" y="322.3" font-size="18" font-weight="700" text-anchor="middle" fill="#1a1a1a">校方選課系統</text>
+<text x="1365.0" y="355.2" font-size="15" font-weight="400" text-anchor="middle" fill="#1a1a1a">名額・志願分發</text>
+<text x="1365.0" y="386.9" font-size="14" font-weight="400" text-anchor="middle" fill="#0B6B5D">原型：模擬抽籤分發</text>
+<path d="M1200,351 L1250,351" fill="none" stroke="#1a1a1a" stroke-width="1.7" stroke-dasharray="6 4" marker-start="url(#a)" marker-end="url(#a)"/>
+<rect x="1250" y="422" width="230" height="126" rx="8" fill="#e8eef5" stroke="#1a1a1a" stroke-width="1.5"/>
+<text x="1365.0" y="456.3" font-size="18" font-weight="700" text-anchor="middle" fill="#1a1a1a">校園 GIS</text>
+<text x="1365.0" y="489.2" font-size="15" font-weight="400" text-anchor="middle" fill="#1a1a1a">教室座標・步道</text>
+<text x="1365.0" y="520.9" font-size="14" font-weight="400" text-anchor="middle" fill="#0B6B5D">原型：依校本部地圖自製</text>
+<path d="M1200,485 L1250,485" fill="none" stroke="#1a1a1a" stroke-width="1.7" stroke-dasharray="6 4" marker-start="url(#a)" marker-end="url(#a)"/>
+<rect x="1250" y="566" width="230" height="66" rx="8" fill="#e8eef5" stroke="#1a1a1a" stroke-width="1.5"/>
+<text x="1365.0" y="592.0" font-size="17" font-weight="700" text-anchor="middle" fill="#1a1a1a">Google 地圖</text>
+<text x="1365.0" y="615.9" font-size="14" font-weight="400" text-anchor="middle" fill="#1a1a1a">城區部導航（開新分頁）</text>
+<path d="M940,599 L1250,599" fill="none" stroke="#1a1a1a" stroke-width="1.7" marker-end="url(#a)"/>
+<text x="1095.0" y="589.7" font-size="13.5" font-weight="400" text-anchor="middle" fill="#333">外部連結</text>
+<rect x="200" y="672" width="1280" height="176" rx="8" fill="#fff" stroke="#0B6B5D" stroke-width="2"/>
+<text x="216" y="700.0" font-size="17" font-weight="700" text-anchor="start" fill="#0B6B5D">持續整合與部署（GitHub Actions）</text>
+<rect x="216" y="734" width="146" height="92" rx="6" fill="#e0f0ec" stroke="none" stroke-width="1.3"/>
+<text x="289.0" y="774.0" font-size="17" font-weight="700" text-anchor="middle" fill="#1a1a1a">GitHub 儲存庫</text>
+<text x="289.0" y="797.9" font-size="14" font-weight="400" text-anchor="middle" fill="#2b2b2b">main 分支</text>
+<rect x="406" y="720" width="640" height="120" rx="8" fill="none" stroke="#0B6B5D" stroke-width="1.5" stroke-dasharray="7 5"/>
+<rect x="418" y="734" width="200" height="92" rx="6" fill="#e0f0ec" stroke="none" stroke-width="1.5"/>
+<text x="518" y="772.0" font-size="17" font-weight="700" text-anchor="middle" fill="#1a1a1a">品質檢查</text>
+<text x="518" y="798.9" font-size="14" font-weight="400" text-anchor="middle" fill="#2b2b2b">型別・lint・單元測試</text>
+<rect x="626" y="734" width="200" height="92" rx="6" fill="#e0f0ec" stroke="none" stroke-width="1.5"/>
+<text x="726" y="762.0" font-size="17" font-weight="700" text-anchor="middle" fill="#1a1a1a">原始碼與套件掃描</text>
+<text x="726" y="789.7" font-size="14" font-weight="400" text-anchor="middle" fill="#2b2b2b">CodeQL・Semgrep</text>
+<text x="726" y="808.1" font-size="14" font-weight="400" text-anchor="middle" fill="#2b2b2b">npm audit・gitleaks</text>
+<rect x="834" y="734" width="200" height="92" rx="6" fill="#e0f0ec" stroke="none" stroke-width="1.5"/>
+<text x="934" y="762.0" font-size="17" font-weight="700" text-anchor="middle" fill="#1a1a1a">網站掃描</text>
+<text x="934" y="789.7" font-size="14" font-weight="400" text-anchor="middle" fill="#2b2b2b">OWASP ZAP</text>
+<text x="934" y="808.1" font-size="14" font-weight="400" text-anchor="middle" fill="#2b2b2b">掃描 localhost</text>
+<rect x="1090" y="734" width="160" height="92" rx="6" fill="#e0f0ec" stroke="none" stroke-width="1.3"/>
+<text x="1170.0" y="774.0" font-size="17" font-weight="700" text-anchor="middle" fill="#1a1a1a">全部通過才部署</text>
+<text x="1170.0" y="797.9" font-size="14" font-weight="400" text-anchor="middle" fill="#2b2b2b">有中風險以上就停</text>
+<rect x="1294" y="734" width="170" height="92" rx="6" fill="#e0f0ec" stroke="none" stroke-width="1.3"/>
+<text x="1379.0" y="774.0" font-size="17" font-weight="700" text-anchor="middle" fill="#1a1a1a">GitHub Pages</text>
+<text x="1379.0" y="797.9" font-size="14" font-weight="400" text-anchor="middle" fill="#2b2b2b">HTTPS 靜態網站</text>
+<path d="M362,780.0 L406,780.0" fill="none" stroke="#1a1a1a" stroke-width="1.7" marker-end="url(#a)"/>
+<path d="M1046,780.0 L1090,780.0" fill="none" stroke="#1a1a1a" stroke-width="1.7" marker-end="url(#a)"/>
+<path d="M1250,780.0 L1294,780.0" fill="none" stroke="#1a1a1a" stroke-width="1.7" marker-end="url(#a)"/>
+<path d="M1354,826 L1354,880 L85,880 L85,400" fill="none" stroke="#0B6B5D" stroke-width="1.7" marker-end="url(#a)"/>
+<text x="719.5" y="903.2" font-size="15" font-weight="400" text-anchor="middle" fill="#0B6B5D">使用者開啟 penguoyu.github.io/Ntunhs</text>
+<line x1="1050" y1="652" x2="1092" y2="652" stroke="#1a1a1a" stroke-width="1.7"/>
+<text x="1100" y="656.9" font-size="14" font-weight="400" text-anchor="start" fill="#1a1a1a">已實作</text>
+<line x1="1170" y1="652" x2="1212" y2="652" stroke="#1a1a1a" stroke-width="1.7" stroke-dasharray="6 4"/>
+<text x="1220" y="656.9" font-size="14" font-weight="400" text-anchor="start" fill="#1a1a1a">規劃中，原型以模擬代替</text></svg>
