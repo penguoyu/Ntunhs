@@ -33,7 +33,7 @@ semgrep scan --metrics=off --config <規則資料夾> --exclude node_modules --e
 # 網站弱點：先用 Docker 映像相同的設定在本機啟動，再掃 localhost
 npm run build && npx serve@14.2.8 -s dist -l 3000 -c ../serve.json
 mkdir -p zap-report   # 報告資料夾要先建立，ZAP 不會自動建
-zap.sh -cmd -autorun scripts/zap-plan.yaml
+zap.sh -cmd -config rules.domxss.browserid=chrome-headless -autorun scripts/zap-plan.yaml   # DOM XSS 規則需要瀏覽器
 
 # 硬編碼金鑰：目前檔案與完整歷史
 gitleaks dir . --redact
@@ -123,6 +123,8 @@ GitHub Pages 不能自訂標頭，打包時把 CSP 寫進 `index.html` 的 `<met
 
 12/21 之後合併了 PR #36～#40（系所與學程、一鍵自動排課、README）。main（646a62e）以相同的 483 條規則重新掃描為 0 筆。
 
+ZAP 在本機部署環境重新掃描為 High 0、Medium 0、Low 0。這次的主動掃描多跑了 DOM XSS 規則（40026，以 headless Chromium 執行）：它會逐一點擊頁面上的元件，跑滿計畫設定的 15 分鐘上限，沒有發現；原始碼端的 DOM XSS 另由 CodeQL 檢查，同樣為 0。
+
 同一天修改總檢查找到的問題時，新寫的程式在合併前掃到 15 筆，已修正後才送出：
 
 | 規則 | 嚴重度 | 位置 | 修正 |
@@ -144,18 +146,18 @@ found 0 vulnerabilities
 $ semgrep scan --metrics=off --config <規則> --exclude node_modules --exclude dist .
 Ran 483 rules on 134 files: 0 findings.
 
-$ zap.sh -cmd -autorun scripts/zap-plan.yaml   # 目標 http://localhost:3000/
+$ zap.sh -cmd -config rules.domxss.browserid=chrome-headless -autorun scripts/zap-plan.yaml   # 目標 http://localhost:3000/
 High 0、Medium 0、Low 0、Informational 1（Modern Web Application）
 
 $ gitleaks dir . --redact
 INF no leaks found
 
 $ gitleaks git . --redact
-INF 85 commits scanned.
+INF 88 commits scanned.
 INF no leaks found
 ```
 
-GitHub Actions：CodeQL 完整掃描（javascript-typescript、python、actions）critical=0、high=0、medium=0、low=0；型別檢查與建置、npm audit、Semgrep、gitleaks 全部通過。
+GitHub Actions：CodeQL 完整掃描（javascript-typescript、python、actions）critical=0、high=0、medium=0、low=0；型別檢查、測試與建置、npm audit、Semgrep、OWASP ZAP、gitleaks 全部通過。
 
 ## 5. 仍需注意的設計限制
 

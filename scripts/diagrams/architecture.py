@@ -156,7 +156,7 @@ for i, (t, s, p) in enumerate(EXT):
     arrow([(BX + BW, y + 63), (EX, y + 63)], dash=True, both=True)
 rect(EX, 566, EW, 66, fill='#e8eef5')
 text(EX + EW / 2, 586, 'Google 地圖', 17, 700)
-text(EX + EW / 2, 611, '城區部導航（開新分頁）', 14)
+text(EX + EW / 2, 611, '導航到大樓（開新分頁）', 14)
 arrow([(SX + SW, 599), (EX, 599)])
 text((SX + SW + EX) / 2, 585, '外部連結', 13.5, fill='#333')
 

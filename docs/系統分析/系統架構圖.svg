@@ -121,7 +121,7 @@
 <path d="M1200,485 L1250,485" fill="none" stroke="#1a1a1a" stroke-width="1.7" stroke-dasharray="6 4" marker-start="url(#a)" marker-end="url(#a)"/>
 <rect x="1250" y="566" width="230" height="66" rx="8" fill="#e8eef5" stroke="#1a1a1a" stroke-width="1.5"/>
 <text x="1365.0" y="592.0" font-size="17" font-weight="700" text-anchor="middle" fill="#1a1a1a">Google 地圖</text>
-<text x="1365.0" y="615.9" font-size="14" font-weight="400" text-anchor="middle" fill="#1a1a1a">城區部導航（開新分頁）</text>
+<text x="1365.0" y="615.9" font-size="14" font-weight="400" text-anchor="middle" fill="#1a1a1a">導航到大樓（開新分頁）</text>
 <path d="M940,599 L1250,599" fill="none" stroke="#1a1a1a" stroke-width="1.7" marker-end="url(#a)"/>
 <text x="1095.0" y="589.7" font-size="13.5" font-weight="400" text-anchor="middle" fill="#333">外部連結</text>
 <rect x="200" y="672" width="1280" height="176" rx="8" fill="#fff" stroke="#0B6B5D" stroke-width="2"/>
