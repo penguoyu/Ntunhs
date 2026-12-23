@@ -1,6 +1,7 @@
-# 每次更新 main 分支，就自動打包網站並發布到 GitHub Pages
+# 每次更新 main 分支：先跑完所有測試與掃描，全部通過才打包發布到 GitHub Pages
+# 有任何一項沒過就停在這裡，線上維持前一個版本
 # 網址：https://penguoyu.github.io/Ntunhs/
-name: 部署到 GitHub Pages
+name: 檢查並部署到 GitHub Pages
 
 on:
   push:
@@ -9,15 +10,29 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: pages
   cancel-in-progress: true
 
 jobs:
+  checks:
+    name: 測試與弱點掃描
+    uses: ./.github/workflows/security-scan.yml
+    permissions:
+      contents: read
+
+  codeql:
+    name: CodeQL
+    uses: ./.github/workflows/codeql.yml
+    permissions:
+      contents: read
+      security-events: write
+      actions: read
+
   build:
+    name: 打包
+    needs: [checks, codeql]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -37,8 +52,12 @@ jobs:
           path: dist
 
   deploy:
+    name: 發布
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

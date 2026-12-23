@@ -1,11 +1,13 @@
 # GitHub CodeQL 原始碼安全掃描（SAST）
 # 每次推送 / 開 PR / 每週一自動執行，結果在 Security → Code scanning
+# main 更新時由 deploy-pages.yml 呼叫，通過才會部署
 name: CodeQL 原始碼掃描
 
 on:
-  # 所有分支的 push 都做完整掃描（PR 的掃描只回報改動到的程式碼，可能漏掉既有問題）
+  workflow_call:
+  # 其他分支的 push 也做完整掃描（PR 的掃描只回報改動到的程式碼，可能漏掉既有問題）
   push:
-    branches: ['**']
+    branches-ignore: [main]
   pull_request:
     branches: [main]
   schedule:
@@ -23,6 +25,9 @@ jobs:
       contents: read
       security-events: write
       actions: read
+    env:
+      # 由 deploy-pages.yml 呼叫時沿用同一個分析名稱，Code scanning 才不會當成兩份不同的設定
+      CODEQL_ACTION_ANALYSIS_KEY: .github/workflows/codeql.yml:analyze
     strategy:
       fail-fast: false
       matrix:
