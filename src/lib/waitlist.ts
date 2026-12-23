@@ -1,4 +1,5 @@
 import { Course, StudentProfile } from '../types';
+import { stableHash } from './hash';
 import { CREDIT_LIMIT, checkPrerequisite, findConflicts } from './schedule';
 
 /**
@@ -6,12 +7,6 @@ import { CREDIT_LIMIT, checkPrerequisite, findConflicts } from './schedule';
  * 真實系統由選課系統在有人退選時觸發；這裡用「模擬有人退選」按鈕代替，
  * 候補順位前面的人數也是示範值。
  */
-
-const stableHash = (s: string): number => {
-  let h = 0;
-  for (const ch of s) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
-  return h;
-};
 
 /** 剛加入候補時排在前面的人數（示範值 1～5，同一個人同一門課每次都一樣） */
 export const initialAhead = (courseId: string, studentId: string): number =>

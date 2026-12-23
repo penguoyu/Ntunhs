@@ -1,4 +1,5 @@
 import { Course, CourseSlot, StudentProfile } from '../types';
+import { stableHash } from './hash';
 
 /**
  * 節次時間。學校資料的節次為 1～14（第 5 節為中午），
@@ -86,13 +87,6 @@ export const formatCourseTime = (c: Course): string => {
 
 export const seatsLeft = (c: Course): number => Math.max(0, c.capacity - c.enrolled);
 
-/** 由字串產生固定的整數，讓示範數值每次重新整理都一樣 */
-const stableHash = (s: string): number => {
-  let h = 0;
-  for (const ch of s) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
-  return h;
-};
-
 /** 本階段登記人數（課程資料沒有提供時，以餘額的 0.5～2.5 倍作為示範值） */
 export const registeredCount = (c: Course): number =>
   c.registered ?? Math.round(Math.max(3, seatsLeft(c)) * (0.5 + (stableHash(c.id) % 200) / 100));
@@ -112,7 +106,7 @@ export const starText = (rating: number): string => {
   return '★'.repeat(full) + '☆'.repeat(5 - full);
 };
 
-export type Competition ='open' | 'tight' | 'hot' | 'full';
+export type Competition = 'open' | 'tight' | 'hot' | 'full';
 
 /** 登記人數相對於餘額的競爭程度 */
 export const competitionLevel = (c: Course): Competition => {

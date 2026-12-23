@@ -1,18 +1,13 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { randomInt } from '../lib/random';
-import { Course, CourseCategory } from '../types';
-import { CAMPUS_BUILDINGS, OFF_CAMPUS } from '../lib/campus';
+import { COURSE_CATEGORIES, Course, ShowToast } from '../types';
+import { COLLEGES, collegeLabel } from '../data/departments';
+import { SEMESTER_LABEL } from '../data/semester';
 import { formatCourseTime } from '../lib/schedule';
-import { extraSlotsToText, parseExtraSlots, parsePeriods, periodsText } from '../lib/courseCsv';
+import { ConfirmDialog } from './ConfirmDialog';
+import { CourseFormModal } from './CourseFormModal';
+import { StatCard } from './StatCard';
 
 const PAGE_SIZE = 60;
-const COLLEGES: Course['college'][] = ['健康科技學院', '護理學院', '人類發展與健康學院', '智慧健康照護跨領域學院', '通識中心'];
-const DAY_OPTIONS = ['一', '二', '三', '四', '五', '六', '日'];
-const BUILDING_OPTIONS = [
-  ...CAMPUS_BUILDINGS.filter(b => b.code).map(b => ({ value: `${b.code} 棟`, label: `${b.code} 棟 ${b.name}` })),
-  ...Object.entries(OFF_CAMPUS).map(([code, name]) => ({ value: `${code} 棟`, label: `${code} 棟 ${name}` })),
-];
-import { SEMESTER_LABEL } from '../data/semester';
 
 interface AdminCourseManagementProps {
   courses: Course[];
@@ -20,7 +15,7 @@ interface AdminCourseManagementProps {
   onUpdateCourse: (updatedCourse: Course) => void;
   onDeleteCourse: (courseId: string) => void;
   onViewCourseDetail: (course: Course) => void;
-  showToast: (msg: string) => void;
+  showToast: ShowToast;
 }
 
 export const AdminCourseManagement: React.FC<AdminCourseManagementProps> = ({
@@ -42,30 +37,7 @@ export const AdminCourseManagement: React.FC<AdminCourseManagementProps> = ({
   const [editingCourse, setEditingCourse] = useState<Course | null>(null);
   const [deletingCourse, setDeletingCourse] = useState<Course | null>(null);
 
-  // Form state for Add/Edit
-  const [formId, setFormId] = useState('');
-  const [formCode, setFormCode] = useState('');
-  const [formName, setFormName] = useState('');
-  const [formEnglishName, setFormEnglishName] = useState('');
-  const [formCredits, setFormCredits] = useState(2.0);
-  const [formCategory, setFormCategory] = useState<CourseCategory>('專業選修');
-  const [formCollege, setFormCollege] = useState<Course['college']>('健康科技學院');
-  const [formDepartment, setFormDepartment] = useState('資訊管理系 (IM)');
-  const [formTeacher, setFormTeacher] = useState('');
-  const [formTeacherTitle, setFormTeacherTitle] = useState('專任助理教授');
-  const [formBuilding, setFormBuilding] = useState('G 棟');
-  const [formRoom, setFormRoom] = useState('G303');
-  const [formDay, setFormDay] = useState(1);
-  const [formPeriodsText, setFormPeriodsText] = useState('2-4');
-  const [formExtraSlots, setFormExtraSlots] = useState('');
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
-  const [formCapacity, setFormCapacity] = useState(45);
-  const [formEnrolled, setFormEnrolled] = useState(0);
-  const [formIsEMI, setFormIsEMI] = useState(false);
-  const [formIsCross, setFormIsCross] = useState(true);
-  const [formPrereq, setFormPrereq] = useState('無先修限制');
-  const [formDescription, setFormDescription] = useState('');
-  const [formTags, setFormTags] = useState('新開課程, 智慧醫療');
 
   // Filter courses
   const filteredCourses = useMemo(() => {
@@ -100,159 +72,29 @@ export const AdminCourseManagement: React.FC<AdminCourseManagementProps> = ({
   // 771 門課分批顯示，篩選條件一變就回到第一批
   useEffect(() => setVisibleCount(PAGE_SIZE), [searchQuery, selectedCollege, selectedCategory, sortBy]);
   const visibleCourses = filteredCourses.slice(0, visibleCount);
+  const sumOf = (pick: (c: Course) => number) => courses.reduce((sum, c) => sum + pick(c), 0);
 
-  const openAddModal = () => {
-    setFormId(`IM${randomInt(3000, 3900)}`);
-    setFormCode(`1132-${randomInt(1000, 1900)}`);
-    setFormName('');
-    setFormEnglishName('');
-    setFormCredits(2.0);
-    setFormCategory('專業選修');
-    setFormCollege('健康科技學院');
-    setFormDepartment('資訊管理系 (IM)');
-    setFormTeacher('');
-    setFormTeacherTitle('副教授');
-    setFormBuilding('G 棟');
-    setFormRoom('G303');
-    setFormDay(1);
-    setFormPeriodsText('2-4');
-    setFormExtraSlots('');
-    setFormCapacity(45);
-    setFormEnrolled(0);
-    setFormIsEMI(false);
-    setFormIsCross(true);
-    setFormPrereq('無先修限制');
-    setFormDescription('');
-    setFormTags('新開課程, 智慧醫療');
-    setIsAddModalOpen(true);
+  const closeForm = () => {
+    setIsAddModalOpen(false);
+    setEditingCourse(null);
   };
 
-  const openEditModal = (course: Course) => {
-    setEditingCourse(course);
-    setFormId(course.id);
-    setFormCode(course.code);
-    setFormName(course.name);
-    setFormEnglishName(course.englishName || '');
-    setFormCredits(course.credits);
-    setFormCategory(course.category);
-    setFormCollege(course.college);
-    setFormDepartment(course.department);
-    setFormTeacher(course.teacher);
-    setFormTeacherTitle(course.teacherTitle || '專任教師');
-    setFormBuilding(course.building);
-    setFormRoom(course.room);
-    setFormDay(course.day);
-    setFormPeriodsText(periodsText(course.periods));
-    setFormExtraSlots(extraSlotsToText(course.extraSlots));
-    setFormCapacity(course.capacity);
-    setFormEnrolled(course.enrolled);
-    setFormIsEMI(!!course.isEMI);
-    setFormIsCross(!!course.isCrossDisciplinary);
-    setFormPrereq(course.prerequisite || '無先修限制');
-    setFormDescription(course.description);
-    setFormTags(course.tags.join(', '));
-  };
-
-  const handleSaveCourse = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!formName.trim() || !formTeacher.trim()) {
-      showToast('請填寫課程名稱與授課教師');
-      return;
-    }
-
-    const periods = parsePeriods(formPeriodsText);
-    if (!periods) {
-      showToast('節次格式不正確，請輸入如「2-4」或「3,4,6,7」');
-      return;
-    }
-    const extraSlots = parseExtraSlots(formExtraSlots);
-    if (formExtraSlots.trim() && extraSlots.length === 0) {
-      showToast('其他時段格式不正確，請輸入如「四 1-2 F301；五 3-4 F302」');
-      return;
-    }
-    const timeStr = formatCourseTime({ day: formDay, periods, extraSlots } as Course);
-    const location = [formBuilding, formRoom].filter(Boolean).join(' ');
-    const tagsArray = formTags.split(',').map(s => s.trim()).filter(Boolean);
-
-    if (editingCourse) {
-      const updated: Course = {
-        ...editingCourse,
-        code: formCode,
-        name: formName,
-        englishName: formEnglishName,
-        credits: formCredits,
-        category: formCategory,
-        college: formCollege,
-        department: formDepartment,
-        teacher: formTeacher,
-        teacherTitle: formTeacherTitle,
-        building: formBuilding,
-        room: formRoom,
-        location,
-        day: formDay,
-        periods,
-        extraSlots: extraSlots.length ? extraSlots : undefined,
-        timeStr,
-        capacity: formCapacity,
-        enrolled: formEnrolled,
-        isEMI: formIsEMI,
-        isCrossDisciplinary: formIsCross,
-        prerequisite: formPrereq,
-        description: formDescription,
-        tags: tagsArray.length > 0 ? tagsArray : editingCourse.tags,
-      };
-      onUpdateCourse(updated);
-      showToast(`已成功修改課程：${updated.name} (${updated.id})`);
-      setEditingCourse(null);
-    } else {
-      // Create new
-      const newCourse: Course = {
-        id: formId.trim() || `C${Date.now().toString().slice(-4)}`,
-        code: formCode.trim() || `1132-${randomInt(1000, 1900)}`,
-        name: formName,
-        englishName: formEnglishName,
-        credits: formCredits,
-        category: formCategory,
-        college: formCollege,
-        department: formDepartment,
-        teacher: formTeacher,
-        teacherTitle: formTeacherTitle,
-        building: formBuilding,
-        room: formRoom,
-        location,
-        day: formDay,
-        periods,
-        extraSlots: extraSlots.length ? extraSlots : undefined,
-        timeStr,
-        enrolled: formEnrolled,
-        capacity: formCapacity,
-        isEMI: formIsEMI,
-        isCrossDisciplinary: formIsCross,
-        prerequisite: formPrereq,
-        prerequisitePassed: true,
-        description: formDescription || '國立臺北護理健康大學優質課程。',
-        rating: 4.8,
-        ratingCount: 1,
-        passRate: 95.0,
-        averageScore: 85.0,
-        tags: tagsArray.length > 0 ? tagsArray : ['新開課程'],
-        accentColor: formCategory === '博雅通識' ? 'general-sky' : formCollege === '護理學院' ? 'clinical-purple' : 'primary',
-      };
-      onAddCourse(newCourse);
-      showToast(`已成功新增課程：${newCourse.name} (${newCourse.id})`);
-      setIsAddModalOpen(false);
-    }
+  const handleSave = (course: Course) => {
+    if (editingCourse) onUpdateCourse(course);
+    else onAddCourse(course);
+    showToast(`${editingCourse ? '已儲存' : '已新增'}《${course.name}》`);
+    closeForm();
   };
 
   const confirmDelete = () => {
     if (!deletingCourse) return;
     onDeleteCourse(deletingCourse.id);
-    showToast(`已成功刪除課程：${deletingCourse.name} (${deletingCourse.id})`);
+    showToast(`已刪除《${deletingCourse.name}》`);
     setDeletingCourse(null);
   };
 
   return (
-    <div className="flex flex-col w-full max-w-[1680px] mx-auto pb-16">
+    <div className="flex flex-col w-full max-w-[1680px] mx-auto">
       {/* Top Banner / Actions Bar */}
       <section className="w-full bg-surface-card shadow-xs px-6 py-5 mb-6 rounded-2xl border border-border-subtle flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
@@ -264,9 +106,7 @@ export const AdminCourseManagement: React.FC<AdminCourseManagementProps> = ({
             <span className="text-text-muted text-xs">•</span>
             <span className="text-xs text-text-muted">{SEMESTER_LABEL}</span>
           </div>
-          <h2 className="text-2xl font-semibold text-primary tracking-tight mt-1">
-            課程維護與開課管理 (Course Management)
-          </h2>
+          <h1 className="text-2xl font-semibold text-primary tracking-tight mt-1">課程維護與開課管理</h1>
           <p className="text-xs text-text-muted mt-0.5">
             新增、修改、刪除開課資料，調整名額
           </p>
@@ -274,7 +114,7 @@ export const AdminCourseManagement: React.FC<AdminCourseManagementProps> = ({
 
         <div className="flex items-center gap-3">
           <button
-            onClick={openAddModal}
+            onClick={() => setIsAddModalOpen(true)}
             className="px-5 py-2.5 rounded-xl bg-primary text-white font-semibold text-sm shadow-md hover:bg-primary-container active:scale-95 transition flex items-center gap-2"
           >
             <span className="material-symbols-outlined text-[1.25rem]">add_circle</span>
@@ -283,59 +123,17 @@ export const AdminCourseManagement: React.FC<AdminCourseManagementProps> = ({
         </div>
       </section>
 
-      {/* Metric Counters Ribbon */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
-        <div className="p-4 rounded-2xl bg-surface-card border border-border-subtle shadow-xs flex items-center gap-3.5">
-          <div className="w-12 h-12 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
-            <span className="material-symbols-outlined text-[1.625rem]">library_books</span>
-          </div>
-          <div>
-            <div className="text-xs text-text-muted">開課總門數</div>
-            <div className="text-2xl font-semibold text-primary">{courses.length} 門</div>
-          </div>
-        </div>
-
-        <div className="p-4 rounded-2xl bg-surface-card border border-border-subtle shadow-xs flex items-center gap-3.5">
-          <div className="w-12 h-12 rounded-xl bg-secondary/10 text-secondary flex items-center justify-center">
-            <span className="material-symbols-outlined text-[1.625rem]">group</span>
-          </div>
-          <div>
-            <div className="text-xs text-text-muted">總開課名額 (容量)</div>
-            <div className="text-2xl font-semibold text-secondary">
-              {courses.reduce((acc, c) => acc + c.capacity, 0).toLocaleString()} 席
-            </div>
-          </div>
-        </div>
-
-        <div className="p-4 rounded-2xl bg-surface-card border border-border-subtle shadow-xs flex items-center gap-3.5">
-          <div className="w-12 h-12 rounded-xl bg-amber-500/10 text-amber-600 flex items-center justify-center">
-            <span className="material-symbols-outlined text-[1.625rem]">how_to_reg</span>
-          </div>
-          <div>
-            <div className="text-xs text-text-muted">預選中選總人次</div>
-            <div className="text-2xl font-semibold text-amber-600">
-              {courses.reduce((acc, c) => acc + c.enrolled, 0).toLocaleString()} 人
-            </div>
-          </div>
-        </div>
-
-        <div className="p-4 rounded-2xl bg-surface-card border border-border-subtle shadow-xs flex items-center gap-3.5">
-          <div className="w-12 h-12 rounded-xl bg-indigo-500/10 text-indigo-600 flex items-center justify-center">
-            <span className="material-symbols-outlined text-[1.625rem]">translate</span>
-          </div>
-          <div>
-            <div className="text-xs text-text-muted">全英語 EMI 課程</div>
-            <div className="text-2xl font-semibold text-indigo-600">
-              {courses.filter(c => c.isEMI).length} 門
-            </div>
-          </div>
-        </div>
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
+        <StatCard icon="library_books" label="開課總門數" value={`${courses.length.toLocaleString()} 門`} tone="primary" />
+        <StatCard icon="group" label="總名額" value={`${sumOf(c => c.capacity).toLocaleString()} 席`} tone="secondary" />
+        <StatCard icon="how_to_reg" label="已選人次" value={`${sumOf(c => c.enrolled).toLocaleString()} 人`} tone="amber" />
+        <StatCard icon="translate" label="全英語授課" value={`${courses.filter(c => c.isEMI).length} 門`} tone="indigo" />
       </div>
 
       {/* Filter / Query Toolbar */}
-      <div className="bg-surface-card rounded-2xl p-4 shadow-xs border border-border-subtle mb-6 flex flex-col md:flex-row items-center justify-between gap-4">
+      <div className="bg-surface-card rounded-2xl p-4 shadow-xs border border-border-subtle mb-6 flex flex-col lg:flex-row items-center justify-between gap-4">
         {/* Search Input */}
-        <div className="relative w-full md:w-96">
+        <div className="relative w-full lg:w-96">
           <span className="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-[1.25rem] text-text-muted">
             search
           </span>
@@ -343,39 +141,40 @@ export const AdminCourseManagement: React.FC<AdminCourseManagementProps> = ({
             type="text"
             value={searchQuery}
             onChange={e => setSearchQuery(e.target.value)}
-            placeholder="搜尋課名、代碼 (如 IM3012)、教師、教室..."
+            aria-label="搜尋課程"
+            placeholder="搜尋課名、代碼、課號、教師、系所、教室"
             className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-border-subtle bg-surface-bg text-sm focus:outline-hidden focus:ring-2 focus:ring-primary/20 focus:border-primary"
           />
         </div>
 
         {/* Filters */}
-        <div className="flex items-center gap-3 w-full md:w-auto overflow-x-auto no-scrollbar">
+        <div className="flex flex-wrap items-center gap-3 w-full lg:w-auto">
           <select
+            aria-label="學院"
             value={selectedCollege}
             onChange={e => setSelectedCollege(e.target.value)}
             className="px-3 py-2 rounded-xl border border-border-subtle bg-surface-bg text-xs font-medium"
           >
-            <option value="ALL">全部學院 (All Colleges)</option>
+            <option value="ALL">全部學院</option>
             {COLLEGES.map(c => (
-              <option key={c} value={c}>{c === '通識中心' ? '通識教育中心' : c}</option>
+              <option key={c} value={c}>{collegeLabel(c)}</option>
             ))}
           </select>
 
           <select
+            aria-label="類別"
             value={selectedCategory}
             onChange={e => setSelectedCategory(e.target.value)}
             className="px-3 py-2 rounded-xl border border-border-subtle bg-surface-bg text-xs font-medium"
           >
-            <option value="ALL">全部類別 (All Categories)</option>
-            <option value="專業必修">專業必修</option>
-            <option value="必修">必修</option>
-            <option value="專業選修">專業選修</option>
-            <option value="跨系選修">跨系選修</option>
-            <option value="跨領域選修">跨領域選修</option>
-            <option value="博雅通識">博雅通識</option>
+            <option value="ALL">全部類別</option>
+            {COURSE_CATEGORIES.map(c => (
+              <option key={c} value={c}>{c}</option>
+            ))}
           </select>
 
           <select
+            aria-label="排序方式"
             value={sortBy}
             onChange={e => setSortBy(e.target.value as typeof sortBy)}
             className="px-3 py-2 rounded-xl border border-border-subtle bg-surface-bg text-xs font-medium"
@@ -447,20 +246,21 @@ export const AdminCourseManagement: React.FC<AdminCourseManagementProps> = ({
                         </span>
                       )}
                     </div>
-                    <h3
+                    <h2
                       onClick={() => onViewCourseDetail(course)}
                       className="font-semibold text-base text-on-surface hover:text-primary transition-colors cursor-pointer mt-1 truncate"
                     >
                       {course.name}
-                    </h3>
+                    </h2>
                     <p className="text-xs text-text-muted truncate">{course.englishName}</p>
                   </div>
 
                   <div className="flex items-center gap-1 shrink-0">
                     <button
-                      onClick={() => openEditModal(course)}
+                      onClick={() => setEditingCourse(course)}
                       className="w-8 h-8 rounded-lg bg-surface-container hover:bg-primary/10 text-primary flex items-center justify-center transition-colors"
                       title="編輯此課程"
+                      aria-label={`編輯《${course.name}》`}
                     >
                       <span className="material-symbols-outlined text-[1.125rem]">edit</span>
                     </button>
@@ -468,6 +268,7 @@ export const AdminCourseManagement: React.FC<AdminCourseManagementProps> = ({
                       onClick={() => setDeletingCourse(course)}
                       className="w-8 h-8 rounded-lg bg-surface-container hover:bg-rose-100 text-rose-600 flex items-center justify-center transition-colors"
                       title="刪除此課程"
+                      aria-label={`刪除《${course.name}》`}
                     >
                       <span className="material-symbols-outlined text-[1.125rem]">delete</span>
                     </button>
@@ -485,7 +286,7 @@ export const AdminCourseManagement: React.FC<AdminCourseManagementProps> = ({
                   </div>
                   <div>
                     <span className="text-text-muted text-[0.6875rem] block">時段</span>
-                    <span className="font-semibold truncate block">{course.timeStr}</span>
+                    <span className="font-semibold truncate block">{formatCourseTime(course)}</span>
                   </div>
                   <div>
                     <span className="text-text-muted text-[0.6875rem] block">教室</span>
@@ -586,8 +387,8 @@ export const AdminCourseManagement: React.FC<AdminCourseManagementProps> = ({
 
                       <td className="py-3.5 px-4 whitespace-nowrap">
                         {/* 一門課有多個時段時，每個時段各佔一行 */}
-                        {course.timeStr.split('、').map(slot => (
-                          <div key={slot} className="font-semibold text-on-surface">{slot}</div>
+                        {formatCourseTime(course).split('、週').map((slot, i) => (
+                          <div key={slot} className="font-semibold text-on-surface">{i > 0 ? `週${slot}` : slot}</div>
                         ))}
                         <div className="text-[0.6875rem] text-text-muted">{course.location}</div>
                       </td>
@@ -616,9 +417,10 @@ export const AdminCourseManagement: React.FC<AdminCourseManagementProps> = ({
                       <td className="py-3.5 px-4 text-center">
                         <div className="inline-flex items-center gap-1">
                           <button
-                            onClick={() => openEditModal(course)}
+                            onClick={() => setEditingCourse(course)}
                             className="p-1.5 rounded-lg hover:bg-primary/10 text-primary transition-colors"
-                            title="修改課程資料"
+                            title="編輯此課程"
+                            aria-label={`編輯《${course.name}》`}
                           >
                             <span className="material-symbols-outlined text-[1.125rem]">edit</span>
                           </button>
@@ -626,6 +428,7 @@ export const AdminCourseManagement: React.FC<AdminCourseManagementProps> = ({
                             onClick={() => setDeletingCourse(course)}
                             className="p-1.5 rounded-lg hover:bg-rose-100 text-rose-600 transition-colors"
                             title="刪除此課程"
+                            aria-label={`刪除《${course.name}》`}
                           >
                             <span className="material-symbols-outlined text-[1.125rem]">delete</span>
                           </button>
@@ -664,347 +467,27 @@ export const AdminCourseManagement: React.FC<AdminCourseManagementProps> = ({
         </div>
       )}
 
-      {/* Add / Edit Course Modal */}
       {(isAddModalOpen || editingCourse) && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-          <div className="relative w-full max-w-2xl bg-surface-card rounded-3xl shadow-2xl border border-border-subtle overflow-hidden flex flex-col max-h-[92vh]">
-            <div className="p-5 bg-primary text-white flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <span className="material-symbols-outlined text-[1.5rem]">
-                  {editingCourse ? 'edit_note' : 'add_box'}
-                </span>
-                <h3 className="font-semibold text-lg">
-                  {editingCourse ? `編輯課程：${editingCourse.name} (${editingCourse.id})` : '新增北護開課科目'}
-                </h3>
-              </div>
-              <button
-                onClick={() => {
-                  setIsAddModalOpen(false);
-                  setEditingCourse(null);
-                }}
-                className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white"
-              >
-                <span className="material-symbols-outlined text-[1.125rem]">close</span>
-              </button>
-            </div>
-
-            <form onSubmit={handleSaveCourse} className="p-6 overflow-y-auto space-y-4 flex-1">
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-medium text-on-surface mb-1">
-                    課程識別 ID
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={formId}
-                    onChange={e => setFormId(e.target.value)}
-                    placeholder="例如: IM3012"
-                    className="w-full px-3 py-2 rounded-xl border border-border-subtle bg-surface-bg text-sm font-mono"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-on-surface mb-1">
-                    教務課務代碼
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={formCode}
-                    onChange={e => setFormCode(e.target.value)}
-                    placeholder="例如: 1132-0088"
-                    className="w-full px-3 py-2 rounded-xl border border-border-subtle bg-surface-bg text-sm font-mono"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-medium text-on-surface mb-1">
-                    中文課程名稱
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={formName}
-                    onChange={e => setFormName(e.target.value)}
-                    placeholder="例如: 醫療人工智慧概論"
-                    className="w-full px-3 py-2 rounded-xl border border-border-subtle bg-surface-bg text-sm"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-on-surface mb-1">
-                    英文課程名稱
-                  </label>
-                  <input
-                    type="text"
-                    value={formEnglishName}
-                    onChange={e => setFormEnglishName(e.target.value)}
-                    placeholder="Introduction to Healthcare AI"
-                    className="w-full px-3 py-2 rounded-xl border border-border-subtle bg-surface-bg text-sm"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-3 gap-3">
-                <div>
-                  <label className="block text-xs font-medium text-on-surface mb-1">開課學院</label>
-                  <select
-                    value={formCollege}
-                    onChange={e => setFormCollege(e.target.value as Course['college'])}
-                    className="w-full px-3 py-2 rounded-xl border border-border-subtle bg-surface-bg text-xs"
-                  >
-                    {COLLEGES.map(c => (
-                      <option key={c} value={c}>{c === '通識中心' ? '通識教育中心' : c}</option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-on-surface mb-1">開課系所</label>
-                  <input
-                    type="text"
-                    required
-                    value={formDepartment}
-                    onChange={e => setFormDepartment(e.target.value)}
-                    placeholder="例如：資訊管理系"
-                    className="w-full px-3 py-2 rounded-xl border border-border-subtle bg-surface-bg text-xs"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-on-surface mb-1">修別類別</label>
-                  <select
-                    value={formCategory}
-                    onChange={e => setFormCategory(e.target.value as CourseCategory)}
-                    className="w-full px-3 py-2 rounded-xl border border-border-subtle bg-surface-bg text-xs"
-                  >
-                    <option value="專業必修">專業必修</option>
-                    <option value="必修">必修</option>
-                    <option value="專業選修">專業選修</option>
-                    <option value="跨系選修">跨系選修</option>
-                    <option value="跨領域選修">跨領域選修</option>
-                    <option value="博雅通識">博雅通識</option>
-                    <option value="臨床實習">臨床實習</option>
-                  </select>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-3 gap-3">
-                <div>
-                  <label className="block text-xs font-medium text-on-surface mb-1">學分數</label>
-                  <input
-                    type="number"
-                    step="0.5"
-                    min="1"
-                    max="6"
-                    value={formCredits}
-                    onChange={e => setFormCredits(parseFloat(e.target.value) || 2)}
-                    className="w-full px-3 py-2 rounded-xl border border-border-subtle bg-surface-bg text-sm"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-on-surface mb-1">授課教師</label>
-                  <input
-                    type="text"
-                    required
-                    value={formTeacher}
-                    onChange={e => setFormTeacher(e.target.value)}
-                    placeholder="例如: 陳政憲 教授"
-                    className="w-full px-3 py-2 rounded-xl border border-border-subtle bg-surface-bg text-sm"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-on-surface mb-1">教師職稱/備註</label>
-                  <input
-                    type="text"
-                    value={formTeacherTitle}
-                    onChange={e => setFormTeacherTitle(e.target.value)}
-                    placeholder="特聘教授 (分機 2841)"
-                    className="w-full px-3 py-2 rounded-xl border border-border-subtle bg-surface-bg text-sm"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
-                <div>
-                  <label className="block text-xs font-medium text-on-surface mb-1">上課校舍大樓</label>
-                  <select
-                    value={formBuilding}
-                    onChange={e => setFormBuilding(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl border border-border-subtle bg-surface-bg text-xs"
-                  >
-                    <option value="">未定／校外</option>
-                    {BUILDING_OPTIONS.map(b => (
-                      <option key={b.value} value={b.value}>{b.label}</option>
-                    ))}
-                    {formBuilding && !BUILDING_OPTIONS.some(b => b.value === formBuilding) && (
-                      <option value={formBuilding}>{formBuilding}</option>
-                    )}
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-on-surface mb-1">教室編號</label>
-                  <input
-                    type="text"
-                    value={formRoom}
-                    onChange={e => setFormRoom(e.target.value)}
-                    placeholder="I502"
-                    className="w-full px-3 py-2 rounded-xl border border-border-subtle bg-surface-bg text-sm font-mono"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-on-surface mb-1">星期</label>
-                  <select
-                    value={formDay}
-                    onChange={e => setFormDay(parseInt(e.target.value))}
-                    className="w-full px-3 py-2 rounded-xl border border-border-subtle bg-surface-bg text-xs"
-                  >
-                    {DAY_OPTIONS.map((d, i) => (
-                      <option key={d} value={i + 1}>週{d}</option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-on-surface mb-1">節次</label>
-                  <input
-                    type="text"
-                    value={formPeriodsText}
-                    onChange={e => setFormPeriodsText(e.target.value)}
-                    placeholder="2-4 或 3,4,6,7"
-                    className="w-full px-3 py-2 rounded-xl border border-border-subtle bg-surface-bg text-sm font-mono"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-on-surface mb-1">修課名額上限</label>
-                  <input
-                    type="number"
-                    min="5"
-                    max="150"
-                    value={formCapacity}
-                    onChange={e => setFormCapacity(parseInt(e.target.value) || 40)}
-                    className="w-full px-3 py-2 rounded-xl border border-border-subtle bg-surface-bg text-sm font-mono"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-medium text-on-surface mb-1">其他時段（一週上多次課時填寫，可留空）</label>
-                <input
-                  type="text"
-                  value={formExtraSlots}
-                  onChange={e => setFormExtraSlots(e.target.value)}
-                  placeholder="四 1-2 F301；五 3-4 F302"
-                  className="w-full px-3 py-2 rounded-xl border border-border-subtle bg-surface-bg text-sm font-mono"
-                />
-              </div>
-
-              <div className="flex items-center gap-6 pt-1">
-                <label className="flex items-center gap-2 cursor-pointer text-xs font-medium text-on-surface">
-                  <input
-                    type="checkbox"
-                    checked={formIsEMI}
-                    onChange={e => setFormIsEMI(e.target.checked)}
-                    className="rounded accent-primary w-4 h-4"
-                  />
-                  <span>EMI 全英語授課認證</span>
-                </label>
-                <label className="flex items-center gap-2 cursor-pointer text-xs font-medium text-on-surface">
-                  <input
-                    type="checkbox"
-                    checked={formIsCross}
-                    onChange={e => setFormIsCross(e.target.checked)}
-                    className="rounded accent-primary w-4 h-4"
-                  />
-                  <span>開放跨院/跨領域選修</span>
-                </label>
-              </div>
-
-              <div>
-                <label className="block text-xs font-medium text-on-surface mb-1">先修條件</label>
-                <input
-                  type="text"
-                  value={formPrereq}
-                  onChange={e => setFormPrereq(e.target.value)}
-                  placeholder="無先修限制 或 需先修通過 XX 課程"
-                  className="w-full px-3 py-2 rounded-xl border border-border-subtle bg-surface-bg text-sm"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-medium text-on-surface mb-1">課程大綱簡介</label>
-                <textarea
-                  rows={3}
-                  value={formDescription}
-                  onChange={e => setFormDescription(e.target.value)}
-                  placeholder="簡述課程核心目標、教學重點與實作內容..."
-                  className="w-full px-3 py-2 rounded-xl border border-border-subtle bg-surface-bg text-sm"
-                ></textarea>
-              </div>
-
-              <div>
-                <label className="block text-xs font-medium text-on-surface mb-1">
-                  標籤 (以逗號隔開)
-                </label>
-                <input
-                  type="text"
-                  value={formTags}
-                  onChange={e => setFormTags(e.target.value)}
-                  placeholder="智慧醫療, 醫院實習, 認證採計"
-                  className="w-full px-3 py-2 rounded-xl border border-border-subtle bg-surface-bg text-sm"
-                />
-              </div>
-
-              <div className="pt-2 flex justify-end gap-3 border-t border-border-subtle">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIsAddModalOpen(false);
-                    setEditingCourse(null);
-                  }}
-                  className="px-4 py-2.5 rounded-xl border border-border-subtle text-xs font-medium hover:bg-surface-container"
-                >
-                  取消
-                </button>
-                <button
-                  type="submit"
-                  className="px-6 py-2.5 rounded-xl bg-primary text-white font-medium text-xs shadow-md hover:bg-primary-container active:scale-95 transition flex items-center gap-1.5"
-                >
-                  <span className="material-symbols-outlined text-[1.125rem]">check</span>
-                  <span>{editingCourse ? '確認儲存變更' : '新增並發布課程'}</span>
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
+        <CourseFormModal
+          course={editingCourse ?? undefined}
+          courses={courses}
+          onSave={handleSave}
+          onClose={closeForm}
+        />
       )}
 
-      {/* Delete Confirmation Modal */}
       {deletingCourse && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-          <div className="w-full max-w-md bg-surface-card rounded-3xl p-6 shadow-2xl border border-border-subtle">
-            <div className="w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center mb-4">
-              <span className="material-symbols-outlined text-[1.75rem]">warning</span>
-            </div>
-            <h3 className="font-semibold text-lg text-on-surface">確認刪除此開課科目？</h3>
-            <p className="text-xs text-text-muted mt-2 leading-relaxed">
-              您即將刪除 <strong className="text-primary font-semibold">{deletingCourse.name}</strong> ({deletingCourse.id})。
-              此動作將同時自全校課程清單與學生預選課表中移除該課程，請確認是否執行。
-            </p>
-            <div className="mt-6 flex justify-end gap-3">
-              <button
-                onClick={() => setDeletingCourse(null)}
-                className="px-4 py-2 rounded-xl border border-border-subtle text-xs font-medium hover:bg-surface-container"
-              >
-                取消保留
-              </button>
-              <button
-                onClick={confirmDelete}
-                className="px-5 py-2 rounded-xl bg-rose-600 text-white text-xs font-medium hover:bg-rose-700 shadow-sm"
-              >
-                確認徹底刪除
-              </button>
-            </div>
-          </div>
-        </div>
+        <ConfirmDialog
+          danger
+          icon="warning"
+          title="要刪除這門課嗎？"
+          confirmLabel="刪除課程"
+          onConfirm={confirmDelete}
+          onCancel={() => setDeletingCourse(null)}
+        >
+          刪除 <strong className="text-primary font-semibold">{deletingCourse.name}</strong>（{deletingCourse.id}）後，
+          學生的課表、預選、收藏和候補裡的這門課也會一起移除，無法復原。
+        </ConfirmDialog>
       )}
     </div>
   );

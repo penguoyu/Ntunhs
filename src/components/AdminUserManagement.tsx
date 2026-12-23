@@ -1,6 +1,44 @@
 import React, { useState, useMemo } from 'react';
-import { randomInt } from '../lib/random';
-import { UserAccount, UserRole } from '../types';
+import { hashPassword } from '../data/users';
+import { randomPassword } from '../lib/random';
+import { useEscape } from '../lib/useEscape';
+import { ShowToast, UserAccount } from '../types';
+import { ConfirmDialog } from './ConfirmDialog';
+import { StatCard } from './StatCard';
+import { UserFormModal } from './UserFormModal';
+
+/** 臨時密碼只在產生的當下顯示一次；系統只保存雜湊，之後查不到原文 */
+const TempPasswordModal: React.FC<{ user: UserAccount; password: string; onClose: () => void }> = ({ user, password, onClose }) => {
+  useEscape(onClose);
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="temp-password-title"
+        className="w-full max-w-md bg-surface-card rounded-3xl p-6 shadow-2xl border border-border-subtle"
+      >
+        <h2 id="temp-password-title" className="font-semibold text-lg text-on-surface">{user.name} 的臨時密碼</h2>
+        <p className="mt-4 py-3 rounded-xl bg-surface-container-low border border-border-subtle text-center text-xl font-mono font-semibold text-primary tracking-widest select-all">
+          {password}
+        </p>
+        <p className="mt-3 text-xs text-text-secondary leading-relaxed">
+          這組密碼只顯示這一次。請交給使用者，用帳號 <span className="font-mono">{user.username}</span> 登入後到「帳號安全與密碼」改成自己的密碼。
+        </p>
+        <div className="mt-5 flex justify-end">
+          <button
+            type="button"
+            autoFocus
+            onClick={onClose}
+            className="px-5 py-2 rounded-xl bg-primary text-white text-xs font-medium hover:bg-primary-container shadow-sm"
+          >
+            我記下來了
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};
 
 interface AdminUserManagementProps {
   users: UserAccount[];
@@ -8,7 +46,7 @@ interface AdminUserManagementProps {
   onAddUser: (user: UserAccount) => void;
   onUpdateUser: (user: UserAccount) => void;
   onDeleteUser: (userId: string) => void;
-  showToast: (msg: string) => void;
+  showToast: ShowToast;
 }
 
 export const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
@@ -29,15 +67,8 @@ export const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
   const [editingUser, setEditingUser] = useState<UserAccount | null>(null);
   const [deletingUser, setDeletingUser] = useState<UserAccount | null>(null);
 
-  // Form states
-  const [formUsername, setFormUsername] = useState('');
-  const [formName, setFormName] = useState('');
-  const [formEmail, setFormEmail] = useState('');
-  const [formRole, setFormRole] = useState<UserRole>('student');
-  const [formDepartment, setFormDepartment] = useState('資訊管理系 四技三年級');
-  const [formStudentId, setFormStudentId] = useState('');
-  const [formPhone, setFormPhone] = useState('0912-345-678');
-  const [formStatus, setFormStatus] = useState<'active' | 'suspended'>('active');
+  const [resettingUser, setResettingUser] = useState<UserAccount | null>(null);
+  const [tempPassword, setTempPassword] = useState<{ user: UserAccount; password: string } | null>(null);
 
   const filteredUsers = useMemo(() => {
     return users.filter(u => {
@@ -61,70 +92,26 @@ export const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
     });
   }, [users, searchQuery, roleFilter, statusFilter]);
 
-  const openAddUser = () => {
-    setFormUsername(`111${randomInt(20000, 29000)}`);
-    setFormName('');
-    setFormEmail('');
-    setFormRole('student');
-    setFormDepartment('護理系 四年級');
-    setFormStudentId('');
-    setFormPhone('0912-000-000');
-    setFormStatus('active');
-    setIsAddUserModalOpen(true);
-  };
-
-  const openEditUser = (user: UserAccount) => {
-    setEditingUser(user);
-    setFormUsername(user.username);
-    setFormName(user.name);
-    setFormEmail(user.email);
-    setFormRole(user.role);
-    setFormDepartment(user.department);
-    setFormStudentId(user.studentId || '');
-    setFormPhone(user.phone || '');
-    setFormStatus(user.status);
-  };
-
-  const handleSaveUser = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!formName.trim() || !formEmail.trim() || !formUsername.trim()) {
-      showToast('請完整填寫姓名、帳號與 Email');
+  /** 產生臨時密碼並存下雜湊；save 決定是新增還是更新帳號 */
+  const issueTempPassword = async (user: UserAccount, save: (user: UserAccount) => void) => {
+    if (!window.crypto?.subtle) {
+      showToast('瀏覽器無法進行密碼加密，請改用 localhost 或 HTTPS 網址開啟', 'error');
       return;
     }
+    const password = randomPassword();
+    save({ ...user, passwordHash: await hashPassword(password) });
+    setTempPassword({ user, password });
+  };
 
+  const handleSaveUser = (user: UserAccount) => {
     if (editingUser) {
-      const updated: UserAccount = {
-        ...editingUser,
-        username: formUsername,
-        name: formName,
-        email: formEmail,
-        role: formRole,
-        department: formDepartment,
-        studentId: formRole === 'student' ? formStudentId || formUsername : undefined,
-        phone: formPhone,
-        status: formStatus,
-      };
-      onUpdateUser(updated);
-      showToast(`已更新使用者帳號：${updated.name} (${updated.username})`);
-      setEditingUser(null);
+      onUpdateUser(user);
+      showToast(`已儲存 ${user.name} 的帳號資料`);
     } else {
-      const newUser: UserAccount = {
-        id: `usr_${Date.now()}`,
-        username: formUsername,
-        name: formName,
-        email: formEmail,
-        role: formRole,
-        department: formDepartment,
-        studentId: formRole === 'student' ? formStudentId || formUsername : undefined,
-        phone: formPhone,
-        status: formStatus,
-        lastLogin: '從未登入',
-        createdAt: new Date().toISOString().split('T')[0],
-      };
-      onAddUser(newUser);
-      showToast(`已建立新使用者帳號：${newUser.name} (${newUser.username})`);
-      setIsAddUserModalOpen(false);
+      void issueTempPassword(user, onAddUser);
     }
+    setIsAddUserModalOpen(false);
+    setEditingUser(null);
   };
 
   const handleToggleStatus = (user: UserAccount) => {
@@ -134,102 +121,47 @@ export const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
       status: nextStatus,
     };
     onUpdateUser(updated);
-    showToast(`帳號 ${user.name} 狀態已變更為：${nextStatus === 'active' ? '正常啟用' : '暫停使用'}`);
-  };
-
-  const handleResetPassword = (user: UserAccount) => {
-    showToast(`已寄送密碼重設確認信至 ${user.email}，預設臨時密碼已重置`);
+    showToast(`已${nextStatus === 'active' ? '啟用' : '停用'} ${user.name} 的帳號`);
   };
 
   const confirmDelete = () => {
     if (!deletingUser) return;
-    if (currentUser && deletingUser.id === currentUser.id) {
-      showToast('無法刪除目前正在登入使用的管理員帳號');
-      setDeletingUser(null);
-      return;
-    }
     onDeleteUser(deletingUser.id);
-    showToast(`已刪除帳號：${deletingUser.name}`);
+    showToast(`已刪除 ${deletingUser.name} 的帳號`);
     setDeletingUser(null);
   };
 
   return (
-    <div className="flex flex-col w-full max-w-[1680px] mx-auto pb-16">
+    <div className="flex flex-col w-full max-w-[1680px] mx-auto">
       {/* Top Banner */}
       <section className="w-full bg-surface-card shadow-xs px-6 py-5 mb-6 rounded-2xl border border-border-subtle flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
             <span className="px-2.5 py-0.5 rounded-full bg-amber-500/10 text-amber-700 text-xs font-medium flex items-center gap-1">
               <span className="material-symbols-outlined text-[1rem]">manage_accounts</span>
-              <span>身分與權限控管系統 (RBAC)</span>
+              <span>角色與權限</span>
             </span>
             <span className="text-text-muted text-xs">•</span>
-            <span className="text-xs text-text-muted">全校帳號管理</span>
+            <span className="text-xs text-text-muted">帳號存在這台裝置</span>
           </div>
-          <h2 className="text-2xl font-semibold text-primary tracking-tight mt-1">
-            所有個人帳號管理 (User & Access Control)
-          </h2>
-          <p className="text-xs text-text-muted mt-0.5">
-            維護全校學生、教師與課務管理員帳號，控管選課權限、身分狀態與密碼重設
-          </p>
+          <h1 className="text-2xl font-semibold text-primary tracking-tight mt-1">帳號管理</h1>
+          <p className="text-xs text-text-muted mt-0.5">維護學生與課程管理者的帳號、角色、狀態和密碼</p>
         </div>
 
         <button
-          onClick={openAddUser}
+          onClick={() => setIsAddUserModalOpen(true)}
           className="px-5 py-2.5 rounded-xl bg-primary text-white font-semibold text-sm shadow-md hover:bg-primary-container active:scale-95 transition flex items-center gap-2 self-start md:self-auto"
         >
           <span className="material-symbols-outlined text-[1.25rem]">person_add</span>
-          <span>手動新增帳號</span>
+          <span>新增帳號</span>
         </button>
       </section>
 
-      {/* Metric Counters */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
-        <div className="p-4 rounded-2xl bg-surface-card border border-border-subtle shadow-xs flex items-center gap-3.5">
-          <div className="w-11 h-11 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
-            <span className="material-symbols-outlined text-[1.5rem]">group</span>
-          </div>
-          <div>
-            <div className="text-xs text-text-muted">全校總使用者</div>
-            <div className="text-2xl font-semibold text-primary">{users.length} 位</div>
-          </div>
-        </div>
-
-        <div className="p-4 rounded-2xl bg-surface-card border border-border-subtle shadow-xs flex items-center gap-3.5">
-          <div className="w-11 h-11 rounded-xl bg-secondary/10 text-secondary flex items-center justify-center">
-            <span className="material-symbols-outlined text-[1.5rem]">school</span>
-          </div>
-          <div>
-            <div className="text-xs text-text-muted">在校學生帳號</div>
-            <div className="text-2xl font-semibold text-secondary">
-              {users.filter(u => u.role === 'student').length} 位
-            </div>
-          </div>
-        </div>
-
-        <div className="p-4 rounded-2xl bg-surface-card border border-border-subtle shadow-xs flex items-center gap-3.5">
-          <div className="w-11 h-11 rounded-xl bg-amber-500/10 text-amber-700 flex items-center justify-center">
-            <span className="material-symbols-outlined text-[1.5rem]">shield_person</span>
-          </div>
-          <div>
-            <div className="text-xs text-text-muted">課程管理員</div>
-            <div className="text-2xl font-semibold text-amber-700">
-              {users.filter(u => u.role === 'admin').length} 位
-            </div>
-          </div>
-        </div>
-
-        <div className="p-4 rounded-2xl bg-surface-card border border-border-subtle shadow-xs flex items-center gap-3.5">
-          <div className="w-11 h-11 rounded-xl bg-emerald-500/10 text-emerald-700 flex items-center justify-center">
-            <span className="material-symbols-outlined text-[1.5rem]">verified_user</span>
-          </div>
-          <div>
-            <div className="text-xs text-text-muted">正常啟用比例</div>
-            <div className="text-2xl font-semibold text-emerald-700">
-              {Math.round((users.filter(u => u.status === 'active').length / users.length) * 100)}%
-            </div>
-          </div>
-        </div>
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
+        <StatCard icon="group" label="帳號總數" value={`${users.length} 位`} tone="primary" />
+        <StatCard icon="school" label="學生" value={`${users.filter(u => u.role === 'student').length} 位`} tone="secondary" />
+        <StatCard icon="shield_person" label="課程管理者" value={`${users.filter(u => u.role === 'admin').length} 位`} tone="amber" />
+        <StatCard icon="verified_user" label="啟用中" value={`${users.filter(u => u.status === 'active').length} 位`} tone="emerald" />
       </div>
 
       {/* Toolbar / Search */}
@@ -242,30 +174,33 @@ export const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
             type="text"
             value={searchQuery}
             onChange={e => setSearchQuery(e.target.value)}
-            placeholder="搜尋姓名、學號、工號、系所或 Email..."
+            aria-label="搜尋帳號"
+            placeholder="搜尋姓名、學號、工號、系所或 Email"
             className="w-full pl-10 pr-4 py-2 rounded-xl border border-border-subtle bg-surface-bg text-sm focus:outline-hidden focus:ring-2 focus:ring-primary/20 focus:border-primary"
           />
         </div>
 
-        <div className="flex items-center gap-3 w-full md:w-auto">
+        <div className="flex flex-wrap items-center gap-3 w-full md:w-auto">
           <select
+            aria-label="角色"
             value={roleFilter}
             onChange={e => setRoleFilter(e.target.value as typeof roleFilter)}
             className="px-3 py-2 rounded-xl border border-border-subtle bg-surface-bg text-xs font-medium"
           >
-            <option value="ALL">全部角色 (All Roles)</option>
-            <option value="admin">課程管理者 (Admin)</option>
-            <option value="student">學生 (Student)</option>
+            <option value="ALL">全部角色</option>
+            <option value="admin">課程管理者</option>
+            <option value="student">學生</option>
           </select>
 
           <select
+            aria-label="狀態"
             value={statusFilter}
             onChange={e => setStatusFilter(e.target.value as typeof statusFilter)}
             className="px-3 py-2 rounded-xl border border-border-subtle bg-surface-bg text-xs font-medium"
           >
-            <option value="ALL">全部狀態 (All Status)</option>
-            <option value="active">正常啟用 (Active)</option>
-            <option value="suspended">已停用 (Suspended)</option>
+            <option value="ALL">全部狀態</option>
+            <option value="active">啟用</option>
+            <option value="suspended">停用</option>
           </select>
 
           {/* View Mode Switcher */}
@@ -367,21 +302,23 @@ export const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
                     } ${isCurrent ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer'}`}
                   >
                     <span className={`w-2 h-2 rounded-full ${user.status === 'active' ? 'bg-emerald-500' : 'bg-rose-500'}`}></span>
-                    <span>{user.status === 'active' ? '正常啟用' : '已停權'}</span>
+                    <span>{user.status === 'active' ? '啟用中' : '已停用'}</span>
                   </button>
 
                   <div className="flex items-center gap-1">
                     <button
-                      onClick={() => handleResetPassword(user)}
+                      onClick={() => setResettingUser(user)}
                       className="w-8 h-8 rounded-lg bg-surface-container hover:bg-surface-container-high text-text-muted hover:text-primary flex items-center justify-center transition-colors"
                       title="重設密碼"
+                      aria-label={`重設 ${user.name} 的密碼`}
                     >
                       <span className="material-symbols-outlined text-[1.0625rem]">key</span>
                     </button>
                     <button
-                      onClick={() => openEditUser(user)}
+                      onClick={() => setEditingUser(user)}
                       className="w-8 h-8 rounded-lg bg-surface-container hover:bg-primary/10 text-primary flex items-center justify-center transition-colors"
                       title="編輯帳號"
+                      aria-label={`編輯 ${user.name} 的帳號`}
                     >
                       <span className="material-symbols-outlined text-[1.0625rem]">edit</span>
                     </button>
@@ -393,7 +330,8 @@ export const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
                           ? 'text-border-subtle cursor-not-allowed'
                           : 'bg-surface-container hover:bg-rose-100 text-rose-600'
                       }`}
-                      title={isCurrent ? '無法刪除自己' : '刪除此帳號'}
+                      title={isCurrent ? '不能刪除自己的帳號' : '刪除此帳號'}
+                      aria-label={`刪除 ${user.name} 的帳號`}
                     >
                       <span className="material-symbols-outlined text-[1.0625rem]">delete</span>
                     </button>
@@ -482,7 +420,7 @@ export const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
                           } ${isCurrent ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer'}`}
                         >
                           <span className={`w-2 h-2 rounded-full ${user.status === 'active' ? 'bg-emerald-500' : 'bg-rose-500'}`}></span>
-                          <span>{user.status === 'active' ? '啟用中' : '已停權'}</span>
+                          <span>{user.status === 'active' ? '啟用中' : '已停用'}</span>
                         </button>
                       </td>
 
@@ -496,16 +434,18 @@ export const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
                       <td className="py-3.5 px-4 text-center">
                         <div className="inline-flex items-center gap-1">
                           <button
-                            onClick={() => handleResetPassword(user)}
+                            onClick={() => setResettingUser(user)}
                             className="p-1.5 rounded-lg hover:bg-surface-container text-text-muted hover:text-primary transition-colors"
                             title="重設密碼"
+                            aria-label={`重設 ${user.name} 的密碼`}
                           >
                             <span className="material-symbols-outlined text-[1.125rem]">key</span>
                           </button>
                           <button
-                            onClick={() => openEditUser(user)}
+                            onClick={() => setEditingUser(user)}
                             className="p-1.5 rounded-lg hover:bg-primary/10 text-primary transition-colors"
-                            title="修改帳號資料"
+                            title="編輯帳號"
+                            aria-label={`編輯 ${user.name} 的帳號`}
                           >
                             <span className="material-symbols-outlined text-[1.125rem]">edit</span>
                           </button>
@@ -517,7 +457,8 @@ export const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
                                 ? 'text-border-subtle cursor-not-allowed'
                                 : 'hover:bg-rose-100 text-rose-600'
                             }`}
-                            title={isCurrent ? '無法刪除自己' : '刪除此帳號'}
+                            title={isCurrent ? '不能刪除自己的帳號' : '刪除此帳號'}
+                            aria-label={`刪除 ${user.name} 的帳號`}
                           >
                             <span className="material-symbols-outlined text-[1.125rem]">delete</span>
                           </button>
@@ -532,209 +473,50 @@ export const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
         </div>
       )}
 
-      {/* Add / Edit User Modal */}
       {(isAddUserModalOpen || editingUser) && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-          <div className="relative w-full max-w-lg bg-surface-card rounded-3xl shadow-2xl border border-border-subtle overflow-hidden flex flex-col max-h-[90vh]">
-            <div className="p-5 bg-primary text-white flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <span className="material-symbols-outlined text-[1.5rem]">
-                  {editingUser ? 'manage_accounts' : 'person_add'}
-                </span>
-                <h3 className="font-semibold text-lg">
-                  {editingUser ? `編輯帳號：${editingUser.name}` : '建立新系統帳號'}
-                </h3>
-              </div>
-              <button
-                onClick={() => {
-                  setIsAddUserModalOpen(false);
-                  setEditingUser(null);
-                }}
-                className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white"
-              >
-                <span className="material-symbols-outlined text-[1.125rem]">close</span>
-              </button>
-            </div>
-
-            <form onSubmit={handleSaveUser} className="p-6 overflow-y-auto space-y-4 flex-1">
-              <div>
-                <label className="block text-xs font-medium text-on-surface mb-1">
-                  帳號權限角色
-                </label>
-                <div className="grid grid-cols-2 gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setFormRole('student')}
-                    className={`py-2 px-3 rounded-xl border text-xs font-medium flex items-center justify-center gap-1.5 transition ${
-                      formRole === 'student'
-                        ? 'border-secondary bg-secondary/10 text-secondary'
-                        : 'border-border-subtle bg-surface-bg text-text-muted hover:bg-surface-container'
-                    }`}
-                  >
-                    <span className="material-symbols-outlined text-[1rem]">school</span>
-                    <span>學生 (選課/模擬)</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setFormRole('admin')}
-                    className={`py-2 px-3 rounded-xl border text-xs font-medium flex items-center justify-center gap-1.5 transition ${
-                      formRole === 'admin'
-                        ? 'border-primary bg-primary/10 text-primary'
-                        : 'border-border-subtle bg-surface-bg text-text-muted hover:bg-surface-container'
-                    }`}
-                  >
-                    <span className="material-symbols-outlined text-[1rem]">shield_person</span>
-                    <span>課程管理者 (全權限)</span>
-                  </button>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-medium text-on-surface mb-1">
-                    系統登入帳號
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={formUsername}
-                    onChange={e => setFormUsername(e.target.value)}
-                    placeholder="如: admin 或 學號"
-                    className="w-full px-3 py-2 rounded-xl border border-border-subtle bg-surface-bg text-sm font-mono"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-on-surface mb-1">
-                    使用者全名
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={formName}
-                    onChange={e => setFormName(e.target.value)}
-                    placeholder="例如: 王小明"
-                    className="w-full px-3 py-2 rounded-xl border border-border-subtle bg-surface-bg text-sm"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-medium text-on-surface mb-1">
-                    電子郵件 (Email)
-                  </label>
-                  <input
-                    type="email"
-                    required
-                    value={formEmail}
-                    onChange={e => setFormEmail(e.target.value)}
-                    placeholder="user@ntunhs.edu.tw"
-                    className="w-full px-3 py-2 rounded-xl border border-border-subtle bg-surface-bg text-sm font-mono"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-on-surface mb-1">
-                    {formRole === 'student' ? '學號' : '教職員工號'}
-                  </label>
-                  <input
-                    type="text"
-                    value={formStudentId}
-                    onChange={e => setFormStudentId(e.target.value)}
-                    placeholder={formRole === 'student' ? '11124026' : 'EMP2201'}
-                    className="w-full px-3 py-2 rounded-xl border border-border-subtle bg-surface-bg text-sm font-mono"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-medium text-on-surface mb-1">
-                  所屬系所 / 處室單位
-                </label>
-                <input
-                  type="text"
-                  value={formDepartment}
-                  onChange={e => setFormDepartment(e.target.value)}
-                  placeholder="資訊管理系 或 教務處課務組"
-                  className="w-full px-3 py-2 rounded-xl border border-border-subtle bg-surface-bg text-sm"
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-medium text-on-surface mb-1">聯絡電話</label>
-                  <input
-                    type="tel"
-                    value={formPhone}
-                    onChange={e => setFormPhone(e.target.value)}
-                    placeholder="0912-345-678"
-                    className="w-full px-3 py-2 rounded-xl border border-border-subtle bg-surface-bg text-sm font-mono"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-on-surface mb-1">帳號啟用狀態</label>
-                  <select
-                    value={formStatus}
-                    onChange={e => setFormStatus(e.target.value as typeof formStatus)}
-                    className="w-full px-3 py-2 rounded-xl border border-border-subtle bg-surface-bg text-xs font-medium"
-                  >
-                    <option value="active">正常啟用 (Active)</option>
-                    <option value="suspended">已停用/停權 (Suspended)</option>
-                  </select>
-                </div>
-              </div>
-
-              <div className="pt-2 flex justify-end gap-3 border-t border-border-subtle">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIsAddUserModalOpen(false);
-                    setEditingUser(null);
-                  }}
-                  className="px-4 py-2 rounded-xl border border-border-subtle text-xs font-medium hover:bg-surface-container"
-                >
-                  取消
-                </button>
-                <button
-                  type="submit"
-                  className="px-5 py-2 rounded-xl bg-primary text-white font-medium text-xs shadow-md hover:bg-primary-container active:scale-95 transition flex items-center gap-1.5"
-                >
-                  <span className="material-symbols-outlined text-[1.125rem]">save</span>
-                  <span>{editingUser ? '確認更新帳號' : '建立帳號'}</span>
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
+        <UserFormModal
+          user={editingUser ?? undefined}
+          users={users}
+          isSelf={!!editingUser && editingUser.id === currentUser?.id}
+          onSave={handleSaveUser}
+          onClose={() => {
+            setIsAddUserModalOpen(false);
+            setEditingUser(null);
+          }}
+        />
       )}
 
-      {/* Delete User Modal */}
+      {resettingUser && (
+        <ConfirmDialog
+          icon="key"
+          title={`要重設 ${resettingUser.name} 的密碼嗎？`}
+          confirmLabel="產生臨時密碼"
+          onConfirm={() => {
+            void issueTempPassword(resettingUser, onUpdateUser);
+            setResettingUser(null);
+          }}
+          onCancel={() => setResettingUser(null)}
+        >
+          原本的密碼會馬上失效，系統會產生一組臨時密碼讓使用者登入。
+        </ConfirmDialog>
+      )}
+
+      {tempPassword && (
+        <TempPasswordModal user={tempPassword.user} password={tempPassword.password} onClose={() => setTempPassword(null)} />
+      )}
+
       {deletingUser && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-          <div className="w-full max-w-md bg-surface-card rounded-3xl p-6 shadow-2xl border border-border-subtle">
-            <div className="w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center mb-4">
-              <span className="material-symbols-outlined text-[1.75rem]">person_remove</span>
-            </div>
-            <h3 className="font-semibold text-lg text-on-surface">確認刪除此使用者帳號？</h3>
-            <p className="text-xs text-text-muted mt-2 leading-relaxed">
-              即將刪除帳號：<strong className="text-primary font-semibold">{deletingUser.name}</strong> ({deletingUser.username})。
-              該帳號的選課記錄、排程模擬與個人設定將一併移除，此動作無法復原。
-            </p>
-            <div className="mt-6 flex justify-end gap-3">
-              <button
-                onClick={() => setDeletingUser(null)}
-                className="px-4 py-2 rounded-xl border border-border-subtle text-xs font-medium hover:bg-surface-container"
-              >
-                取消保留
-              </button>
-              <button
-                onClick={confirmDelete}
-                className="px-5 py-2 rounded-xl bg-rose-600 text-white text-xs font-medium hover:bg-rose-700 shadow-sm"
-              >
-                確認刪除帳號
-              </button>
-            </div>
-          </div>
-        </div>
+        <ConfirmDialog
+          danger
+          icon="person_remove"
+          title="要刪除這個帳號嗎？"
+          confirmLabel="刪除帳號"
+          onConfirm={confirmDelete}
+          onCancel={() => setDeletingUser(null)}
+        >
+          刪除 <strong className="text-primary font-semibold">{deletingUser.name}</strong>（{deletingUser.username}）後，
+          這個帳號的課表、預選和個人資料也會一起刪掉，無法復原。
+        </ConfirmDialog>
       )}
     </div>
   );

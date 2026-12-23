@@ -1,4 +1,5 @@
-import { Course, WeekProgress } from '../types';
+import { Course } from '../types';
+import { stableHash } from './hash';
 
 /**
  * 每週進度（模擬）
@@ -9,6 +10,14 @@ import { Course, WeekProgress } from '../types';
  */
 
 export const TOTAL_WEEKS = 18;
+
+interface WeekProgress {
+  /** 週次，例如 '1' 或 '3-4' */
+  week: string;
+  tag: string;
+  title: string;
+  desc: string;
+}
 
 type Kind = 'lecture' | 'lab' | 'practicum' | 'sport' | 'project' | 'service';
 
@@ -145,7 +154,6 @@ const spread = (weeks: number[], topics: string[]) => {
 export const hasExtractedTopics = (course: Course) => extractTopics(course.description || '').length >= 3;
 
 export const weeklyPlanOf = (course: Course): WeekProgress[] => {
-  if (course.syllabus?.weeks?.length) return course.syllabus.weeks;
   const kind = kindOf(course);
   const t = KIND_TEXT[kind];
   const found = extractTopics(course.description || '');
@@ -304,7 +312,6 @@ const GRADING_BASE: Record<Kind, GradingItem[]> = {
 export const gradingPlanOf = (course: Course): GradingItem[] => {
   const base = GRADING_BASE[kindOf(course)];
   // 依課號把前兩項配分微調 ±5%，讓不同課看起來不一樣（總和仍是 100%）
-  const h = [...course.id].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) >>> 0, 0);
-  const shift = ((h % 3) - 1) * 5;
+  const shift = ((stableHash(course.id) % 3) - 1) * 5;
   return base.map((g, i) => ({ ...g, percent: g.percent + (i === 0 ? shift : i === 1 ? -shift : 0) }));
 };

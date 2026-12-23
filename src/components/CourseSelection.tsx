@@ -45,6 +45,8 @@ import {
 } from '../lib/schedule';
 import { CURRENT_STAGE, SELECTION_STAGES } from '../data/semester';
 import { STORAGE_KEYS } from '../lib/storage';
+import { keywordTerms, matchesKeyword } from '../lib/courseSearch';
+import { useEscape } from '../lib/useEscape';
 
 const COMPETITION_STYLE: Record<Competition, { label: string; className: string }> = {
   open: { label: '登記未滿', className: 'text-secondary' },
@@ -493,6 +495,8 @@ export const CourseSelection: React.FC<CourseSelectionProps> = ({
   const [preview, setPreview] = useState<Course | null>(null);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
+  useEscape(() => setFiltersOpen(false), filtersOpen);
+  useEscape(() => setSheetOpen(false), sheetOpen);
   const [dragId, setDragId] = useState<string | null>(null);
   const [stageMore, setStageMore] = useState(false);
   // 剛加入預選的課：右側面板捲到該列並閃一下
@@ -575,14 +579,11 @@ export const CourseSelection: React.FC<CourseSelectionProps> = ({
     [plannedCourses, preview]
   );
 
-  const filtered = useMemo(() => {
-    const kw = keyword.trim().toLowerCase();
+  // 符合條件的課程；系所先不篩，才知道其他系所還有幾門符合
+  const matched = useMemo(() => {
+    const terms = keywordTerms(keyword);
     const list = listCourses.filter(c => {
-      if (kw) {
-        const haystack = [c.name, c.englishName, c.code, c.id, c.teacher, c.room, ...(c.tags ?? [])].join(' ').toLowerCase();
-        if (!haystack.includes(kw)) return false;
-      }
-      if (department !== '全部' && c.department !== department) return false;
+      if (!matchesKeyword(c, terms)) return false;
       if (grade !== '全部' && c.grade !== grade) return false;
       if (!matchCategory(c, category)) return false;
       const slots = slotsOf(c);
@@ -604,9 +605,15 @@ export const CourseSelection: React.FC<CourseSelectionProps> = ({
     if (sortKey === 'rating') list.sort((a, b) => b.rating - a.rating);
     return list;
   }, [
-    listCourses, keyword, department, grade, category, days, timeOfDay, programs, onlyAvailable, onlyEMI,
+    listCourses, keyword, grade, category, days, timeOfDay, programs, onlyAvailable, onlyEMI,
     onlyFavorites, onlyPrereqMet, onlyNoConflict, sortKey, favorites, student, plannedCourses, isPast,
   ]);
+  const filtered = useMemo(
+    () => (department === '全部' ? matched : matched.filter(c => c.department === department)),
+    [matched, department]
+  );
+  /** 其他條件都符合、只因為選了開課系所而沒有列出來的課 */
+  const inOtherDepartments = matched.length - filtered.length;
 
   // 課程很多時分批顯示，篩選條件改變就回到第一批
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
@@ -1030,7 +1037,7 @@ export const CourseSelection: React.FC<CourseSelectionProps> = ({
     <div className="space-y-4">
       {onShareSchedule && (
         <div className="flex items-center justify-between mb-2">
-          <span className="text-sm font-semibold text-on-surface">我的課表</span>
+          <h2 className="text-sm font-semibold text-on-surface">我的課表</h2>
           <button
             type="button"
             onClick={onShareSchedule}
@@ -1112,7 +1119,7 @@ export const CourseSelection: React.FC<CourseSelectionProps> = ({
 
       <div className="rounded-xl border border-border-subtle bg-surface-card">
         <div className="px-4 py-3 border-b border-border-subtle flex items-center justify-between gap-2">
-          <h3 className="font-semibold text-sm">預選清單（志願序）</h3>
+          <h2 className="font-semibold text-sm">預選清單（志願序）</h2>
           <span className={`text-xs font-medium ${totalCredits > CREDIT_LIMIT ? 'text-conflict-danger' : 'text-text-secondary'}`}>
             {scheduleCredits} + {cartCredits} = {totalCredits} / {CREDIT_LIMIT} 學分
           </span>
@@ -1218,9 +1225,9 @@ export const CourseSelection: React.FC<CourseSelectionProps> = ({
       {waitCourses.length > 0 && (
         <div className="rounded-xl border border-amber-200 bg-surface-card">
           <div className="px-4 py-3 border-b border-amber-100 flex items-center justify-between gap-2">
-            <h3 className="font-semibold text-sm flex items-center gap-1.5">
+            <h2 className="font-semibold text-sm flex items-center gap-1.5">
               <Hourglass size={15} className="text-amber-700" /> 候補清單
-            </h3>
+            </h2>
             <span className="text-[0.6875rem] text-text-muted">名額釋出時依順位自動遞補</span>
           </div>
           <ul className="divide-y divide-border-subtle">
@@ -1302,7 +1309,7 @@ export const CourseSelection: React.FC<CourseSelectionProps> = ({
   const wide = !compact;
 
   return (
-    <div className={`w-full ${compact ? 'pb-24' : 'pb-40 lg:pb-24'}`}>
+    <div className="w-full">
       {/* 頁首 */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-4">
         <div>
@@ -1333,7 +1340,7 @@ export const CourseSelection: React.FC<CourseSelectionProps> = ({
                         : 'border-border-subtle text-text-secondary'
                   }`}
                 >
-                  {s.name} <span className={state === 'current' ? 'opacity-80' : 'opacity-70'}>{s.period}</span>
+                  {s.name} <span className={state === 'current' ? 'opacity-90' : 'text-text-muted'}>{s.period}</span>
                 </span>
               </li>
             );
@@ -1354,7 +1361,7 @@ export const CourseSelection: React.FC<CourseSelectionProps> = ({
       <div className={wide ? 'lg:grid lg:grid-cols-[200px_minmax(0,1fr)_340px] xl:grid-cols-[220px_minmax(0,1fr)_440px] gap-4 xl:gap-5' : ''}>
         {/* 左：篩選（lg 以上常駐，三欄式） */}
         {wide && (
-          <aside className="hidden lg:block">
+          <aside className="hidden lg:block" aria-label="篩選條件">
             <div className="sticky top-24 rounded-xl border border-border-subtle bg-surface-card p-4 max-h-[calc(100vh-7rem)] overflow-y-auto">
               {filterPanel}
             </div>
@@ -1383,6 +1390,7 @@ export const CourseSelection: React.FC<CourseSelectionProps> = ({
                   if (e.key === 'Escape') setHistoryOpen(false);
                 }}
                 placeholder="搜尋課名、課號、教師或關鍵字"
+                aria-label="搜尋課程"
                 className="w-full pl-9 pr-11 py-2.5 rounded-xl border border-border-subtle bg-surface-card text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
               />
               <button
@@ -1458,6 +1466,20 @@ export const CourseSelection: React.FC<CourseSelectionProps> = ({
             </select>
           </div>
 
+          {/* 預設只查本系：用關鍵字搜尋時，提醒其他系所也有符合的課 */}
+          {keyword.trim() && filtered.length > 0 && inOtherDepartments > 0 && (
+            <p className="mb-2.5 text-xs text-text-secondary">
+              目前只列出「{department}」的課，其他系所還有 {inOtherDepartments} 門符合。
+              <button
+                type="button"
+                onClick={() => setDepartment('全部')}
+                className="ml-1 font-semibold text-primary hover:underline"
+              >
+                改查全部系所
+              </button>
+            </p>
+          )}
+
           {pastLoading || pastError ? (
             <div className="py-16 text-center text-sm text-text-muted rounded-xl border border-dashed border-border-strong">
               {pastError ? (
@@ -1472,8 +1494,31 @@ export const CourseSelection: React.FC<CourseSelectionProps> = ({
               )}
             </div>
           ) : filtered.length === 0 ? (
-            <div className="py-16 text-center text-sm text-text-muted rounded-xl border border-dashed border-border-strong">
-              沒有符合條件的課程
+            <div className="py-14 px-4 text-center text-sm text-text-muted rounded-xl border border-dashed border-border-strong">
+              <p className="font-semibold text-on-surface">查無符合條件的課程</p>
+              <p className="mt-1 text-xs">
+                {inOtherDepartments > 0
+                  ? `「${department}」沒有符合的課，其他系所還有 ${inOtherDepartments} 門。`
+                  : '請換一個關鍵字，或放寬篩選條件。'}
+              </p>
+              <div className="mt-4 flex flex-wrap justify-center gap-2">
+                {inOtherDepartments > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setDepartment('全部')}
+                    className="px-3.5 py-2 rounded-lg bg-primary text-white text-xs font-semibold hover:bg-primary-container"
+                  >
+                    改查全部系所（{matched.length} 門）
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={resetFilters}
+                  className="px-3.5 py-2 rounded-lg border border-border-subtle bg-surface-card text-primary text-xs font-semibold hover:bg-surface-container-low"
+                >
+                  重設篩選條件
+                </button>
+              </div>
             </div>
           ) : (
             <>
@@ -1493,7 +1538,7 @@ export const CourseSelection: React.FC<CourseSelectionProps> = ({
 
         {/* 右：課表 + 預選（lg 以上常駐） */}
         {wide && (
-          <aside className="hidden lg:block">
+          <aside className="hidden lg:block" aria-label="課表與預選">
             <div className="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto pb-4">{planner}</div>
           </aside>
         )}

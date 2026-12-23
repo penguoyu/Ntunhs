@@ -1,5 +1,6 @@
 import React from 'react';
 import { ActiveTab, AppNotification } from '../types';
+import { useEscape } from '../lib/useEscape';
 
 interface NotificationModalProps {
   isOpen: boolean;
@@ -27,6 +28,7 @@ const timeAgo = (iso: string) => {
 
 /** 通知中心：顯示這位學生在本裝置上的選課、候補與退選紀錄 */
 export const NotificationModal: React.FC<NotificationModalProps> = ({ isOpen, notifications, onClose, onNavigateTab }) => {
+  useEscape(onClose, isOpen);
   if (!isOpen) return null;
 
   return (
@@ -35,6 +37,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({ isOpen, no
         className="bg-surface-card w-full max-w-lg rounded-2xl shadow-2xl p-5 border border-border-subtle flex flex-col gap-4 animate-in zoom-in-95 duration-150"
         onClick={e => e.stopPropagation()}
         role="dialog"
+        aria-modal="true"
         aria-label="通知"
       >
         <div className="flex items-center justify-between pb-2 border-b border-border-subtle">

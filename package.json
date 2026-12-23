@@ -2,18 +2,18 @@
   "name": "ntunhs-course-master",
   "private": true,
   "version": "1.0.0",
-  "description": "國立臺北護理健康大學智慧課程查詢與排課模擬系統 (NTUNHS Course Master)",
+  "description": "第 5 組期末專題：北護課程查詢與排課模擬系統（非學校官方網站）",
   "type": "module",
   "scripts": {
     "dev": "vite --port=3000 --host=0.0.0.0",
     "build": "vite build",
     "preview": "vite preview",
-    "clean": "rm -rf dist server.js",
+    "clean": "rm -rf dist",
     "typecheck": "tsc --noEmit",
     "lint": "oxlint src",
     "test": "vitest run",
     "audit": "npm audit",
-    "security-check": "npm audit && npm run typecheck && npm run lint"
+    "security-check": "npm audit --audit-level=moderate && npm run typecheck && npm run lint && npm test"
   },
   "dependencies": {
     "@fontsource/inter": "^5.3.0",
@@ -21,7 +21,6 @@
     "@vitejs/plugin-react": "^6.1.1",
     "lucide-react": "^0.546.0",
     "material-symbols": "^0.49.0",
-    "motion": "^12.23.24",
     "qrcode": "^1.5.4",
     "react": "^19.0.1",
     "react-dom": "^19.0.1",

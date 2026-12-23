@@ -1,34 +1,16 @@
-export type CourseCategory = 
-  | '專業必修' 
-  | '必修'
-  | '專業選修' 
-  | '跨系選修' 
-  | '跨領域選修'
-  | '博雅通識' 
-  | '臨床實習'
-  | '跨院臨床';
+/** 課別；學校資料只有專業必修、專業選修和通識，其餘供管理者新增課程時使用 */
+export const COURSE_CATEGORIES = [
+  '專業必修',
+  '必修',
+  '專業選修',
+  '跨系選修',
+  '跨領域選修',
+  '博雅通識',
+  '臨床實習',
+  '跨院臨床',
+] as const;
 
-export interface WeekProgress {
-  week: string;
-  tag: string;
-  title: string;
-  desc: string;
-}
-
-export interface GradingCriterion {
-  item: string;
-  percent: number;
-  desc: string;
-}
-
-export interface TextbookInfo {
-  title: string;
-  edition: string;
-  availablePaper: number;
-  hasEbook: boolean;
-  coverImage?: string;
-  callNumber?: string;
-}
+export type CourseCategory = (typeof COURSE_CATEGORIES)[number];
 
 export interface SDGGoal {
   id: number;
@@ -59,20 +41,6 @@ export const SDG_LIST: SDGGoal[] = [
   { id: 17, code: 'SDG 17', name: '多元夥伴關係', enName: 'Partnerships for the Goals', color: '#19486A', icon: 'handshake' },
 ];
 
-export interface CoreCompetency {
-  code: string;
-  name: string;
-  percentage: number;
-}
-
-export interface CourseReview {
-  id: string;
-  author: string;
-  semester: string;
-  rating: number;
-  content: string;
-}
-
 export interface CourseSlot {
   day: number;
   periods: number[];
@@ -90,7 +58,6 @@ export interface Course {
   college: '健康科技學院' | '護理學院' | '人類發展與健康學院' | '智慧健康照護跨領域學院' | '通識中心';
   teacher: string;
   teacherTitle?: string;
-  officeHours?: string;
   location: string;
   building: string;
   room: string;
@@ -98,7 +65,7 @@ export interface Course {
   periods: number[]; // e.g. [2, 3, 4]
   /** 一週上課超過一個時段時，第二個以後的時段 */
   extraSlots?: CourseSlot[];
-  /** 'school' 表示來自學校匯出的真實開課資料（沒有評價、成績等示範欄位） */
+  /** 'school' 表示來自學校匯出的真實開課資料；管理者新增的課沒有這個標記 */
   source?: 'school';
   /** 學制（四技／二技） */
   program?: string;
@@ -118,15 +85,11 @@ export interface Course {
   /** 本階段登記人數；未設定時由 registeredCount() 產生示範值 */
   registered?: number;
   isEMI?: boolean;
-  isCrossDisciplinary?: boolean;
   sdgs?: number[]; // 1 to 17 (聯合國 SDGs 永續發展目標)
-  sdgsSummary?: string; // SDGs 永續指標簡述
   /** SDGs 為依課名自動對應（學校資料沒有提供） */
   sdgsAuto?: boolean;
-  coreCompetencies?: CoreCompetency[];
+  /** 先修條件的說明文字；實際擋修依 requires 與學生已及格科目計算 */
   prerequisite?: string;
-  /** @deprecated 改由 requires + 學生已及格科目計算，見 src/lib/schedule.ts */
-  prerequisitePassed?: boolean;
   /** 先修條件：每一組至少需及格其中一科，例如 [['資料結構', '程式設計']] */
   requires?: string[][];
   description: string;
@@ -136,14 +99,11 @@ export interface Course {
   averageScore?: number;
   tags: string[];
   accentColor: string; // 'primary' | 'secondary' | 'clinical-purple' | 'general-sky' | 'tertiary'
-  syllabus?: {
-    objectives: string;
-    weeks: WeekProgress[];
-    grading: GradingCriterion[];
-    textbook: TextbookInfo;
-    reviews: CourseReview[];
-  };
 }
+
+/** 畫面上方的短暫提示；失敗或需要處理時傳 'error'，單純說明傳 'info' */
+export type ToastKind = 'success' | 'error' | 'info';
+export type ShowToast = (msg: string, kind?: ToastKind) => void;
 
 export type UserRole = 'admin' | 'student';
 
@@ -157,7 +117,7 @@ export interface UserAccount {
   studentId?: string;
   phone?: string;
   status: 'active' | 'suspended';
-  /** SHA-256 雜湊；示範帳號未設定時使用 DEMO_PASSWORD_HASH */
+  /** PBKDF2 加鹽雜湊（格式見 src/data/users.ts）；示範帳號沒有設定，改用 VITE_DEMO_PASSWORD 驗證 */
   passwordHash?: string;
   lastLogin?: string;
   createdAt: string;
@@ -192,9 +152,11 @@ export interface StudentProfile {
   passedCourses?: string[];
   email?: string;
   phone?: string;
+  /** 通訊地址與緊急聯絡人：學生自己填，沒有預設值 */
+  address?: string;
+  emergencyContact?: string;
 }
 
-/** FR-07 額滿候補：學生在某門額滿課程的候補登記（模擬） */
 /** 通知中心的一則通知（由選課、候補、退選等操作產生） */
 export interface AppNotification {
   id: string;
@@ -208,6 +170,7 @@ export interface AppNotification {
   read?: boolean;
 }
 
+/** FR-07 額滿候補：學生在某門額滿課程的候補登記（模擬） */
 export interface WaitlistEntry {
   courseId: string;
   /** 排在您前面的人數；0 表示您是候補第 1 位 */

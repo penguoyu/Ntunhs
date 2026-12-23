@@ -1,6 +1,7 @@
 import React from 'react';
 import { Check, X } from 'lucide-react';
 import { AllocationOutcome, AllocationResult, formatCourseTime } from '../lib/schedule';
+import { useEscape } from '../lib/useEscape';
 
 interface AllocationResultModalProps {
   results: AllocationResult[];
@@ -17,12 +18,14 @@ const OUTCOME_TEXT: Record<AllocationOutcome, string> = {
 };
 
 export const AllocationResultModal: React.FC<AllocationResultModalProps> = ({ results, onClose }) => {
+  useEscape(onClose);
   const acceptedCount = results.filter(r => r.outcome === 'accepted').length;
 
   return (
     <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4" onClick={onClose}>
       <div
         role="dialog"
+        aria-modal="true"
         aria-labelledby="allocation-title"
         className="bg-surface-card w-full max-w-md rounded-2xl shadow-2xl border border-border-subtle"
         onClick={e => e.stopPropagation()}

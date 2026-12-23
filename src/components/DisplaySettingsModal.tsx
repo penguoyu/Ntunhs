@@ -1,6 +1,7 @@
 import React from 'react';
 import { Monitor, Moon, Sun, X } from 'lucide-react';
 import { DisplayPrefs, FONT_SCALE_PERCENT, FontScale, ThemeMode } from '../lib/display';
+import { useEscape } from '../lib/useEscape';
 
 interface Props {
   prefs: DisplayPrefs;
@@ -22,6 +23,7 @@ const SCALES: { value: FontScale; label: string }[] = [
 
 /** 顯示設定：深色模式與字級放大（NFR 易用性／無障礙） */
 export const DisplaySettingsModal: React.FC<Props> = ({ prefs, onChange, onClose }) => {
+  useEscape(onClose);
   const option = (active: boolean) =>
     `flex-1 py-3 rounded-xl border text-sm font-medium flex flex-col items-center gap-1 transition-colors ${
       active

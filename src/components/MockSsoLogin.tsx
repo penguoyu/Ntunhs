@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { UserAccount } from '../types';
+import { ShowToast, UserAccount } from '../types';
 import { DEMO_PASSWORD, verifyPassword } from '../data/users';
 import {
   CLIENT_ID,
@@ -20,9 +20,9 @@ import {
 
 interface MockSsoLoginProps {
   users: UserAccount[];
-  onLogin: (user: UserAccount) => void;
+  onLogin: (user: UserAccount, message: string) => void;
   onClose: () => void;
-  showToast: (msg: string) => void;
+  showToast: ShowToast;
 }
 
 type Stage = 'start' | 'sso-login' | 'consent' | 'callback' | 'token' | 'done' | 'error';
@@ -97,7 +97,7 @@ export const MockSsoLogin: React.FC<MockSsoLoginProps> = ({ users, onLogin, onCl
 
   const begin = async () => {
     if (!window.crypto?.subtle) {
-      showToast('瀏覽器不支援加密功能，請改用 localhost 或 HTTPS 網址開啟');
+      showToast('瀏覽器不支援加密功能，請改用 localhost 或 HTTPS 網址開啟', 'error');
       return;
     }
     const v = randomString(32);
@@ -111,11 +111,11 @@ export const MockSsoLogin: React.FC<MockSsoLoginProps> = ({ users, onLogin, onCl
     e.preventDefault();
     const q = account.trim().toLowerCase();
     const u = users.find(x => x.username.toLowerCase() === q || x.email.toLowerCase() === q || x.studentId === q);
-    if (!u) return showToast('SSO：查無此帳號');
-    if (u.status !== 'active') return showToast('SSO：此帳號已停用');
+    if (!u) return showToast('SSO：查無此帳號', 'error');
+    if (u.status !== 'active') return showToast('SSO：此帳號已停用', 'error');
     if (!(await verifyPassword(u, password))) {
       setPassword('');
-      return showToast('SSO：帳號或密碼錯誤');
+      return showToast('SSO：帳號或密碼錯誤', 'error');
     }
     setSsoUser(u);
     setStage('consent');
@@ -160,8 +160,7 @@ export const MockSsoLogin: React.FC<MockSsoLoginProps> = ({ users, onLogin, onCl
     if (!u) return fail('權杖中的使用者不存在於本系統');
     saveToken(token);
     setStage('done');
-    onLogin(u);
-    showToast(`已透過北護 SSO (OAuth 2.0 模擬) 登入：${u.name}，自動帶入 ${r.claims.department}`);
+    onLogin(u, `已透過模擬 SSO 登入：${u.name}（${r.claims.department}）`);
     onClose();
   };
 
@@ -234,6 +233,8 @@ export const MockSsoLogin: React.FC<MockSsoLoginProps> = ({ users, onLogin, onCl
                 value={account}
                 onChange={e => setAccount(e.target.value)}
                 required
+                aria-label="學號、工號或 Email"
+                autoComplete="username"
                 placeholder="學號 / 工號 / Email"
                 className="w-full px-3 py-2 rounded-xl border border-border-subtle bg-surface-bg text-sm"
               />
@@ -242,6 +243,8 @@ export const MockSsoLogin: React.FC<MockSsoLoginProps> = ({ users, onLogin, onCl
                 value={password}
                 onChange={e => setPassword(e.target.value)}
                 required
+                aria-label="密碼"
+                autoComplete="current-password"
                 placeholder={DEMO_PASSWORD ? `密碼（示範：${DEMO_PASSWORD}）` : '密碼'}
                 className="w-full px-3 py-2 rounded-xl border border-border-subtle bg-surface-bg text-sm"
               />

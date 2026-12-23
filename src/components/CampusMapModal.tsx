@@ -1,9 +1,10 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { ArrowDown, ArrowLeft, CircleCheck, Footprints, MapPin, Navigation, TriangleAlert, X } from 'lucide-react';
 import { Course } from '../types';
 import { OFF_CAMPUS_MAP_QUERY, Transition, buildingLabel, floorLabel, googleMapsUrl, offCampusOf, parseRoom, parseRooms, transitionsAround } from '../lib/campus';
 import { CampusMapSvg } from './CampusMapSvg';
 import { DAY_LABELS, PERIOD_TIMES, formatCourseTime, slotRuns, slotsOf } from '../lib/schedule';
+import { useEscape } from '../lib/useEscape';
 
 interface CampusMapModalProps {
   course: Course;
@@ -44,11 +45,7 @@ export const CampusMapModal: React.FC<CampusMapModalProps> = ({ course, plannedC
   const active: Transition | undefined = transitions[selected];
   const route = active?.route ?? null;
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [onClose]);
+  useEscape(onClose);
 
   // 這門課的大樓永遠是深藍色；路線另一端（前一堂或下一堂）用綠色
   const arriving = active?.next.course.id === course.id;

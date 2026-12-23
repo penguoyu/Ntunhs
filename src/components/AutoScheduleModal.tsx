@@ -3,6 +3,7 @@ import { Check, CircleAlert, Minus, Plus, WandSparkles, X } from 'lucide-react';
 import { Course, StudentProfile } from '../types';
 import { AutoPlan, PlanKey, UnplacedCourse, autoSchedule, fitsTimeRules } from '../lib/autoSchedule';
 import { CREDIT_LIMIT, DAY_LABELS, formatCourseTime, slotsOf } from '../lib/schedule';
+import { useEscape } from '../lib/useEscape';
 import { Timetable } from './CourseSelection';
 
 interface Props {
@@ -113,14 +114,8 @@ export const AutoScheduleModal: React.FC<Props> = ({
   const minCredits = Math.min(CREDIT_LIMIT, Math.max(scheduleCredits + 1, 9));
 
   const closeRef = useRef<HTMLButtonElement>(null);
-  const close = useRef(onClose);
-  close.current = onClose;
-  useEffect(() => {
-    closeRef.current?.focus();
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && close.current();
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, []);
+  useEffect(() => closeRef.current?.focus(), []);
+  useEscape(onClose);
 
   const toggle = <T,>(list: T[], item: T) => (list.includes(item) ? list.filter(x => x !== item) : [...list, item]);
 
