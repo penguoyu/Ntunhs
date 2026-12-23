@@ -7,9 +7,9 @@ import { button, cleanup, click, dialogs, fill, pageText, pressEscape, render, w
 
 const SEARCH = 'input[aria-label="搜尋課程"]';
 
-const loginAs = async (name: string) => {
+const loginAs = async (name: RegExp) => {
   await click(button('快速角色體驗'));
-  await click(button(new RegExp(name)));
+  await click(button(name));
 };
 
 describe('整個網站的操作流程', () => {
@@ -37,9 +37,21 @@ describe('整個網站的操作流程', () => {
     expect(dialogs()).toHaveLength(1);
     expect(pageText()).toContain('登入學生帳號後才能送出登記');
 
-    await loginAs('葛欣妤');
+    await loginAs(/葛欣妤/);
     expect(dialogs()).toHaveLength(0);
     expect(pageText()).toContain('剛才預選的 1 門課已經帶進來');
+  });
+
+  it.each(['沒有這個帳號', '11124026'])('登入失敗（%s）只說帳號或密碼錯誤，不透露帳號是否存在', async account => {
+    await render(<App />);
+    await click(button('登出'));
+    await click(button('登入'));
+    await click(button('帳號密碼登入'));
+    await fill('[autocomplete="username"]', account);
+    await fill('[autocomplete="current-password"]', 'wrong-password');
+    await click(button('驗證並登入系統'));
+    await waitForText('帳號或密碼錯誤，請確認後再試一次');
+    expect(dialogs()).toHaveLength(1);
   });
 
   it('本系找不到時提示其他系所有幾門，按下去改查全部系所', async () => {

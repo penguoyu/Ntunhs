@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { DEPARTMENTS_BY_COLLEGE } from '../data/departments';
-import { useEscape } from '../lib/useEscape';
+import { useEscape } from './useEscape';
 import { UserAccount } from '../types';
 import { Field } from './Field';
 

@@ -4,7 +4,7 @@ import { Course } from '../types';
 import { OFF_CAMPUS_MAP_QUERY, Transition, buildingLabel, floorLabel, googleMapsUrl, offCampusOf, parseRoom, parseRooms, transitionsAround } from '../lib/campus';
 import { CampusMapSvg } from './CampusMapSvg';
 import { DAY_LABELS, PERIOD_TIMES, formatCourseTime, slotRuns, slotsOf } from '../lib/schedule';
-import { useEscape } from '../lib/useEscape';
+import { useEscape } from './useEscape';
 
 interface CampusMapModalProps {
   course: Course;

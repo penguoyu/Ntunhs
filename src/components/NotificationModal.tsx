@@ -1,6 +1,6 @@
 import React from 'react';
 import { ActiveTab, AppNotification } from '../types';
-import { useEscape } from '../lib/useEscape';
+import { useEscape } from './useEscape';
 
 interface NotificationModalProps {
   isOpen: boolean;

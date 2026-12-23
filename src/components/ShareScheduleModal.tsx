@@ -3,7 +3,7 @@ import QRCode from 'qrcode';
 import { Copy, Download, Share2, X } from 'lucide-react';
 import { Course, ShowToast } from '../types';
 import { buildShareUrl } from '../lib/shareSchedule';
-import { useEscape } from '../lib/useEscape';
+import { useEscape } from './useEscape';
 
 interface Props {
   defaultName: string;

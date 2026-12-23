@@ -46,7 +46,7 @@ import {
 import { CURRENT_STAGE, SELECTION_STAGES } from '../data/semester';
 import { STORAGE_KEYS } from '../lib/storage';
 import { keywordTerms, matchesKeyword } from '../lib/courseSearch';
-import { useEscape } from '../lib/useEscape';
+import { useEscape } from './useEscape';
 
 const COMPETITION_STYLE: Record<Competition, { label: string; className: string }> = {
   open: { label: '登記未滿', className: 'text-secondary' },

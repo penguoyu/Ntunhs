@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { hashPassword } from '../data/users';
 import { randomPassword } from '../lib/random';
-import { useEscape } from '../lib/useEscape';
+import { useEscape } from './useEscape';
 import { ShowToast, UserAccount } from '../types';
 import { ConfirmDialog } from './ConfirmDialog';
 import { StatCard } from './StatCard';

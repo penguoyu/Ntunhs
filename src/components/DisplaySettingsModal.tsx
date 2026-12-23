@@ -1,7 +1,7 @@
 import React from 'react';
 import { Monitor, Moon, Sun, X } from 'lucide-react';
 import { DisplayPrefs, FONT_SCALE_PERCENT, FontScale, ThemeMode } from '../lib/display';
-import { useEscape } from '../lib/useEscape';
+import { useEscape } from './useEscape';
 
 interface Props {
   prefs: DisplayPrefs;

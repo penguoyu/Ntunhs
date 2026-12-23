@@ -1,7 +1,7 @@
 import React from 'react';
 import { ExternalLink, X } from 'lucide-react';
 import { CREDIT_LIMIT } from '../lib/schedule';
-import { useEscape } from '../lib/useEscape';
+import { useEscape } from './useEscape';
 
 const RULES: [title: string, text: string][] = [
   ['學分上限', `每學期最多 ${CREDIT_LIMIT} 學分，超過的課不會分發。`],

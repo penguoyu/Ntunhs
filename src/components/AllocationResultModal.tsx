@@ -1,7 +1,7 @@
 import React from 'react';
 import { Check, X } from 'lucide-react';
 import { AllocationOutcome, AllocationResult, formatCourseTime } from '../lib/schedule';
-import { useEscape } from '../lib/useEscape';
+import { useEscape } from './useEscape';
 
 interface AllocationResultModalProps {
   results: AllocationResult[];

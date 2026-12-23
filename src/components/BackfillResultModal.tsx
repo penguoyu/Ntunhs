@@ -2,7 +2,7 @@ import React from 'react';
 import { CircleCheck, CircleX } from 'lucide-react';
 import { Course } from '../types';
 import { formatCourseTime } from '../lib/schedule';
-import { useEscape } from '../lib/useEscape';
+import { useEscape } from './useEscape';
 
 export interface BackfillResult {
   course: Course;

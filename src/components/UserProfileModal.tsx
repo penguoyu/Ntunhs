@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { ShowToast, UserAccount } from '../types';
-import { useEscape } from '../lib/useEscape';
+import { useEscape } from './useEscape';
 import { ChangePasswordForm, LoginRecord } from './AccountSecurity';
 import { Field } from './Field';
 

@@ -2,7 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { TriangleAlert } from 'lucide-react';
 import { Course } from '../types';
 import { formatCourseTime } from '../lib/schedule';
-import { useEscape } from '../lib/useEscape';
+import { useEscape } from './useEscape';
 
 /** 退選前再確認一次，避免誤按 */
 export const ConfirmDropModal: React.FC<{

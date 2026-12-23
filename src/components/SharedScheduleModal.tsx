@@ -3,7 +3,7 @@ import { CalendarPlus, Check, TriangleAlert, Users, X } from 'lucide-react';
 import { Course } from '../types';
 import { SharedSchedule, resolveShared } from '../lib/shareSchedule';
 import { findConflicts, formatCourseTime, slotsOf } from '../lib/schedule';
-import { useEscape } from '../lib/useEscape';
+import { useEscape } from './useEscape';
 import { Timetable } from './CourseSelection';
 
 interface Props {

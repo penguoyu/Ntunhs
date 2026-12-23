@@ -3,7 +3,7 @@ import { Check, CircleAlert, Minus, Plus, WandSparkles, X } from 'lucide-react';
 import { Course, StudentProfile } from '../types';
 import { AutoPlan, PlanKey, UnplacedCourse, autoSchedule, fitsTimeRules } from '../lib/autoSchedule';
 import { CREDIT_LIMIT, DAY_LABELS, formatCourseTime, slotsOf } from '../lib/schedule';
-import { useEscape } from '../lib/useEscape';
+import { useEscape } from './useEscape';
 import { Timetable } from './CourseSelection';
 
 interface Props {

@@ -1,5 +1,5 @@
 import React from 'react';
-import { useEscape } from '../lib/useEscape';
+import { useEscape } from './useEscape';
 
 interface ConfirmDialogProps {
   /** Material Symbols 圖示名稱 */

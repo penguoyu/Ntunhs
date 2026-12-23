@@ -2,7 +2,7 @@ import React from 'react';
 import { CalendarDays, X } from 'lucide-react';
 import { Course } from '../types';
 import { formatCourseTime } from '../lib/schedule';
-import { useEscape } from '../lib/useEscape';
+import { useEscape } from './useEscape';
 import { hasExtractedTopics, weekLabel, weeklyRowsOf } from '../lib/weeklyPlan';
 
 interface WeeklyPlanModalProps {

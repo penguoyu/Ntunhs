@@ -5,7 +5,7 @@ import { Field } from './Field';
 import { MockSsoLogin } from './MockSsoLogin';
 import { clearToken, decodeJwt, loadToken } from '../lib/mockOAuth';
 import { DEPARTMENTS_BY_COLLEGE } from '../data/departments';
-import { useEscape } from '../lib/useEscape';
+import { useEscape } from './useEscape';
 
 const TABS = [
   { key: 'sso', label: 'SSO 登入', icon: 'shield_person' },
@@ -76,26 +76,21 @@ export const LoginModal: React.FC<LoginModalProps> = ({
       u => u.username.toLowerCase() === query || u.email.toLowerCase() === query || (u.studentId && u.studentId === query)
     );
 
-    if (!matched) {
-      showToast('查無此帳號，請確認學號、工號或 Email', 'error');
-      return;
-    }
-
-    if (matched.status === 'suspended') {
-      showToast('此帳號已停用，請聯絡課程管理者', 'error');
-      return;
-    }
-
     if (!window.crypto?.subtle) {
       showToast('瀏覽器無法進行密碼驗證，請改用 localhost 或 HTTPS 網址開啟', 'error');
       return;
     }
-    if (!(await verifyPassword(matched, passwordInput))) {
-      showToast('帳號或密碼錯誤', 'error');
+    // 帳號不存在和密碼錯誤用同一句話，不讓人用登入畫面試出哪些帳號存在
+    if (!matched || !(await verifyPassword(matched, passwordInput))) {
+      showToast('帳號或密碼錯誤，請確認後再試一次', 'error');
       setPasswordInput('');
       return;
     }
     setPasswordInput('');
+    if (matched.status === 'suspended') {
+      showToast('此帳號已停用，請聯絡課程管理者', 'error');
+      return;
+    }
 
     clearToken();
     onLogin(matched, `歡迎回來，${matched.name}（${matched.role === 'admin' ? '課程管理者' : '學生'}）`);

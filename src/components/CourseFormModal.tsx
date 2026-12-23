@@ -7,7 +7,7 @@ import { mergeCourse } from '../lib/courseImport';
 import { DEFAULT_CAPACITY, createCourse } from '../lib/createCourse';
 import { formatPrerequisite, prerequisiteFields } from '../lib/prerequisite';
 import { DAY_LABELS } from '../lib/schedule';
-import { useEscape } from '../lib/useEscape';
+import { useEscape } from './useEscape';
 import { COURSE_CATEGORIES, Course, CourseCategory } from '../types';
 import { Field } from './Field';
 
@@ -61,6 +61,9 @@ interface CourseFormModalProps {
   onClose: () => void;
 }
 
+/** 直接打字的欄位（其餘是選單和勾選） */
+type TextField = Exclude<keyof ReturnType<typeof formOf>, 'department' | 'category' | 'day' | 'isEMI'>;
+
 /** FR-ADM-02／04：新增或編輯一門課，包含先修（擋修）條件 */
 export const CourseFormModal: React.FC<CourseFormModalProps> = ({ course, courses, onSave, onClose }) => {
   const [initial] = useState(() => formOf(course, courses));
@@ -76,10 +79,8 @@ export const CourseFormModal: React.FC<CourseFormModalProps> = ({ course, course
     setForm(prev => ({ ...prev, [key]: value }));
     setError('');
   };
-  const bind = (key: 'id' | 'code' | 'name' | 'englishName' | 'credits' | 'teacher' | 'teacherTitle' | 'room' | 'periods' | 'extraSlots' | 'capacity' | 'prerequisite' | 'description' | 'tags') => ({
-    value: form[key],
-    onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => set(key, e.target.value),
-  });
+  /** 文字欄位的 onChange */
+  const typed = (key: TextField) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => set(key, e.target.value);
 
   const knownDepartment = collegeOf(form.department) !== undefined;
 
@@ -147,16 +148,16 @@ export const CourseFormModal: React.FC<CourseFormModalProps> = ({ course, course
           <div className="p-6 overflow-y-auto space-y-4 flex-1">
             <div className="grid grid-cols-2 gap-4">
               <Field label="課程代碼" hint={course && '建立後不能修改'}>
-                <input type="text" required disabled={!!course} {...bind('id')} className={`${INPUT} font-mono`} />
+                <input type="text" required disabled={!!course} value={form.id} onChange={typed('id')} className={`${INPUT} font-mono`} />
               </Field>
               <Field label="課號">
-                <input type="text" required {...bind('code')} className={`${INPUT} font-mono`} />
+                <input type="text" required value={form.code} onChange={typed('code')} className={`${INPUT} font-mono`} />
               </Field>
               <Field label="課程名稱">
-                <input type="text" required {...bind('name')} className={INPUT} />
+                <input type="text" required value={form.name} onChange={typed('name')} className={INPUT} />
               </Field>
               <Field label="英文名稱">
-                <input type="text" {...bind('englishName')} className={INPUT} />
+                <input type="text" value={form.englishName} onChange={typed('englishName')} className={INPUT} />
               </Field>
               <Field label="開課系所">
                 <select value={form.department} onChange={e => set('department', e.target.value)} className={INPUT}>
@@ -183,19 +184,19 @@ export const CourseFormModal: React.FC<CourseFormModalProps> = ({ course, course
                 </select>
               </Field>
               <Field label="授課教師" hint="多位教師用「、」分開">
-                <input type="text" required {...bind('teacher')} className={INPUT} />
+                <input type="text" required value={form.teacher} onChange={typed('teacher')} className={INPUT} />
               </Field>
               <Field label="教師職稱（可留空）">
-                <input type="text" {...bind('teacherTitle')} className={INPUT} />
+                <input type="text" value={form.teacherTitle} onChange={typed('teacherTitle')} className={INPUT} />
               </Field>
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
               <Field label="學分">
-                <input type="number" required step="0.5" min="0" max="20" {...bind('credits')} className={INPUT} />
+                <input type="number" required step="0.5" min="0" max="20" value={form.credits} onChange={typed('credits')} className={INPUT} />
               </Field>
               <Field label="名額">
-                <input type="number" required step="1" min="1" max="999" {...bind('capacity')} className={INPUT} />
+                <input type="number" required step="1" min="1" max="999" value={form.capacity} onChange={typed('capacity')} className={INPUT} />
               </Field>
               <Field label="星期">
                 <select value={form.day} onChange={e => set('day', Number(e.target.value))} className={INPUT}>
@@ -210,7 +211,8 @@ export const CourseFormModal: React.FC<CourseFormModalProps> = ({ course, course
                   type="text"
                   required={form.day > 0}
                   disabled={!form.day}
-                  {...bind('periods')}
+                  value={form.periods}
+                  onChange={typed('periods')}
                   placeholder="2-4 或 3,4,6,7"
                   className={`${INPUT} font-mono`}
                 />
@@ -219,12 +221,13 @@ export const CourseFormModal: React.FC<CourseFormModalProps> = ({ course, course
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <Field label="教室" hint={roomHint(form.room)}>
-                <input type="text" {...bind('room')} placeholder="例如 G303" className={`${INPUT} font-mono`} />
+                <input type="text" value={form.room} onChange={typed('room')} placeholder="例如 G303" className={`${INPUT} font-mono`} />
               </Field>
               <Field label="其他時段（一週上多次課才填）">
                 <input
                   type="text"
-                  {...bind('extraSlots')}
+                  value={form.extraSlots}
+                  onChange={typed('extraSlots')}
                   placeholder="四 1-2 F301；五 3-4 F302"
                   className={`${INPUT} font-mono`}
                 />
@@ -232,15 +235,15 @@ export const CourseFormModal: React.FC<CourseFormModalProps> = ({ course, course
             </div>
 
             <Field label="先修科目" hint="用「、」分開；擇一時用「或」，例如：資料結構、程式設計或計算機概論。留空就是不擋修">
-              <input type="text" {...bind('prerequisite')} className={INPUT} />
+              <input type="text" value={form.prerequisite} onChange={typed('prerequisite')} className={INPUT} />
             </Field>
 
             <Field label="課程簡介">
-              <textarea rows={3} {...bind('description')} className={INPUT} />
+              <textarea rows={3} value={form.description} onChange={typed('description')} className={INPUT} />
             </Field>
 
             <Field label="標籤（用「、」分開）">
-              <input type="text" {...bind('tags')} className={INPUT} />
+              <input type="text" value={form.tags} onChange={typed('tags')} className={INPUT} />
             </Field>
 
             <label className="flex items-center gap-2 cursor-pointer text-xs font-medium text-on-surface w-fit">

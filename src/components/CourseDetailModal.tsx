@@ -3,7 +3,7 @@ import { Course, SDG_LIST, ShowToast, StudentProfile, WaitlistEntry } from '../t
 import { CourseDetailBody } from './CourseDetailBody';
 import { WeeklyPlanModal } from './WeeklyPlanModal';
 import { coursesOverlap, formatCourseTime, seatsLeft, slotsOf } from '../lib/schedule';
-import { useEscape } from '../lib/useEscape';
+import { useEscape } from './useEscape';
 
 interface CourseDetailModalProps {
   course: Course;

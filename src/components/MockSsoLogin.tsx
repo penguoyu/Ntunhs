@@ -111,12 +111,11 @@ export const MockSsoLogin: React.FC<MockSsoLoginProps> = ({ users, onLogin, onCl
     e.preventDefault();
     const q = account.trim().toLowerCase();
     const u = users.find(x => x.username.toLowerCase() === q || x.email.toLowerCase() === q || x.studentId === q);
-    if (!u) return showToast('SSO：查無此帳號', 'error');
-    if (u.status !== 'active') return showToast('SSO：此帳號已停用', 'error');
-    if (!(await verifyPassword(u, password))) {
+    if (!u || !(await verifyPassword(u, password))) {
       setPassword('');
       return showToast('SSO：帳號或密碼錯誤', 'error');
     }
+    if (u.status !== 'active') return showToast('SSO：此帳號已停用', 'error');
     setSsoUser(u);
     setStage('consent');
   };
