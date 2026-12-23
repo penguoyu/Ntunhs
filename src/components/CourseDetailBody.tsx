@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Course, SDG_LIST, StudentProfile } from '../types';
+import { stableHash } from '../lib/hash';
 import { checkPrerequisite, gradingStyle, seatsLeft, seniorsTaken, starText } from '../lib/schedule';
 import { TOTAL_WEEKS, gradingPlanOf, weeklyRowsOf } from '../lib/weeklyPlan';
 
@@ -23,10 +24,9 @@ const REVIEW_TEMPLATES = [
   '報告和出席佔比較高，適合不喜歡純筆試的同學。',
 ];
 const REVIEW_AUTHORS = ['同系學長', '同系學姊', '外系修課同學', '去年修課同學'];
-const hash = (s: string) => [...s].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 0);
 const demoReviews = (course: Course) =>
   [0, 1].map(i => {
-    const h = hash(course.id + i);
+    const h = stableHash(course.id + i);
     return {
       author: REVIEW_AUTHORS[(h >>> 4) % REVIEW_AUTHORS.length],
       semester: i === 0 ? '114-1' : '113-1',
@@ -37,15 +37,15 @@ const demoReviews = (course: Course) =>
 
 const semesterLabel = (code: string) => `${code.slice(0, 3)}-${code.slice(3)}`;
 
-interface RealCourseBodyProps {
+interface CourseDetailBodyProps {
   course: Course;
   student?: Pick<StudentProfile, 'passedCourses'>;
   /** 打開每週上課進度表 */
   onOpenWeekly?: () => void;
 }
 
-/** 真實開課資料的課程詳情：只顯示學校資料裡有的內容，加上歷年開課紀錄 */
-export const RealCourseBody: React.FC<RealCourseBodyProps> = ({ course, student, onOpenWeekly }) => {
+/** 課程詳情內容：課程資料、歷年開課紀錄與標示為模擬的參考資訊；學校匯入與管理者新增的課都用這一份 */
+export const CourseDetailBody: React.FC<CourseDetailBodyProps> = ({ course, student, onOpenWeekly }) => {
   // 歷年資料檔較大，打開課程詳情時才載入
   const [history, setHistory] = useState<HistoryEntry[] | null>(null);
   useEffect(() => {
@@ -87,7 +87,7 @@ export const RealCourseBody: React.FC<RealCourseBodyProps> = ({ course, student,
           <span className="text-[0.6875rem] text-text-muted">
             {archived
               ? `${archived.slice(0, 3)}-${archived.slice(3)} 實際人數`
-              : `${left === 0 ? '已額滿' : `餘 ${left} 席`}（名額 ${course.capacity} 為推估）`}
+              : `${left === 0 ? '已額滿' : `餘 ${left} 席`}（名額 ${course.capacity}${course.capacityEstimated ? ' 為推估' : ''}）`}
           </span>
         </div>
         <div className={metric}>
@@ -109,14 +109,16 @@ export const RealCourseBody: React.FC<RealCourseBodyProps> = ({ course, student,
       </div>
 
       <div className={card}>
-        <h4 className="font-medium text-xs sm:text-sm text-primary mb-1.5">課程簡介</h4>
-        <p className="text-xs text-text-secondary leading-relaxed whitespace-pre-line">{course.description}</p>
+        <h3 className="font-medium text-xs sm:text-sm text-primary mb-1.5">課程簡介</h3>
+        <p className="text-xs text-text-secondary leading-relaxed whitespace-pre-line">
+          {course.description || '開課單位尚未提供課程簡介。'}
+        </p>
       </div>
 
       {!archived && (
       <div className={`${card} flex items-center justify-between gap-3`}>
         <div className="min-w-0">
-          <h4 className="font-medium text-xs sm:text-sm text-primary">每週上課進度</h4>
+          <h3 className="font-medium text-xs sm:text-sm text-primary">每週上課進度</h3>
           <p className="text-[0.6875rem] text-text-muted mt-0.5 truncate">
             共 {TOTAL_WEEKS} 週・第 1 週 {firstWeek?.date}・{firstTopic ? `第 2 週起：${firstTopic}` : ''}（模擬）
           </p>
@@ -134,7 +136,7 @@ export const RealCourseBody: React.FC<RealCourseBodyProps> = ({ course, student,
 
       <div className={`${card} text-xs`}>
         <div className="flex items-center justify-between mb-3">
-          <h4 className="font-medium text-xs sm:text-sm text-primary">成績評定標準</h4>
+          <h3 className="font-medium text-xs sm:text-sm text-primary">成績評定標準</h3>
           <span className="text-[0.6875rem] text-text-muted">模擬資料，以授課老師公布為準</span>
         </div>
         <div className="space-y-2.5">
@@ -155,7 +157,7 @@ export const RealCourseBody: React.FC<RealCourseBodyProps> = ({ course, student,
 
       {(course.note || course.requires?.length) && (
         <div className={`${card} space-y-2 text-xs`}>
-          <h4 className="font-medium text-xs sm:text-sm text-primary">修課限制與先修條件</h4>
+          <h3 className="font-medium text-xs sm:text-sm text-primary">修課限制與先修條件</h3>
           {course.note && <p className="text-text-secondary leading-relaxed whitespace-pre-line">{course.note}</p>}
           {(course.requires ?? []).map(group => {
             const ok = prereq ? !prereq.missing.includes(group) : false;
@@ -172,7 +174,7 @@ export const RealCourseBody: React.FC<RealCourseBodyProps> = ({ course, student,
       {course.ratingCount > 0 && (
         <div className={`${card} text-xs`}>
           <div className="flex items-center justify-between mb-3">
-            <h4 className="font-medium text-xs sm:text-sm text-primary">學長姐修課參考</h4>
+            <h3 className="font-medium text-xs sm:text-sm text-primary">學長姐修課參考</h3>
             <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[0.6875rem] font-semibold">
               模擬資料，非真實評價
             </span>
@@ -222,7 +224,7 @@ export const RealCourseBody: React.FC<RealCourseBodyProps> = ({ course, student,
 
       <div className={card}>
         <div className="flex items-center justify-between mb-3">
-          <h4 className="font-medium text-xs sm:text-sm text-primary">歷年開課紀錄</h4>
+          <h3 className="font-medium text-xs sm:text-sm text-primary">歷年開課紀錄</h3>
           <span className="text-[0.6875rem] text-text-muted">資料來源：學校全校修課資料表</span>
         </div>
         {history === null ? (
@@ -269,10 +271,10 @@ export const RealCourseBody: React.FC<RealCourseBodyProps> = ({ course, student,
       {/* SDGs：學校資料沒有，依課名自動對應（模擬） */}
       <div className="bg-surface-card rounded-2xl p-4 sm:p-5 shadow-sm border border-border-subtle">
         <div className="flex items-center justify-between gap-2 mb-3">
-          <h4 className="font-medium text-sm text-primary flex items-center gap-1.5">
+          <h3 className="font-medium text-sm text-primary flex items-center gap-1.5">
             <span className="material-symbols-outlined text-[1.125rem] text-emerald-600">eco</span>
             SDGs 永續發展目標
-          </h4>
+          </h3>
           <span className="text-[0.6875rem] text-text-muted">
             {course.sdgsAuto ? '依課名與摘要自動對應（模擬），正式版以課程大綱填報為準' : `已對應 ${course.sdgs?.length ?? 0} 項`}
           </span>

@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { randomId } from './lib/random';
-import { ActiveTab, Course, UserAccount, StudentProfile, WaitlistEntry, AppNotification } from './types';
+import { ActiveTab, Course, ShowToast, UserAccount, StudentProfile, WaitlistEntry, AppNotification } from './types';
 import { COURSES_DATA } from './data/courses';
 import { StudentPlan, GUEST_PLAN_KEY, emptyPlan, defaultPlanFor } from './data/studentPlans';
 import { INITIAL_USERS, DEFAULT_STUDENT_USER } from './data/users';
@@ -21,7 +21,7 @@ import { AdminCourseImport } from './components/AdminCourseImport';
 import { AdminUserManagement } from './components/AdminUserManagement';
 import { AdminAnalytics } from './components/AdminAnalytics';
 import { AllocationResultModal } from './components/AllocationResultModal';
-import { AllocationResult, allocate, findConflicts, seatsLeft } from './lib/schedule';
+import { AllocationResult, allocate, findConflicts, formatCourseTime, seatsLeft } from './lib/schedule';
 import { CampusMapModal } from './components/CampusMapModal';
 import { BackfillResult, BackfillResultModal } from './components/BackfillResultModal';
 import { ConfirmDropModal } from './components/ConfirmDropModal';
@@ -29,7 +29,9 @@ import { backfillBlock, blockText, initialAhead } from './lib/waitlist';
 import { DisplaySettingsModal } from './components/DisplaySettingsModal';
 import { ShareScheduleModal } from './components/ShareScheduleModal';
 import { SharedScheduleModal } from './components/SharedScheduleModal';
-import { programsOf } from './data/programs';
+import { SelectionRulesModal } from './components/SelectionRulesModal';
+import { SiteFooter } from './components/SiteFooter';
+import { Toast, ToastMessage } from './components/Toast';
 import { DisplayPrefs, applyDisplayPrefs, isDarkTheme, loadDisplayPrefs, saveDisplayPrefs, watchSystemTheme } from './lib/display';
 import { SharedSchedule, clearShareHash, parseShareHash } from './lib/shareSchedule';
 import { STORAGE_KEYS, readJSON, removeItem, resetIfVersionChanged, writeJSON } from './lib/storage';
@@ -38,7 +40,7 @@ import { STORAGE_KEYS, readJSON, removeItem, resetIfVersionChanged, writeJSON } 
  * 資料版本：修改 src/data 內的預設資料後請一併更新，
  * 瀏覽器中舊的 localStorage 快取就會被清掉，改用新的預設資料。
  */
-const DATA_VERSION = '2026-12-22-programs';
+const DATA_VERSION = '2026-12-23-courses';
 const DATA_KEYS = [
   STORAGE_KEYS.coursesCatalog,
   'ntunhs_cart',
@@ -70,8 +72,9 @@ export default function App() {
     readJSON<UserAccount[]>(STORAGE_KEYS.users, INITIAL_USERS, Array.isArray)
   );
 
+  // 存成 null 代表使用者已登出；第一次開啟（沒有紀錄）才用預設的示範學生
   const [currentUser, setCurrentUser] = useState<UserAccount | null>(() =>
-    readJSON<UserAccount>(STORAGE_KEYS.currentUser, DEFAULT_STUDENT_USER, isUserAccount)
+    readJSON<UserAccount | null>(STORAGE_KEYS.currentUser, DEFAULT_STUDENT_USER, v => v === null || isUserAccount(v))
   );
 
   // Current tab - default is Student Course Search
@@ -133,8 +136,15 @@ export default function App() {
   const [inspectingCourse, setInspectingCourse] = useState<Course | null>(null);
   const [isNotificationOpen, setIsNotificationOpen] = useState(false);
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
+  /** 需要登入才能繼續時，在登入視窗說明原因 */
+  const [loginReason, setLoginReason] = useState('');
+  const openLogin = (reason = '') => {
+    setLoginReason(reason);
+    setIsLoginModalOpen(true);
+  };
+  const [isRulesOpen, setIsRulesOpen] = useState(false);
   const [isUserProfileModalOpen, setIsUserProfileModalOpen] = useState(false);
-  const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [toast, setToast] = useState<ToastMessage | null>(null);
   const [allocationResults, setAllocationResults] = useState<AllocationResult[] | null>(null);
   const [mapCourse, setMapCourse] = useState<Course | null>(null);
   const [backfillResult, setBackfillResult] = useState<BackfillResult | null>(null);
@@ -145,8 +155,7 @@ export default function App() {
   }, [users]);
 
   useEffect(() => {
-    if (currentUser) writeJSON(STORAGE_KEYS.currentUser, currentUser);
-    else removeItem(STORAGE_KEYS.currentUser);
+    writeJSON(STORAGE_KEYS.currentUser, currentUser);
   }, [currentUser]);
 
   useEffect(() => {
@@ -155,16 +164,16 @@ export default function App() {
   }, [plans]);
 
   const toastTimer = useRef<number | undefined>(undefined);
-  const showToast = (msg: string) => {
-    setToastMessage(msg);
+  const showToast: ShowToast = (text, kind = 'success') => {
+    setToast({ text, kind });
     window.clearTimeout(toastTimer.current);
-    toastTimer.current = window.setTimeout(() => setToastMessage(null), 3200);
+    toastTimer.current = window.setTimeout(() => setToast(null), kind === 'error' ? 5000 : 3200);
   };
 
   useEffect(() => {
     // 課程資料較大，容量不足時提醒管理者異動不會保留
     if (!writeJSON(STORAGE_KEYS.coursesCatalog, courses)) {
-      showToast('本機儲存空間不足，課程異動只在這次瀏覽有效');
+      showToast('本機儲存空間不足，課程異動只在這次瀏覽有效', 'error');
     }
     // oxlint-disable-next-line react/exhaustive-effect-dependencies -- 只在課程資料變更時寫入
   }, [courses]);
@@ -229,13 +238,25 @@ export default function App() {
   };
 
   // Auth & Role handling
-  const handleLogin = (user: UserAccount) => {
-    setCurrentUser(user);
-    if (user.role === 'admin') {
-      setCurrentTab('admin-courses');
-    } else {
-      setCurrentTab('search-courses');
+  const handleLogin = (user: UserAccount, message: string) => {
+    const signedIn: UserAccount = { ...user, lastLogin: new Date().toLocaleString('sv-SE').slice(0, 16) };
+    setUsers(prev => prev.map(u => (u.id === user.id ? signedIn : u)));
+
+    // 訪客先挑好課再登入時，把預選的課帶進學生自己的預選清單
+    let carried = 0;
+    if (!currentUser && user.role === 'student' && cart.length > 0) {
+      const own = plans[user.id] ?? defaultPlanFor(user);
+      const fresh = cart.filter(id => !own.cart.includes(id) && !own.scheduleIds.includes(id));
+      carried = fresh.length;
+      setPlans(prev => {
+        const { [GUEST_PLAN_KEY]: _guest, ...rest } = prev;
+        return { ...rest, [user.id]: { ...own, cart: [...own.cart, ...fresh] } };
+      });
     }
+
+    setCurrentUser(signedIn);
+    setCurrentTab(user.role === 'admin' ? 'admin-courses' : 'search-courses');
+    showToast(carried > 0 ? `${message}，剛才預選的 ${carried} 門課已經帶進來` : message);
   };
 
   const handleLogout = () => {
@@ -247,31 +268,30 @@ export default function App() {
       return rest;
     });
     setCurrentTab('search-courses');
-    showToast('您已成功安全登出系統。目前為訪客瀏覽模式');
+    showToast('已登出，目前是訪客瀏覽');
   };
 
   const handleRegisterUser = (newUser: UserAccount) => {
     setUsers(prev => [newUser, ...prev]);
   };
 
-  const handleQuickSwitchRole = () => {
+  /** 展示用：直接換成另一種身分的示範帳號 */
+  const switchToRole = (role: UserAccount['role']) => {
     // 換身分時清掉前一個身分的 SSO 權杖，避免帶著舊權限
     clearToken();
-    if (!currentUser || currentUser.role === 'admin') {
-      const studentUser =
-        users.find(u => u.role === 'student' && u.status === 'active') ||
-        INITIAL_USERS.find(u => u.role === 'student')!;
-      setCurrentUser(studentUser);
-      setCurrentTab('search-courses');
-      showToast(`已切換為學生身分：${studentUser.name} (${studentUser.department})`);
-    } else {
-      const adminUser =
-        users.find(u => u.role === 'admin' && u.status === 'active') ||
-        INITIAL_USERS.find(u => u.role === 'admin')!;
-      setCurrentUser(adminUser);
-      setCurrentTab('admin-courses');
-      showToast(`已切換為課程管理者身分：${adminUser.name} (${adminUser.department})`);
-    }
+    const demoUser = INITIAL_USERS.find(u => u.role === role)!;
+    const candidates = users.filter(u => u.role === role && u.status === 'active');
+    const user = candidates.find(u => u.id === demoUser.id) ?? candidates[0] ?? demoUser;
+    handleLogin(user, `已切換為${role === 'admin' ? '課程管理者' : '學生'}：${user.name}（${user.department}）`);
+  };
+  const handleQuickSwitchRole = () => switchToRole(currentUser?.role === 'student' ? 'admin' : 'student');
+
+  /** 送出登記、候補這類動作需要學生身分；訪客先請他登入，預選的課會帶進登入後的帳號 */
+  const requireStudent = (action: string): boolean => {
+    if (currentUser?.role === 'student') return true;
+    if (currentUser) showToast(`管理者帳號不能${action}，請切換成學生身分`, 'error');
+    else openLogin(`登入學生帳號後才能${action}，你預選的課會保留。`);
+    return false;
   };
 
   // Course Management CRUD Callbacks
@@ -295,26 +315,19 @@ export default function App() {
             cart: p.cart.filter(id => id !== courseId),
             scheduleIds: p.scheduleIds.filter(id => id !== courseId),
             favorites: p.favorites.filter(id => id !== courseId),
+            waitlist: (p.waitlist ?? []).filter(w => w.courseId !== courseId),
           },
         ])
       )
     );
   };
 
-  // Batch Import Course Callback
-  const handleBatchImport = (incomingCourses: Course[], overwrite: boolean) => {
+  /** 批次匯入：代碼相同的覆蓋，其餘加在最前面 */
+  const handleImportCourses = (incoming: Course[]) => {
     setCourses(prev => {
-      if (overwrite) {
-        const incomingMap = new Map(incomingCourses.map(c => [c.id, c]));
-        const updatedExisting = prev.map(c => incomingMap.has(c.id) ? incomingMap.get(c.id)! : c);
-        const existingIds = new Set(prev.map(c => c.id));
-        const completelyNew = incomingCourses.filter(c => !existingIds.has(c.id));
-        return [...completelyNew, ...updatedExisting];
-      } else {
-        const existingIds = new Set(prev.map(c => c.id));
-        const nonDuplicate = incomingCourses.filter(c => !existingIds.has(c.id));
-        return [...nonDuplicate, ...prev];
-      }
+      const incomingById = new Map(incoming.map(c => [c.id, c]));
+      const existingIds = new Set(prev.map(c => c.id));
+      return [...incoming.filter(c => !existingIds.has(c.id)), ...prev.map(c => incomingById.get(c.id) ?? c)];
     });
   };
 
@@ -324,14 +337,27 @@ export default function App() {
   };
 
   const handleUpdateUser = (updatedUser: UserAccount) => {
-    setUsers(prev => prev.map(u => u.id === updatedUser.id ? updatedUser : u));
-    if (currentUser && currentUser.id === updatedUser.id) {
-      setCurrentUser(updatedUser);
-    }
+    setUsers(prev => prev.map(u => (u.id === updatedUser.id ? updatedUser : u)));
+    if (currentUser?.id === updatedUser.id) setCurrentUser(updatedUser);
+    if (updatedUser.role !== 'student') return;
+    // 學籍資料裡也有姓名、系所和聯絡方式，一起更新
+    const { name, department, email, phone, username, studentId = username } = updatedUser;
+    setPlans(prev => {
+      const own = prev[updatedUser.id] ?? defaultPlanFor(updatedUser);
+      return { ...prev, [updatedUser.id]: { ...own, profile: { ...own.profile, name, department, email, phone, studentId } } };
+    });
   };
 
   const handleDeleteUser = (userId: string) => {
+    const target = users.find(u => u.id === userId);
     setUsers(prev => prev.filter(u => u.id !== userId));
+    // 帳號刪除後，課表、個人資料和搜尋紀錄（以學號區分）也一起刪掉
+    setPlans(prev => {
+      const { [userId]: _deleted, ...rest } = prev;
+      return rest;
+    });
+    const studentId = plans[userId]?.profile.studentId ?? target?.studentId;
+    if (studentId) removeItem(STORAGE_KEYS.recentSearches(studentId));
   };
 
   // Student Cart & Schedule Actions（購物車陣列順序 = 志願序）
@@ -347,7 +373,7 @@ export default function App() {
     const planned = courses.filter(c => scheduleIds.includes(c.id) || cart.includes(c.id));
     const clashes = findConflicts(target, planned);
     if (clashes.length > 0) {
-      showToast(`已加入預選，但與 ${clashes.map(c => `《${c.name}》`).join('、')} 衝堂`);
+      showToast(`已加入預選，但與 ${clashes.map(c => `《${c.name}》`).join('、')} 衝堂`, 'info');
     } else {
       showToast(`已加入預選：《${target.name}》`);
     }
@@ -386,6 +412,7 @@ export default function App() {
 
   /** FR-07：額滿課程加入／取消候補 */
   const handleToggleWaitlist = (courseId: string) => {
+    if (!requireStudent('登記候補')) return;
     const target = courses.find(c => c.id === courseId);
     if (!target) return;
     if (waitlist.some(w => w.courseId === courseId)) {
@@ -394,7 +421,7 @@ export default function App() {
       return;
     }
     if (seatsLeft(target) > 0) {
-      showToast('這門課還有名額，請直接預選');
+      showToast('這門課還有名額，請直接預選', 'info');
       return;
     }
     const ahead = initialAhead(courseId, studentProfile.studentId || planKey);
@@ -430,11 +457,12 @@ export default function App() {
     setScheduleIds([...scheduleIds, courseId]);
     setCart(cart.filter(id => id !== courseId));
     setBackfillResult({ course: target, accepted: true });
-    notify({ kind: 'success', title: '候補遞補成功', desc: `《${target.name}》已自動加入您的課表（${target.timeStr}）。`, tab: 'search-courses', actionText: '查看課表' });
+    notify({ kind: 'success', title: '候補遞補成功', desc: `《${target.name}》已自動加入您的課表（${formatCourseTime(target)}）。`, tab: 'search-courses', actionText: '查看課表' });
   };
 
   /** 模擬送出登記：依志願序電腦分發，未分發的課保留在預選清單 */
   const handleSubmitCart = () => {
+    if (!requireStudent('送出登記')) return;
     const byId = new Map(courses.map(c => [c.id, c]));
     const schedule = scheduleIds.map(id => byId.get(id)).filter((c): c is Course => !!c);
     const registering = cart
@@ -490,7 +518,7 @@ export default function App() {
           }}
           unreadCount={unreadCount}
           onOpenNotifications={() => setIsNotificationOpen(true)}
-          onOpenLogin={() => setIsLoginModalOpen(true)}
+          onOpenLogin={() => openLogin()}
           onOpenUserProfile={() => setIsUserProfileModalOpen(true)}
           onQuickSwitchRole={handleQuickSwitchRole}
           onLogout={handleLogout}
@@ -500,7 +528,7 @@ export default function App() {
 
         {/* Content View Container */}
         <main
-          className={`flex-1 w-full pb-28 sm:pb-32 xl:pb-16 ${
+          className={`flex-1 w-full pb-10 xl:pb-16 ${
             deviceMode === 'mobile' 
               ? 'pt-4 px-3' 
               : currentUser?.role === 'admin'
@@ -526,7 +554,7 @@ export default function App() {
           {currentTab === 'admin-import' && (
             <AdminCourseImport
               currentCourses={courses}
-              onBatchImport={handleBatchImport}
+              onImport={handleImportCourses}
               showToast={showToast}
             />
           )}
@@ -604,69 +632,24 @@ export default function App() {
               cartCourses={cartCourses}
               onUpdateUser={handleUpdateUser}
               onUpdateStudent={setStudentProfile}
-              onOpenLogin={() => setIsLoginModalOpen(true)}
+              onOpenLogin={() => openLogin()}
               onNavigateTab={goToTab}
-              onSwitchToAdmin={() => {
-                clearToken();
-                const adminUser = users.find(u => u.role === 'admin') || INITIAL_USERS.find(u => u.role === 'admin')!;
-                setCurrentUser(adminUser);
-                setCurrentTab('admin-courses');
-                showToast(`已切換為教務處課務管理員身分：${adminUser.name}`);
-              }}
+              onSwitchToAdmin={() => switchToRole('admin')}
               onLogout={handleLogout}
               showToast={showToast}
             />
           )}
         </main>
 
-        {/* Global Footer (Desktop) */}
-        <footer className={`w-full bg-surface-card border-t border-border-subtle py-6 px-4 sm:px-6 xl:px-10 mt-12 text-xs text-text-muted ${
-          deviceMode === 'mobile' ? 'hidden' : 'hidden xl:block'
-        }`}>
-          <div className="max-w-[1680px] mx-auto flex flex-col md:flex-row items-center justify-between gap-3">
-            <div className="flex items-center gap-2">
-              <span className="font-semibold text-on-surface">國立臺北護理健康大學 教務處課務組</span>
-              <span>© 2026 NTUNHS Course Master System. All rights reserved.</span>
-            </div>
-            <div className="flex items-center gap-4 text-text-secondary">
-              <button 
-                onClick={() => {
-                  if (currentUser) {
-                    setIsUserProfileModalOpen(true);
-                  } else {
-                    setIsLoginModalOpen(true);
-                  }
-                }} 
-                className="hover:text-primary transition-colors font-medium"
-              >
-                {currentUser ? '個人帳號管理' : '校務帳號登入'}
-              </button>
-              <button 
-                onClick={() => setIsLoginModalOpen(true)} 
-                className="hover:text-primary transition-colors font-medium"
-              >
-                切換登入身分
-              </button>
-              {currentUser && (
-                <button 
-                  onClick={handleLogout}
-                  className="hover:text-rose-600 text-rose-500 transition-colors font-medium"
-                >
-                  安全登出
-                </button>
-              )}
-              <button onClick={() => showToast('已下載選課法規與選修修課須知 (PDF)')} className="hover:text-primary transition-colors">
-                選課法規與須知
-              </button>
-              <button onClick={() => { const dp = programsOf(studentProfile.department); showToast(dp ? `${dp[0]}學程：${dp[1].programs.map(p => p.name).join('、')}${dp[1].rule ? `（${dp[1].rule}）` : ''}。進度請看帳號中心「學籍與選課權益」` : '學程依各系規定認列學分，請洽開課系所'); }} className="hover:text-primary transition-colors">
-                跨領域學程指南
-              </button>
-              <button onClick={() => showToast('課務諮詢專線：(02)2822-7101 分機 2210')} className="hover:text-primary transition-colors">
-                技術支援與回報
-              </button>
-            </div>
-          </div>
-        </footer>
+        <SiteFooter
+          currentUser={currentUser}
+          compact={deviceMode === 'mobile'}
+          hasSummaryBar={currentTab === 'search-courses'}
+          onOpenRules={() => setIsRulesOpen(true)}
+          onOpenAccount={() => (currentUser ? setIsUserProfileModalOpen(true) : openLogin())}
+          onOpenPrograms={() => goToTab('user-profile')}
+          onLogout={handleLogout}
+        />
 
         {/* Mobile Fixed Bottom Navigation (Role-Adaptive) */}
         <BottomNav
@@ -705,8 +688,7 @@ export default function App() {
             compact={deviceMode === 'mobile'}
             onApply={handleApplyAutoSchedule}
             onViewCourseDetail={course => setInspectingCourse(course)}
-            // 從排課視窗點開課程詳情時，按 Esc 不要連底下的排課視窗一起關掉
-            onClose={() => !inspectingCourse && setIsAutoScheduleOpen(false)}
+            onClose={() => setIsAutoScheduleOpen(false)}
           />
         )}
 
@@ -725,6 +707,7 @@ export default function App() {
             onToggleFavorite={handleToggleFavorite}
             waitlistEntry={waitlist.find(w => w.courseId === inspectingCourse.id)}
             onToggleWaitlist={currentUser?.role === 'student' ? handleToggleWaitlist : undefined}
+            readOnly={currentUser?.role === 'admin'}
             onOpenMap={course => setMapCourse(course)}
             onClose={() => setInspectingCourse(null)}
             showToast={showToast}
@@ -745,6 +728,7 @@ export default function App() {
         {/* Login Modal */}
         <LoginModal
           isOpen={isLoginModalOpen}
+          reason={loginReason}
           onClose={() => setIsLoginModalOpen(false)}
           currentUser={currentUser}
           users={users}
@@ -761,9 +745,7 @@ export default function App() {
             isOpen={isUserProfileModalOpen}
             onClose={() => setIsUserProfileModalOpen(false)}
             currentUser={currentUser}
-            student={studentProfile}
             onUpdateUser={handleUpdateUser}
-            onUpdateStudent={setStudentProfile}
             onLogout={handleLogout}
             showToast={showToast}
           />
@@ -809,13 +791,9 @@ export default function App() {
           />
         )}
 
-        {/* Global Toast Notification */}
-        {toastMessage && (
-          <div className="fixed top-20 left-1/2 -translate-x-1/2 z-[70] bg-inverse-surface text-inverse-on-surface px-5 py-2.5 rounded-full shadow-2xl font-medium text-xs sm:text-sm flex items-center gap-2 animate-in fade-in slide-in-from-top-2 border border-white/10">
-            <span className="material-symbols-outlined text-[1.125rem] text-secondary-fixed">check_circle</span>
-            <span>{toastMessage}</span>
-          </div>
-        )}
+        {isRulesOpen && <SelectionRulesModal onClose={() => setIsRulesOpen(false)} />}
+
+        <Toast toast={toast} />
       </div>
     </div>
   );

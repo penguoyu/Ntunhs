@@ -1,10 +1,10 @@
-# 型別檢查與打包、npm audit、Semgrep、OWASP ZAP（本機部署）、gitleaks（含完整 git 歷史）
-# 有中風險（moderate）以上的套件弱點，或找到硬編碼金鑰，這個檢查就會失敗
+# 型別檢查、單元測試與打包、npm audit、Semgrep、OWASP ZAP（本機部署）、gitleaks（含完整 git 歷史）
+# 有中風險（moderate）以上的弱點，或找到硬編碼金鑰，這個檢查就會失敗
 name: 弱點與金鑰掃描
 
 on:
-  push:
-    branches: [main]
+  # main 更新時由 deploy-pages.yml 呼叫，通過才會部署
+  workflow_call:
   pull_request:
     branches: [main]
   schedule:
@@ -16,7 +16,7 @@ permissions:
 
 jobs:
   build:
-    name: 型別檢查與打包
+    name: 型別檢查、測試與打包
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4

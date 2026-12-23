@@ -1,23 +1,38 @@
 import React, { useState } from 'react';
-import { UserAccount } from '../types';
+import { ShowToast, UserAccount } from '../types';
 import { DEMO_PASSWORD, hashPassword, verifyPassword } from '../data/users';
+import { Field } from './Field';
 import { MockSsoLogin } from './MockSsoLogin';
 import { clearToken, decodeJwt, loadToken } from '../lib/mockOAuth';
 import { DEPARTMENTS_BY_COLLEGE } from '../data/departments';
+import { useEscape } from './useEscape';
+
+const TABS = [
+  { key: 'sso', label: 'SSO 登入', icon: 'shield_person' },
+  { key: 'quick', label: '快速角色體驗', icon: 'bolt' },
+  { key: 'password', label: '帳號密碼登入', icon: 'key' },
+  { key: 'register', label: '註冊新帳號', icon: 'person_add' },
+] as const;
+
+const INPUT = 'w-full px-3 py-2 rounded-xl border border-border-subtle bg-surface-bg text-sm';
 
 interface LoginModalProps {
   isOpen: boolean;
+  /** 需要登入才能繼續的原因，例如「登入學生帳號後才能送出登記」 */
+  reason?: string;
   onClose: () => void;
   currentUser: UserAccount | null;
   users: UserAccount[];
-  onLogin: (user: UserAccount) => void;
+  /** message 是登入成功後要顯示的提示 */
+  onLogin: (user: UserAccount, message: string) => void;
   onRegister: (newUser: UserAccount) => void;
   onLogout?: () => void;
-  showToast: (msg: string) => void;
+  showToast: ShowToast;
 }
 
 export const LoginModal: React.FC<LoginModalProps> = ({
   isOpen,
+  reason,
   onClose,
   currentUser,
   users,
@@ -26,7 +41,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
   onLogout,
   showToast,
 }) => {
-  const [tab, setTab] = useState<'sso' | 'quick' | 'password' | 'register'>('sso');
+  const [tab, setTab] = useState<(typeof TABS)[number]['key']>('sso');
   
   // Password login form
   const [usernameInput, setUsernameInput] = useState('');
@@ -38,9 +53,8 @@ export const LoginModal: React.FC<LoginModalProps> = ({
   const [regDepartment, setRegDepartment] = useState('資訊管理系');
   const [regEmail, setRegEmail] = useState('');
   const [regPassword, setRegPassword] = useState('');
-  // 自行註冊一律為學生；管理者帳號只能由現有管理者在「帳號管理」建立
-  const regRole = 'student' as const;
 
+  useEscape(onClose, isOpen);
   if (!isOpen) return null;
 
   // 目前帳號若是透過模擬 SSO 登入，顯示權杖到期時間
@@ -62,91 +76,83 @@ export const LoginModal: React.FC<LoginModalProps> = ({
       u => u.username.toLowerCase() === query || u.email.toLowerCase() === query || (u.studentId && u.studentId === query)
     );
 
-    if (!matched) {
-      showToast('查無此帳號。請確認學號、工號或 Email 是否正確');
-      return;
-    }
-
-    if (matched.status === 'suspended') {
-      showToast('此帳號目前已停用，請聯繫教務處管理員 (分機 2210)');
-      return;
-    }
-
     if (!window.crypto?.subtle) {
-      showToast('瀏覽器無法進行密碼驗證，請改用 localhost 或 HTTPS 網址開啟');
+      showToast('瀏覽器無法進行密碼驗證，請改用 localhost 或 HTTPS 網址開啟', 'error');
       return;
     }
-    if (!(await verifyPassword(matched, passwordInput))) {
-      showToast('帳號或密碼錯誤');
+    // 帳號不存在和密碼錯誤用同一句話，不讓人用登入畫面試出哪些帳號存在
+    if (!matched || !(await verifyPassword(matched, passwordInput))) {
+      showToast('帳號或密碼錯誤，請確認後再試一次', 'error');
       setPasswordInput('');
       return;
     }
     setPasswordInput('');
+    if (matched.status === 'suspended') {
+      showToast('此帳號已停用，請聯絡課程管理者', 'error');
+      return;
+    }
 
     clearToken();
-    onLogin(matched);
-    showToast(`歡迎回來，${matched.name} (${matched.role === 'admin' ? '課程管理員' : '學生'})`);
+    onLogin(matched, `歡迎回來，${matched.name}（${matched.role === 'admin' ? '課程管理者' : '學生'}）`);
     onClose();
   };
 
   const handleQuickLogin = (user: UserAccount) => {
     if (user.status === 'suspended') {
-      showToast('此帳號已停用，無法登入');
+      showToast('此帳號已停用，無法登入', 'error');
       return;
     }
     clearToken();
-    onLogin(user);
-    showToast(`已切換身分為：${user.name} (${user.role === 'admin' ? '課程管理員' : '學生'})`);
+    onLogin(user, `已登入：${user.name}（${user.role === 'admin' ? '課程管理者' : '學生'}）`);
     onClose();
   };
 
   const handleRegisterSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!regName.trim() || !regEmail.trim()) {
-      showToast('請填寫完整姓名與 Email');
+    const username = regStudentId.trim();
+    const email = regEmail.trim();
+    if (!regName.trim() || !username || !email) {
+      showToast('請填寫姓名、學號和 Email', 'error');
       return;
     }
     if (regPassword.length < 8) {
-      showToast('密碼至少需要 8 個字元');
+      showToast('密碼至少需要 8 個字元', 'error');
+      return;
+    }
+    if (users.some(u => u.username.toLowerCase() === username.toLowerCase() || u.email.toLowerCase() === email.toLowerCase())) {
+      showToast('此學號或 Email 已被註冊', 'error');
       return;
     }
     if (!window.crypto?.subtle) {
-      showToast('瀏覽器無法進行密碼加密，請改用 localhost 或 HTTPS 網址開啟');
+      showToast('瀏覽器無法進行密碼加密，請改用 localhost 或 HTTPS 網址開啟', 'error');
       return;
     }
-    const username = regStudentId.trim() || `user_${Date.now().toString().slice(-4)}`;
-    if (users.some(u => u.username.toLowerCase() === username.toLowerCase() || u.email.toLowerCase() === regEmail.trim().toLowerCase())) {
-      showToast('此學號或 Email 已被註冊');
-      return;
-    }
-    const passwordHash = await hashPassword(regPassword);
-
-    const newId = `usr_${Date.now()}`;
+    // 自行註冊一律為學生；管理者帳號只能由現有管理者在「帳號管理」建立
     const newUser: UserAccount = {
-      id: newId,
+      id: `usr_${Date.now()}`,
       username,
-      passwordHash,
+      passwordHash: await hashPassword(regPassword),
       name: regName.trim(),
-      email: regEmail.trim(),
-      role: regRole,
+      email,
+      role: 'student',
       department: regDepartment,
-      studentId: regRole === 'student' ? regStudentId.trim() || undefined : undefined,
-      phone: '0900-000-000',
+      studentId: username,
       status: 'active',
-      lastLogin: '剛剛',
       createdAt: new Date().toISOString().split('T')[0],
     };
 
     onRegister(newUser);
     clearToken();
-    onLogin(newUser);
-    showToast(`註冊成功。歡迎加入北護課程系統，${newUser.name}`);
+    onLogin(newUser, `註冊成功，歡迎 ${newUser.name}`);
     onClose();
   };
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200">
       <div 
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="login-title"
         className={`relative w-full ${tab === 'sso' ? 'max-w-2xl' : 'max-w-lg'} bg-surface-card rounded-3xl shadow-2xl border border-border-subtle overflow-hidden flex flex-col max-h-[90vh]`}
         onClick={e => e.stopPropagation()}
       >
@@ -157,14 +163,15 @@ export const LoginModal: React.FC<LoginModalProps> = ({
               <span className="material-symbols-outlined text-[1.75rem]">lock_person</span>
             </div>
             <div>
-              <h3 className="font-semibold text-lg text-white">北護單一入口認證登入</h3>
+              <h2 id="login-title" className="font-semibold text-lg text-white">北護單一入口登入（模擬）</h2>
               <p className="text-xs text-primary-fixed-dim mt-0.5">
-                國立臺北護理健康大學 • 課程管理與選課系統
+                這是期末專題，不是學校的官方網站，請不要輸入學校的真實密碼
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
+            aria-label="關閉"
             className="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white transition-colors relative z-10"
           >
             <span className="material-symbols-outlined text-[1.125rem]">close</span>
@@ -173,51 +180,29 @@ export const LoginModal: React.FC<LoginModalProps> = ({
 
         {/* Tab Selection */}
         <div className="flex border-b border-border-subtle bg-surface-container-low px-4 pt-2">
-          <button
-            onClick={() => setTab('sso')}
-            className={`flex-1 py-2.5 text-xs sm:text-sm font-medium border-b-2 flex items-center justify-center gap-1.5 transition-colors ${
-              tab === 'sso'
-                ? 'border-primary text-primary bg-surface-card rounded-t-xl shadow-xs'
-                : 'border-transparent text-text-muted hover:text-on-surface'
-            }`}
-          >
-            <span className="material-symbols-outlined text-[1.125rem]">shield_person</span>
-            <span>SSO 登入</span>
-          </button>
-          <button
-            onClick={() => setTab('quick')}
-            className={`flex-1 py-2.5 text-xs sm:text-sm font-medium border-b-2 flex items-center justify-center gap-1.5 transition-colors ${
-              tab === 'quick'
-                ? 'border-primary text-primary bg-surface-card rounded-t-xl shadow-xs'
-                : 'border-transparent text-text-muted hover:text-on-surface'
-            }`}
-          >
-            <span className="material-symbols-outlined text-[1.125rem]">bolt</span>
-            <span>快速角色體驗</span>
-          </button>
-          <button
-            onClick={() => setTab('password')}
-            className={`flex-1 py-2.5 text-xs sm:text-sm font-medium border-b-2 flex items-center justify-center gap-1.5 transition-colors ${
-              tab === 'password'
-                ? 'border-primary text-primary bg-surface-card rounded-t-xl shadow-xs'
-                : 'border-transparent text-text-muted hover:text-on-surface'
-            }`}
-          >
-            <span className="material-symbols-outlined text-[1.125rem]">key</span>
-            <span>帳號密碼登入</span>
-          </button>
-          <button
-            onClick={() => setTab('register')}
-            className={`flex-1 py-2.5 text-xs sm:text-sm font-medium border-b-2 flex items-center justify-center gap-1.5 transition-colors ${
-              tab === 'register'
-                ? 'border-primary text-primary bg-surface-card rounded-t-xl shadow-xs'
-                : 'border-transparent text-text-muted hover:text-on-surface'
-            }`}
-          >
-            <span className="material-symbols-outlined text-[1.125rem]">person_add</span>
-            <span>註冊新帳號</span>
-          </button>
+          {TABS.map(t => (
+            <button
+              key={t.key}
+              onClick={() => setTab(t.key)}
+              aria-pressed={tab === t.key}
+              className={`flex-1 py-2.5 text-xs sm:text-sm font-medium border-b-2 flex items-center justify-center gap-1.5 transition-colors ${
+                tab === t.key
+                  ? 'border-primary text-primary bg-surface-card rounded-t-xl shadow-xs'
+                  : 'border-transparent text-text-muted hover:text-on-surface'
+              }`}
+            >
+              <span className="material-symbols-outlined text-[1.125rem]">{t.icon}</span>
+              <span>{t.label}</span>
+            </button>
+          ))}
         </div>
+
+        {reason && (
+          <p className="mx-4 sm:mx-6 mt-3 p-3 rounded-2xl bg-amber-50 border border-amber-200 text-xs font-medium text-amber-900 flex items-center gap-2">
+            <span className="material-symbols-outlined text-[1.125rem]">info</span>
+            <span>{reason}</span>
+          </p>
+        )}
 
         {/* Current Logged-in Account Banner */}
         {currentUser && (
@@ -263,7 +248,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
             <div className="space-y-4">
               <div className="bg-primary/5 border border-primary/15 rounded-xl p-3 text-xs text-primary">
                 <span className="font-semibold">展示用：</span>
-                點擊下方預設角色即可瞬間登入，立即體驗「課程管理者」全功能或「學生」選課模擬
+                選一個示範帳號就能直接登入，不用輸入密碼
               </div>
 
               {/* Course Administrators section */}
@@ -352,55 +337,41 @@ export const LoginModal: React.FC<LoginModalProps> = ({
 
           {tab === 'password' && (
             <form onSubmit={handlePasswordLogin} className="space-y-4">
-              <div>
-                <label className="block text-xs font-medium text-on-surface mb-1.5">
-                  校園帳號 / 學號 / 教職員工號 / Email
-                </label>
-                <div className="relative">
-                  <span className="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-[1.125rem] text-text-muted">
-                    account_circle
-                  </span>
-                  <input
-                    type="text"
-                    required
-                    value={usernameInput}
-                    onChange={e => setUsernameInput(e.target.value)}
-                    placeholder="例如: admin 或 11124026 或 Email"
-                    className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-border-subtle bg-surface-bg text-sm focus:outline-hidden focus:ring-2 focus:ring-primary/20 focus:border-primary"
-                  />
-                </div>
-                <p className="text-[0.6875rem] text-text-muted mt-1">
-                  管理者預設帳號: <code className="bg-surface-container px-1 py-0.5 rounded font-mono">admin</code>，學生帳號: <code className="bg-surface-container px-1 py-0.5 rounded font-mono">11124026</code>
-                </p>
-              </div>
+              <Field
+                label="學號、工號或 Email"
+                hint={
+                  <>
+                    示範帳號：管理者 <code className="bg-surface-container px-1 py-0.5 rounded font-mono">admin</code>，學生{' '}
+                    <code className="bg-surface-container px-1 py-0.5 rounded font-mono">11124026</code>
+                  </>
+                }
+              >
+                <input
+                  type="text"
+                  required
+                  autoComplete="username"
+                  value={usernameInput}
+                  onChange={e => setUsernameInput(e.target.value)}
+                  className={INPUT}
+                />
+              </Field>
 
-              <div>
-                <label className="block text-xs font-medium text-on-surface mb-1.5">
-                  密碼
-                </label>
-                <div className="relative">
-                  <span className="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-[1.125rem] text-text-muted">
-                    lock
-                  </span>
-                  <input
-                    type="password"
-                    value={passwordInput}
-                    onChange={e => setPasswordInput(e.target.value)}
-                    required
-                    placeholder={DEMO_PASSWORD ? `示範帳號密碼：${DEMO_PASSWORD}` : '請輸入密碼'}
-                    className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-border-subtle bg-surface-bg text-sm focus:outline-hidden focus:ring-2 focus:ring-primary/20 focus:border-primary"
-                  />
-                </div>
-              </div>
+              <Field label="密碼">
+                <input
+                  type="password"
+                  required
+                  autoComplete="current-password"
+                  value={passwordInput}
+                  onChange={e => setPasswordInput(e.target.value)}
+                  placeholder={DEMO_PASSWORD ? `示範帳號密碼：${DEMO_PASSWORD}` : ''}
+                  className={INPUT}
+                />
+              </Field>
 
-              <div className="flex items-center justify-between text-xs pt-1">
-                <label className="flex items-center gap-1.5 text-text-muted cursor-pointer">
-                  <input type="checkbox" defaultChecked className="rounded accent-primary" />
-                  <span>記住此裝置登入狀態</span>
-                </label>
+              <div className="text-right text-xs">
                 <button
                   type="button"
-                  onClick={() => showToast('請洽教務處資訊組重設密碼')}
+                  onClick={() => showToast('請課程管理者到「帳號管理」重設密碼', 'info')}
                   className="text-primary hover:underline"
                 >
                   忘記密碼？
@@ -420,42 +391,26 @@ export const LoginModal: React.FC<LoginModalProps> = ({
           {tab === 'register' && (
             <form onSubmit={handleRegisterSubmit} className="space-y-3.5">
               <p className="text-[0.6875rem] text-text-muted bg-surface-container-low rounded-xl px-3 py-2">
-                自行註冊的帳號為學生身分；課程管理者帳號需由教務處於「帳號管理」建立。
+                自行註冊的帳號是學生身分，資料只存在這台裝置。課程管理者帳號要由現有管理者在「帳號管理」建立。
               </p>
 
-              <div className="grid grid-cols-2 gap-2">
-                <div>
-                  <label className="block text-xs font-medium text-on-surface mb-1">姓名</label>
+              <div className="grid grid-cols-2 gap-3">
+                <Field label="姓名">
+                  <input type="text" required value={regName} onChange={e => setRegName(e.target.value)} className={INPUT} />
+                </Field>
+                <Field label="學號">
                   <input
                     type="text"
                     required
-                    value={regName}
-                    onChange={e => setRegName(e.target.value)}
-                    placeholder="例如: 陳怡君"
-                    className="w-full px-3 py-2 rounded-xl border border-border-subtle bg-surface-bg text-sm"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-on-surface mb-1">
-                    {regRole === 'student' ? '學號' : '教職員編號'}
-                  </label>
-                  <input
-                    type="text"
                     value={regStudentId}
                     onChange={e => setRegStudentId(e.target.value)}
-                    placeholder={regRole === 'student' ? '11124099' : 'EMP9901'}
-                    className="w-full px-3 py-2 rounded-xl border border-border-subtle bg-surface-bg text-sm font-mono"
+                    className={`${INPUT} font-mono`}
                   />
-                </div>
+                </Field>
               </div>
 
-              <div>
-                <label className="block text-xs font-medium text-on-surface mb-1">所屬院系 / 單位</label>
-                <select
-                  value={regDepartment}
-                  onChange={e => setRegDepartment(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl border border-border-subtle bg-surface-bg text-sm"
-                >
+              <Field label="系所">
+                <select value={regDepartment} onChange={e => setRegDepartment(e.target.value)} className={INPUT}>
                   {DEPARTMENTS_BY_COLLEGE.map(([college, depts]) => (
                     <optgroup key={college} label={college}>
                       {depts.map(d => (
@@ -464,22 +419,13 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                     </optgroup>
                   ))}
                 </select>
-              </div>
+              </Field>
 
-              <div>
-                <label className="block text-xs font-medium text-on-surface mb-1">電子郵件 (Email)</label>
-                <input
-                  type="email"
-                  required
-                  value={regEmail}
-                  onChange={e => setRegEmail(e.target.value)}
-                  placeholder="name@ntunhs.edu.tw 或 個人信箱"
-                  className="w-full px-3 py-2 rounded-xl border border-border-subtle bg-surface-bg text-sm"
-                />
-              </div>
+              <Field label="Email">
+                <input type="email" required value={regEmail} onChange={e => setRegEmail(e.target.value)} className={INPUT} />
+              </Field>
 
-              <div>
-                <label className="block text-xs font-medium text-on-surface mb-1">設定密碼（至少 8 字元）</label>
+              <Field label="設定密碼（至少 8 個字元，請不要用學校的密碼）">
                 <input
                   type="password"
                   required
@@ -487,9 +433,9 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                   autoComplete="new-password"
                   value={regPassword}
                   onChange={e => setRegPassword(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl border border-border-subtle bg-surface-bg text-sm"
+                  className={INPUT}
                 />
-              </div>
+              </Field>
 
               <button
                 type="submit"

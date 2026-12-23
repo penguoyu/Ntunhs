@@ -47,7 +47,8 @@ DAY = '一二三四五六日'
 ACCENT = {'專業必修': 'primary', '專業選修': 'secondary', '博雅通識': 'general-sky'}
 
 num = lambda s: int(float(s)) if str(s).strip() else 0
-periods = lambda s: [int(x) for x in str(s).split(',') if x.strip().isdigit()]
+# 少數課程的節次在學校資料裡重複（例如 1,1,2,2），去掉重複的再排序
+periods = lambda s: sorted({int(x) for x in str(s).split(',') if x.strip().isdigit()})
 norm = lambda s: unicodedata.normalize('NFKC', str(s)).strip()
 
 
@@ -200,15 +201,17 @@ def clash(a, b):
     return bool(set(slots(a)) & set(slots(b)))
 
 
-def build_plan(class_name, dept, grade, earlier, extra=()):
+def build_plan(class_name, dept, grade, earlier, extra=(), passed_extra=()):
     """class_name: 本學期所屬班級；grade: 年級；earlier: 過去就讀的 (學年, 班級前綴)，用來推算已及格科目；
-    extra: 指定一定要排進課表的課名（Demo 用，例如讓同一天有不同大樓的連堂課，方便展示走路路線）"""
+    extra: 指定一定要排進課表的課名（Demo 用，例如讓同一天有不同大樓的連堂課，方便展示走路路線）；
+    passed_extra: 另外修過的選修（全系合開的課不在原班課表裡，推算不出來），例如 extra 那門課的先修科目"""
     passed = []
     for year, prefix in earlier:
         for sem in (year + '1', year + '2'):
             for c in by_sem.get(sem, {}).values():
                 if c['className'].startswith(prefix) and c['name'] not in passed:
                     passed.append(c['name'])
+    passed += [name for name in passed_extra if name not in passed]
     schedule = []
     for c in courses:
         if c['className'] == class_name and not any(clash(c, s) for s in schedule):
@@ -250,7 +253,8 @@ def build_plan(class_name, dept, grade, earlier, extra=()):
 
 plans = {
     'usr_stu_1': build_plan('資四三A', '資訊管理系', '3', [('113', '資四一'), ('114', '資四二')],
-                            extra=['進階網路程式設計']),  # 週一 G201 → F601 → G202，Demo 走路路線
+                            # 週一 G201 → F601 → G202，Demo 走路路線；這門課的先修是網路程式設計
+                            extra=['進階網路程式設計'], passed_extra=['網路程式設計']),
     'usr_stu_2': build_plan('護四四B', '護理系', '4', [('112', '護四一'), ('113', '護四二'), ('114', '護四三')]),
     'usr_stu_3': build_plan('生四二A', '生死與健康心理諮商系', '2', [('114', '生四一')]),
     'usr_stu_4': build_plan('健四三B', '健康事業管理系', '3', [('113', '健四一'), ('114', '健四二')]),

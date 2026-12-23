@@ -1,19 +1,21 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import QRCode from 'qrcode';
 import { Copy, Download, Share2, X } from 'lucide-react';
-import { Course } from '../types';
+import { Course, ShowToast } from '../types';
 import { buildShareUrl } from '../lib/shareSchedule';
+import { useEscape } from './useEscape';
 
 interface Props {
   defaultName: string;
   scheduleCourses: Course[];
   cartCourses: Course[];
   onClose: () => void;
-  showToast: (msg: string) => void;
+  showToast: ShowToast;
 }
 
 /** 分享我的課表：產生連結與 QR code，同學打開就能看到課表 */
 export const ShareScheduleModal: React.FC<Props> = ({ defaultName, scheduleCourses, cartCourses, onClose, showToast }) => {
+  useEscape(onClose);
   const [name, setName] = useState(defaultName);
   const [includeCart, setIncludeCart] = useState(cartCourses.length > 0 && scheduleCourses.length === 0);
   const [qr, setQr] = useState('');
@@ -45,7 +47,7 @@ export const ShareScheduleModal: React.FC<Props> = ({ defaultName, scheduleCours
       await navigator.clipboard.writeText(url);
       showToast('已複製分享連結');
     } catch {
-      showToast('無法自動複製，請手動選取連結複製');
+      showToast('無法自動複製，請手動選取連結複製', 'error');
     }
   };
 

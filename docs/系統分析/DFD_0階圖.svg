@@ -1,214 +1,152 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1830" height="1640" viewBox="0 0 1830 1640" font-family="'Noto Sans CJK TC','Noto Sans TC',sans-serif"><defs><marker id="arr" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1a1a1a"/></marker></defs><rect width="100%" height="100%" fill="#fff"/><path d="M240.0,122.0 L520.0,122.0" fill="none" stroke="#1a1a1a" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M520.0,158.0 L240.0,158.0" fill="none" stroke="#1a1a1a" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M240.0,332.0 L520.0,332.0" fill="none" stroke="#1a1a1a" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M520.0,368.0 L240.0,368.0" fill="none" stroke="#1a1a1a" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M240.0,542.0 L520.0,542.0" fill="none" stroke="#1a1a1a" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M520.0,578.0 L240.0,578.0" fill="none" stroke="#1a1a1a" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M240.0,752.0 L520.0,752.0" fill="none" stroke="#1a1a1a" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M520.0,788.0 L240.0,788.0" fill="none" stroke="#1a1a1a" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M240.0,942.0 L520.0,942.0" fill="none" stroke="#1a1a1a" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M520.0,978.0 L240.0,978.0" fill="none" stroke="#1a1a1a" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M240.0,1100.0 L520.0,1100.0" fill="none" stroke="#1a1a1a" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M520.0,1128.0 L240.0,1128.0" fill="none" stroke="#1a1a1a" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M240.0,1196.0 L520.0,1196.0" fill="none" stroke="#1a1a1a" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M520.0,1224.0 L240.0,1224.0" fill="none" stroke="#1a1a1a" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M240.0,1367.0 L520.0,1367.0" fill="none" stroke="#1a1a1a" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M520.0,1403.0 L240.0,1403.0" fill="none" stroke="#1a1a1a" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M240.0,1522.0 L520.0,1522.0" fill="none" stroke="#1a1a1a" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M520.0,1558.0 L240.0,1558.0" fill="none" stroke="#1a1a1a" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M990.0,72.0 L760.0,90.0" fill="none" stroke="#1a1a1a" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M760.0,108.0 L990.0,90.0" fill="none" stroke="#1a1a1a" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M990.0,245.0 L760.0,168.0" fill="none" stroke="#1a1a1a" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M990.0,443.0 L760.0,188.0" fill="none" stroke="#1a1a1a" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M990.0,265.0 L760.0,302.0" fill="none" stroke="#1a1a1a" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M760.0,378.0 L990.0,455.0" fill="none" stroke="#1a1a1a" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M990.0,469.0 L760.0,398.0" fill="none" stroke="#1a1a1a" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M760.0,512.0 L990.0,471.0" fill="none" stroke="#1a1a1a" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M760.0,590.0 L990.0,650.0" fill="none" stroke="#1a1a1a" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M990.0,670.0 L760.0,610.0" fill="none" stroke="#1a1a1a" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M990.0,855.0 L760.0,810.0" fill="none" stroke="#1a1a1a" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M990.0,875.0 L760.0,920.0" fill="none" stroke="#1a1a1a" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M990.0,1256.0 L760.0,1198.0" fill="none" stroke="#1a1a1a" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M760.0,1218.0 L990.0,1268.0" fill="none" stroke="#1a1a1a" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M990.0,1278.0 L760.0,1327.0" fill="none" stroke="#1a1a1a" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M760.0,1345.0 L990.0,1290.0" fill="none" stroke="#1a1a1a" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M990.0,1530.0 L760.0,1530.0" fill="none" stroke="#1a1a1a" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M760.0,1550.0 L990.0,1550.0" fill="none" stroke="#1a1a1a" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M1555.0,140.0 L760.0,140.0" fill="none" stroke="#1a1a1a" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M760.0,332.0 L1440.0,332.0 L1555.0,430.0" fill="none" stroke="#1a1a1a" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M1555.0,452.0 L1440.0,352.0 L760.0,352.0" fill="none" stroke="#1a1a1a" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M1555.0,480.0 L1440.0,552.0 L760.0,552.0" fill="none" stroke="#1a1a1a" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M1555.0,770.0 L760.0,770.0" fill="none" stroke="#1a1a1a" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M1555.0,960.0 L760.0,960.0" fill="none" stroke="#1a1a1a" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M760.0,1148.0 L1555.0,1148.0" fill="none" stroke="#1a1a1a" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M1555.0,1172.0 L760.0,1172.0" fill="none" stroke="#1a1a1a" stroke-width="1.3" marker-end="url(#arr)"/><rect x="520.0" y="78.0" width="240" height="124" rx="14" fill="#fff" stroke="#1a1a1a" stroke-width="1.6"/>
-<line x1="520.0" y1="112.0" x2="760.0" y2="112.0" stroke="#1a1a1a" stroke-width="1.2"/>
-<text x="640.0" y="100.2" font-size="15" font-weight="500" text-anchor="middle" fill="#1a1a1a">2.0</text>
-<text x="640.0" y="163.3" font-size="18" font-weight="500" text-anchor="middle" fill="#1a1a1a">查詢與檢核課程</text>
-<rect x="520.0" y="288.0" width="240" height="124" rx="14" fill="#fff" stroke="#1a1a1a" stroke-width="1.6"/>
-<line x1="520.0" y1="322.0" x2="760.0" y2="322.0" stroke="#1a1a1a" stroke-width="1.2"/>
-<text x="640.0" y="310.2" font-size="15" font-weight="500" text-anchor="middle" fill="#1a1a1a">3.0</text>
-<text x="640.0" y="361.6" font-size="18" font-weight="500" text-anchor="middle" fill="#1a1a1a">預排課表與</text>
-<text x="640.0" y="385.0" font-size="18" font-weight="500" text-anchor="middle" fill="#1a1a1a">登記志願</text>
-<rect x="520.0" y="498.0" width="240" height="124" rx="14" fill="#fff" stroke="#1a1a1a" stroke-width="1.6"/>
-<line x1="520.0" y1="532.0" x2="760.0" y2="532.0" stroke="#1a1a1a" stroke-width="1.2"/>
-<text x="640.0" y="520.2" font-size="15" font-weight="500" text-anchor="middle" fill="#1a1a1a">4.0</text>
-<text x="640.0" y="571.6" font-size="18" font-weight="500" text-anchor="middle" fill="#1a1a1a">處理額滿候補</text>
-<text x="640.0" y="595.0" font-size="18" font-weight="500" text-anchor="middle" fill="#1a1a1a">與遞補</text>
-<rect x="520.0" y="708.0" width="240" height="124" rx="14" fill="#fff" stroke="#1a1a1a" stroke-width="1.6"/>
-<line x1="520.0" y1="742.0" x2="760.0" y2="742.0" stroke="#1a1a1a" stroke-width="1.2"/>
-<text x="640.0" y="730.2" font-size="15" font-weight="500" text-anchor="middle" fill="#1a1a1a">5.0</text>
-<text x="640.0" y="781.6" font-size="18" font-weight="500" text-anchor="middle" fill="#1a1a1a">查詢教室與</text>
-<text x="640.0" y="805.0" font-size="18" font-weight="500" text-anchor="middle" fill="#1a1a1a">趕課路線</text>
-<rect x="520.0" y="898.0" width="240" height="124" rx="14" fill="#fff" stroke="#1a1a1a" stroke-width="1.6"/>
-<line x1="520.0" y1="932.0" x2="760.0" y2="932.0" stroke="#1a1a1a" stroke-width="1.2"/>
-<text x="640.0" y="920.2" font-size="15" font-weight="500" text-anchor="middle" fill="#1a1a1a">6.0</text>
-<text x="640.0" y="983.3" font-size="18" font-weight="500" text-anchor="middle" fill="#1a1a1a">審查畢業學分</text>
-<rect x="520.0" y="1085.0" width="240" height="150" rx="14" fill="#fff" stroke="#1a1a1a" stroke-width="1.6"/>
-<line x1="520.0" y1="1119.0" x2="760.0" y2="1119.0" stroke="#1a1a1a" stroke-width="1.2"/>
-<text x="640.0" y="1107.2" font-size="15" font-weight="500" text-anchor="middle" fill="#1a1a1a">1.0</text>
-<text x="640.0" y="1183.3" font-size="18" font-weight="500" text-anchor="middle" fill="#1a1a1a">驗證身分</text>
-<rect x="520.0" y="1323.0" width="240" height="124" rx="14" fill="#fff" stroke="#1a1a1a" stroke-width="1.6"/>
-<line x1="520.0" y1="1357.0" x2="760.0" y2="1357.0" stroke="#1a1a1a" stroke-width="1.2"/>
-<text x="640.0" y="1345.2" font-size="15" font-weight="500" text-anchor="middle" fill="#1a1a1a">8.0</text>
-<text x="640.0" y="1408.3" font-size="18" font-weight="500" text-anchor="middle" fill="#1a1a1a">管理使用者帳號</text>
-<rect x="520.0" y="1478.0" width="240" height="124" rx="14" fill="#fff" stroke="#1a1a1a" stroke-width="1.6"/>
-<line x1="520.0" y1="1512.0" x2="760.0" y2="1512.0" stroke="#1a1a1a" stroke-width="1.2"/>
-<text x="640.0" y="1500.2" font-size="15" font-weight="500" text-anchor="middle" fill="#1a1a1a">7.0</text>
-<text x="640.0" y="1563.3" font-size="18" font-weight="500" text-anchor="middle" fill="#1a1a1a">維護開課資料</text>
-<rect x="46.0" y="66.0" width="200" height="1088" fill="#9aa8b8"/>
-<rect x="40.0" y="60.0" width="200" height="1088" fill="#e8eef5" stroke="#1a1a1a" stroke-width="1.6"/>
-<text x="140.0" y="610.3" font-size="18" font-weight="500" text-anchor="middle" fill="#1a1a1a">學生</text>
-<rect x="46.0" y="1178.0" width="200" height="428" fill="#9aa8b8"/>
-<rect x="40.0" y="1172.0" width="200" height="428" fill="#e8eef5" stroke="#1a1a1a" stroke-width="1.6"/>
-<text x="140.0" y="1392.3" font-size="18" font-weight="500" text-anchor="middle" fill="#1a1a1a">課程管理者</text>
-<rect x="990.0" y="57.0" width="260" height="46" fill="#fff" stroke="none"/>
-<rect x="990.0" y="57.0" width="50" height="46" fill="#eeeeee" stroke="none"/>
-<path d="M1250.0,57.0 H990.0 V103.0 H1250.0" fill="none" stroke="#1a1a1a" stroke-width="1.6"/>
-<line x1="1040.0" y1="57.0" x2="1040.0" y2="103.0" stroke="#1a1a1a" stroke-width="1.2"/>
-<text x="1015.0" y="85.2" font-size="15" font-weight="500" text-anchor="middle" fill="#1a1a1a">D5</text>
-<text x="1054.0" y="86.0" font-size="17" font-weight="500" text-anchor="start" fill="#1a1a1a">搜尋紀錄</text>
-<rect x="990.0" y="232.0" width="260" height="46" fill="#fff" stroke="none"/>
-<rect x="990.0" y="232.0" width="50" height="46" fill="#eeeeee" stroke="none"/>
-<path d="M1250.0,232.0 H990.0 V278.0 H1250.0" fill="none" stroke="#1a1a1a" stroke-width="1.6"/>
-<line x1="1040.0" y1="232.0" x2="1040.0" y2="278.0" stroke="#1a1a1a" stroke-width="1.2"/>
-<text x="1015.0" y="260.2" font-size="15" font-weight="500" text-anchor="middle" fill="#1a1a1a">D2</text>
-<text x="1054.0" y="260.9" font-size="17" font-weight="500" text-anchor="start" fill="#1a1a1a">開課課程</text>
-<rect x="990.0" y="432.0" width="260" height="46" fill="#fff" stroke="none"/>
-<rect x="990.0" y="432.0" width="50" height="46" fill="#eeeeee" stroke="none"/>
-<path d="M1250.0,432.0 H990.0 V478.0 H1250.0" fill="none" stroke="#1a1a1a" stroke-width="1.6"/>
-<line x1="1040.0" y1="432.0" x2="1040.0" y2="478.0" stroke="#1a1a1a" stroke-width="1.2"/>
-<text x="1015.0" y="460.2" font-size="15" font-weight="500" text-anchor="middle" fill="#1a1a1a">D3</text>
-<text x="1054.0" y="460.9" font-size="17" font-weight="500" text-anchor="start" fill="#1a1a1a">預選課表與志願</text>
-<rect x="990.0" y="637.0" width="260" height="46" fill="#fff" stroke="none"/>
-<rect x="990.0" y="637.0" width="50" height="46" fill="#eeeeee" stroke="none"/>
-<path d="M1250.0,637.0 H990.0 V683.0 H1250.0" fill="none" stroke="#1a1a1a" stroke-width="1.6"/>
-<line x1="1040.0" y1="637.0" x2="1040.0" y2="683.0" stroke="#1a1a1a" stroke-width="1.2"/>
-<text x="1015.0" y="665.2" font-size="15" font-weight="500" text-anchor="middle" fill="#1a1a1a">D4</text>
-<text x="1054.0" y="666.0" font-size="17" font-weight="500" text-anchor="start" fill="#1a1a1a">候補紀錄</text>
-<rect x="990.0" y="842.0" width="260" height="46" fill="#fff" stroke="none"/>
-<rect x="990.0" y="842.0" width="50" height="46" fill="#eeeeee" stroke="none"/>
-<path d="M1250.0,842.0 H990.0 V888.0 H1250.0" fill="none" stroke="#1a1a1a" stroke-width="1.6"/>
-<line x1="1040.0" y1="842.0" x2="1040.0" y2="888.0" stroke="#1a1a1a" stroke-width="1.2"/>
-<text x="1015.0" y="870.2" font-size="15" font-weight="500" text-anchor="middle" fill="#1a1a1a">D3</text>
-<text x="1054.0" y="871.0" font-size="17" font-weight="500" text-anchor="start" fill="#1a1a1a">預選課表與志願</text>
-<line x1="1000.0" y1="842.0" x2="1000.0" y2="888.0" stroke="#1a1a1a" stroke-width="1.2"/>
-<rect x="990.0" y="1249.0" width="260" height="46" fill="#fff" stroke="none"/>
-<rect x="990.0" y="1249.0" width="50" height="46" fill="#eeeeee" stroke="none"/>
-<path d="M1250.0,1249.0 H990.0 V1295.0 H1250.0" fill="none" stroke="#1a1a1a" stroke-width="1.6"/>
-<line x1="1040.0" y1="1249.0" x2="1040.0" y2="1295.0" stroke="#1a1a1a" stroke-width="1.2"/>
-<text x="1015.0" y="1277.2" font-size="15" font-weight="500" text-anchor="middle" fill="#1a1a1a">D1</text>
-<text x="1054.0" y="1278.0" font-size="17" font-weight="500" text-anchor="start" fill="#1a1a1a">使用者帳號</text>
-<rect x="990.0" y="1517.0" width="260" height="46" fill="#fff" stroke="none"/>
-<rect x="990.0" y="1517.0" width="50" height="46" fill="#eeeeee" stroke="none"/>
-<path d="M1250.0,1517.0 H990.0 V1563.0 H1250.0" fill="none" stroke="#1a1a1a" stroke-width="1.6"/>
-<line x1="1040.0" y1="1517.0" x2="1040.0" y2="1563.0" stroke="#1a1a1a" stroke-width="1.2"/>
-<text x="1015.0" y="1545.2" font-size="15" font-weight="500" text-anchor="middle" fill="#1a1a1a">D2</text>
-<text x="1054.0" y="1546.0" font-size="17" font-weight="500" text-anchor="start" fill="#1a1a1a">開課課程</text>
-<line x1="1000.0" y1="1517.0" x2="1000.0" y2="1563.0" stroke="#1a1a1a" stroke-width="1.2"/>
-<rect x="1561.0" y="104.0" width="220" height="84" fill="#9aa8b8"/>
-<rect x="1555.0" y="98.0" width="220" height="84" fill="#e8eef5" stroke="#1a1a1a" stroke-width="1.6"/>
-<text x="1665.0" y="134.6" font-size="18" font-weight="500" text-anchor="middle" fill="#1a1a1a">e-Portfolio</text>
-<text x="1665.0" y="158.0" font-size="18" font-weight="500" text-anchor="middle" fill="#1a1a1a">學習歷程系統</text>
-<rect x="1561.0" y="413.0" width="220" height="96" fill="#9aa8b8"/>
-<rect x="1555.0" y="407.0" width="220" height="96" fill="#e8eef5" stroke="#1a1a1a" stroke-width="1.6"/>
-<text x="1665.0" y="449.6" font-size="18" font-weight="500" text-anchor="middle" fill="#1a1a1a">校方</text>
-<text x="1665.0" y="473.0" font-size="18" font-weight="500" text-anchor="middle" fill="#1a1a1a">選課系統</text>
-<rect x="1561.0" y="734.0" width="220" height="84" fill="#9aa8b8"/>
-<rect x="1555.0" y="728.0" width="220" height="84" fill="#e8eef5" stroke="#1a1a1a" stroke-width="1.6"/>
-<text x="1665.0" y="764.6" font-size="18" font-weight="500" text-anchor="middle" fill="#1a1a1a">校園 GIS</text>
-<text x="1665.0" y="788.0" font-size="18" font-weight="500" text-anchor="middle" fill="#1a1a1a">圖資系統</text>
-<rect x="1561.0" y="924.0" width="220" height="84" fill="#9aa8b8"/>
-<rect x="1555.0" y="918.0" width="220" height="84" fill="#e8eef5" stroke="#1a1a1a" stroke-width="1.6"/>
-<text x="1665.0" y="954.6" font-size="18" font-weight="500" text-anchor="middle" fill="#1a1a1a">e-Portfolio</text>
-<text x="1665.0" y="978.0" font-size="18" font-weight="500" text-anchor="middle" fill="#1a1a1a">學習歷程系統</text>
-<line x1="1753.0" y1="1002.0" x2="1775.0" y2="980.0" stroke="#1a1a1a" stroke-width="1.6"/>
-<rect x="1561.0" y="1124.0" width="220" height="84" fill="#9aa8b8"/>
-<rect x="1555.0" y="1118.0" width="220" height="84" fill="#e8eef5" stroke="#1a1a1a" stroke-width="1.6"/>
-<text x="1665.0" y="1154.6" font-size="18" font-weight="500" text-anchor="middle" fill="#1a1a1a">校園 SSO</text>
-<text x="1665.0" y="1178.0" font-size="18" font-weight="500" text-anchor="middle" fill="#1a1a1a">認證伺服器</text>
-<rect x="1330" y="1320" width="460" height="300" fill="#fafafa" stroke="#999" stroke-dasharray="4 3"/>
-<text x="1346.0" y="1349.6" font-size="16" font-weight="700" text-anchor="start" fill="#1a1a1a">圖例（Gane &amp; Sarson 符號）</text>
-<rect x="1356.0" y="1376.0" width="100" height="40" fill="#9aa8b8"/>
-<rect x="1350.0" y="1370.0" width="100" height="40" fill="#e8eef5" stroke="#1a1a1a" stroke-width="1.6"/>
-<text x="1400.0" y="1394.9" font-size="14" font-weight="500" text-anchor="middle" fill="#1a1a1a">外部實體</text>
-<rect x="1350.0" y="1428.0" width="100" height="64" rx="14" fill="#fff" stroke="#1a1a1a" stroke-width="1.6"/>
-<line x1="1350.0" y1="1450.0" x2="1450.0" y2="1450.0" stroke="#1a1a1a" stroke-width="1.2"/>
-<text x="1400.0" y="1443.2" font-size="12" font-weight="500" text-anchor="middle" fill="#1a1a1a">2.0</text>
-<text x="1400.0" y="1475.9" font-size="14" font-weight="500" text-anchor="middle" fill="#1a1a1a">處理程序</text>
-<rect x="1350.0" y="1523.0" width="110" height="34" fill="#fff" stroke="none"/>
-<rect x="1350.0" y="1523.0" width="32" height="34" fill="#eeeeee" stroke="none"/>
-<path d="M1460.0,1523.0 H1350.0 V1557.0 H1460.0" fill="none" stroke="#1a1a1a" stroke-width="1.6"/>
-<line x1="1382.0" y1="1523.0" x2="1382.0" y2="1557.0" stroke="#1a1a1a" stroke-width="1.2"/>
-<text x="1366.0" y="1544.5" font-size="13" font-weight="500" text-anchor="middle" fill="#1a1a1a">D1</text>
-<text x="1396.0" y="1544.9" font-size="14" font-weight="500" text-anchor="start" fill="#1a1a1a">資料儲存</text>
-<text x="1480.0" y="1386.9" font-size="14" font-weight="400" text-anchor="start" fill="#1a1a1a">資料來源或去處，在系統範圍之外</text>
-<text x="1480.0" y="1406.9" font-size="14" font-weight="400" text-anchor="start" fill="#1a1a1a">右下角加斜線：同一實體重複畫出</text>
-<text x="1480.0" y="1464.9" font-size="14" font-weight="400" text-anchor="start" fill="#1a1a1a">上格為編號，下格為動詞片語的處理名稱</text>
-<text x="1480.0" y="1536.9" font-size="14" font-weight="400" text-anchor="start" fill="#1a1a1a">左格為編號 D1～D5；編號格多一條直線</text>
-<text x="1480.0" y="1556.9" font-size="14" font-weight="400" text-anchor="start" fill="#1a1a1a">表示同一資料儲存重複畫出</text>
-<path d="M1355,1592 H1450" stroke="#1a1a1a" stroke-width="1.3" marker-end="url(#arr)"/>
-<text x="1480.0" y="1596.9" font-size="14" font-weight="400" text-anchor="start" fill="#1a1a1a">資料流：箭頭為流向，線上標示資料名稱</text><rect x="348.0" y="100.6" width="64.0" height="18.9" fill="#fff" opacity="0.92"/><text x="380.0" y="115.1" font-size="14.5" font-weight="400" text-anchor="middle" fill="#1a1a1a">查詢條件</text>
-<rect x="290.0" y="136.6" width="180.0" height="18.9" fill="#fff" opacity="0.92"/><text x="380.0" y="151.1" font-size="14.5" font-weight="400" text-anchor="middle" fill="#1a1a1a">課程清單與衝堂／先修標示</text>
-<rect x="333.5" y="310.6" width="93.0" height="18.9" fill="#fff" opacity="0.92"/><text x="380.0" y="325.1" font-size="14.5" font-weight="400" text-anchor="middle" fill="#1a1a1a">預選與志願序</text>
-<rect x="297.2" y="346.6" width="165.5" height="18.9" fill="#fff" opacity="0.92"/><text x="380.0" y="361.1" font-size="14.5" font-weight="400" text-anchor="middle" fill="#1a1a1a">週課表、學分與分發結果</text>
-<rect x="348.0" y="520.6" width="64.0" height="18.9" fill="#fff" opacity="0.92"/><text x="380.0" y="535.1" font-size="14.5" font-weight="400" text-anchor="middle" fill="#1a1a1a">候補申請</text>
-<rect x="311.8" y="556.6" width="136.5" height="18.9" fill="#fff" opacity="0.92"/><text x="380.0" y="571.1" font-size="14.5" font-weight="400" text-anchor="middle" fill="#1a1a1a">候補順位與遞補結果</text>
-<rect x="348.0" y="730.6" width="64.0" height="18.9" fill="#fff" opacity="0.92"/><text x="380.0" y="745.1" font-size="14.5" font-weight="400" text-anchor="middle" fill="#1a1a1a">教室代碼</text>
-<rect x="311.8" y="766.6" width="136.5" height="18.9" fill="#fff" opacity="0.92"/><text x="380.0" y="781.1" font-size="14.5" font-weight="400" text-anchor="middle" fill="#1a1a1a">教室位置與步行時間</text>
-<rect x="333.5" y="920.6" width="93.0" height="18.9" fill="#fff" opacity="0.92"/><text x="380.0" y="935.1" font-size="14.5" font-weight="400" text-anchor="middle" fill="#1a1a1a">畢業審查請求</text>
-<rect x="333.5" y="956.6" width="93.0" height="18.9" fill="#fff" opacity="0.92"/><text x="380.0" y="971.1" font-size="14.5" font-weight="400" text-anchor="middle" fill="#1a1a1a">學分缺額分析</text>
-<rect x="348.0" y="1078.6" width="64.0" height="18.9" fill="#fff" opacity="0.92"/><text x="380.0" y="1093.1" font-size="14.5" font-weight="400" text-anchor="middle" fill="#1a1a1a">登入請求</text>
-<rect x="311.8" y="1106.6" width="136.5" height="18.9" fill="#fff" opacity="0.92"/><text x="380.0" y="1121.1" font-size="14.5" font-weight="400" text-anchor="middle" fill="#1a1a1a">登入結果與預設系所</text>
-<rect x="348.0" y="1174.6" width="64.0" height="18.9" fill="#fff" opacity="0.92"/><text x="380.0" y="1189.1" font-size="14.5" font-weight="400" text-anchor="middle" fill="#1a1a1a">登入請求</text>
-<rect x="348.0" y="1202.6" width="64.0" height="18.9" fill="#fff" opacity="0.92"/><text x="380.0" y="1217.1" font-size="14.5" font-weight="400" text-anchor="middle" fill="#1a1a1a">登入結果</text>
-<rect x="348.0" y="1345.6" width="64.0" height="18.9" fill="#fff" opacity="0.92"/><text x="380.0" y="1360.1" font-size="14.5" font-weight="400" text-anchor="middle" fill="#1a1a1a">帳號異動</text>
-<rect x="326.2" y="1381.6" width="107.5" height="18.9" fill="#fff" opacity="0.92"/><text x="380.0" y="1396.1" font-size="14.5" font-weight="400" text-anchor="middle" fill="#1a1a1a">帳號清單與狀態</text>
-<rect x="274.1" y="1500.6" width="211.9" height="18.9" fill="#fff" opacity="0.92"/><text x="380.0" y="1515.1" font-size="14.5" font-weight="400" text-anchor="middle" fill="#1a1a1a">課程檔案（CSV／JSON）與異動</text>
-<rect x="333.5" y="1536.6" width="93.0" height="18.9" fill="#fff" opacity="0.92"/><text x="380.0" y="1551.1" font-size="14.5" font-weight="400" text-anchor="middle" fill="#1a1a1a">匯入差異報告</text>
-<rect x="843.0" y="57.6" width="64.0" height="18.9" fill="#fff" opacity="0.92"/><text x="875.0" y="72.1" font-size="14.5" font-weight="400" text-anchor="middle" fill="#1a1a1a">最近搜尋</text>
-<rect x="870.6" y="101.4" width="64.0" height="18.9" fill="#fff" opacity="0.92"/><text x="902.6" y="115.9" font-size="14.5" font-weight="400" text-anchor="middle" fill="#1a1a1a">搜尋條件</text>
-<rect x="877.5" y="194.6" width="64.0" height="18.9" fill="#fff" opacity="0.92"/><text x="909.5" y="209.1" font-size="14.5" font-weight="400" text-anchor="middle" fill="#1a1a1a">課程資料</text>
-<rect x="874.5" y="357.1" width="93.0" height="18.9" fill="#fff" opacity="0.92"/><text x="921.0" y="371.6" font-size="14.5" font-weight="400" text-anchor="middle" fill="#1a1a1a">已排課程時段</text>
-<rect x="872.6" y="279.4" width="107.5" height="18.9" fill="#fff" opacity="0.92"/><text x="926.4" y="293.9" font-size="14.5" font-weight="400" text-anchor="middle" fill="#1a1a1a">課程時段與名額</text>
-<rect x="825.5" y="396.9" width="122.0" height="18.9" fill="#fff" opacity="0.92"/><text x="886.5" y="411.4" font-size="14.5" font-weight="400" text-anchor="middle" fill="#1a1a1a">預選課程與志願序</text>
-<rect x="828.5" y="440.1" width="93.0" height="18.9" fill="#fff" opacity="0.92"/><text x="875.0" y="454.6" font-size="14.5" font-weight="400" text-anchor="middle" fill="#1a1a1a">目前預選課表</text>
-<rect x="843.0" y="498.1" width="64.0" height="18.9" fill="#fff" opacity="0.92"/><text x="875.0" y="512.6" font-size="14.5" font-weight="400" text-anchor="middle" fill="#1a1a1a">遞補課程</text>
-<rect x="843.0" y="596.6" width="64.0" height="18.9" fill="#fff" opacity="0.92"/><text x="875.0" y="611.1" font-size="14.5" font-weight="400" text-anchor="middle" fill="#1a1a1a">候補登記</text>
-<rect x="843.0" y="646.6" width="64.0" height="18.9" fill="#fff" opacity="0.92"/><text x="875.0" y="661.1" font-size="14.5" font-weight="400" text-anchor="middle" fill="#1a1a1a">候補順位</text>
-<rect x="840.0" y="811.3" width="93.0" height="18.9" fill="#fff" opacity="0.92"/><text x="886.5" y="825.8" font-size="14.5" font-weight="400" text-anchor="middle" fill="#1a1a1a">當日課程順序</text>
-<rect x="847.2" y="901.8" width="78.5" height="18.9" fill="#fff" opacity="0.92"/><text x="886.5" y="916.3" font-size="14.5" font-weight="400" text-anchor="middle" fill="#1a1a1a">本學期課表</text>
-<rect x="835.8" y="1203.6" width="78.5" height="18.9" fill="#fff" opacity="0.92"/><text x="875.0" y="1218.1" font-size="14.5" font-weight="400" text-anchor="middle" fill="#1a1a1a">帳號與角色</text>
-<rect x="782.5" y="1237.6" width="93.0" height="18.9" fill="#fff" opacity="0.92"/><text x="829.0" y="1252.1" font-size="14.5" font-weight="400" text-anchor="middle" fill="#1a1a1a">最後登入時間</text>
-<rect x="889.0" y="1270.3" width="64.0" height="18.9" fill="#fff" opacity="0.92"/><text x="921.0" y="1284.8" font-size="14.5" font-weight="400" text-anchor="middle" fill="#1a1a1a">帳號清單</text>
-<rect x="843.0" y="1324.1" width="64.0" height="18.9" fill="#fff" opacity="0.92"/><text x="875.0" y="1338.6" font-size="14.5" font-weight="400" text-anchor="middle" fill="#1a1a1a">帳號資料</text>
-<rect x="843.0" y="1508.6" width="64.0" height="18.9" fill="#fff" opacity="0.92"/><text x="875.0" y="1523.1" font-size="14.5" font-weight="400" text-anchor="middle" fill="#1a1a1a">現有課程</text>
-<rect x="799.5" y="1558.6" width="151.0" height="18.9" fill="#fff" opacity="0.92"/><text x="875.0" y="1573.1" font-size="14.5" font-weight="400" text-anchor="middle" fill="#1a1a1a">新增／修改／刪除課程</text>
-<rect x="1356.8" y="118.6" width="78.5" height="18.9" fill="#fff" opacity="0.92"/><text x="1396.0" y="133.1" font-size="14.5" font-weight="400" text-anchor="middle" fill="#1a1a1a">已及格科目</text>
-<rect x="1203.1" y="310.6" width="93.0" height="18.9" fill="#fff" opacity="0.92"/><text x="1249.6" y="325.1" font-size="14.5" font-weight="400" text-anchor="middle" fill="#1a1a1a">志願登記資料</text>
-<rect x="1217.6" y="356.6" width="64.0" height="18.9" fill="#fff" opacity="0.92"/><text x="1249.6" y="371.1" font-size="14.5" font-weight="400" text-anchor="middle" fill="#1a1a1a">分發結果</text>
-<rect x="1203.1" y="530.6" width="93.0" height="18.9" fill="#fff" opacity="0.92"/><text x="1249.6" y="545.1" font-size="14.5" font-weight="400" text-anchor="middle" fill="#1a1a1a">退選釋出名額</text>
-<rect x="1342.2" y="748.6" width="107.5" height="18.9" fill="#fff" opacity="0.92"/><text x="1396.0" y="763.1" font-size="14.5" font-weight="400" text-anchor="middle" fill="#1a1a1a">教室座標與步道</text>
-<rect x="1327.8" y="938.6" width="136.5" height="18.9" fill="#fff" opacity="0.92"/><text x="1396.0" y="953.1" font-size="14.5" font-weight="400" text-anchor="middle" fill="#1a1a1a">修課紀錄與畢業門檻</text>
-<rect x="1316.2" y="1126.6" width="127.8" height="18.9" fill="#fff" opacity="0.92"/><text x="1380.1" y="1141.1" font-size="14.5" font-weight="400" text-anchor="middle" fill="#1a1a1a">授權請求（PKCE）</text>
-<rect x="1320.5" y="1178.6" width="119.1" height="18.9" fill="#fff" opacity="0.92"/><text x="1380.1" y="1193.1" font-size="14.5" font-weight="400" text-anchor="middle" fill="#1a1a1a">存取權杖（JWT）</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="2060" height="1322" viewBox="0 0 2060 1322" font-family="'Noto Sans CJK TC','Noto Sans TC',sans-serif"><defs><marker id="arr" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1a1a1a"/></marker></defs><rect width="100%" height="100%" fill="#fff"/><path d="M138.0,192.0 L400.0,192.0" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M400.0,226.0 L138.0,226.0" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M138.0,594.0 L400.0,594.0" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M400.0,628.0 L138.0,628.0" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M138.0,946.0 L400.0,946.0" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M400.0,980.0 L138.0,980.0" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M138.0,1118.0 L400.0,1118.0" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M400.0,1152.0 L138.0,1152.0" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M138.0,1234.0 L400.0,1234.0" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M400.0,1268.0 L138.0,1268.0" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M1896.0,218.0 L1624.0,218.0" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M1624.0,252.0 L1896.0,252.0" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M1896.0,684.0 L1624.0,684.0" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M1624.0,718.0 L1896.0,718.0" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M1896.0,934.0 L1624.0,934.0" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M1624.0,968.0 L1896.0,968.0" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M1896.0,1112.0 L1624.0,1112.0" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M1624.0,1146.0 L1896.0,1146.0" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M1624.0,402.0 L1896.0,402.0" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M1896.0,436.0 L1624.0,436.0" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M1896.0,504.0 L1624.0,504.0" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M1624.0,538.0 L1896.0,538.0" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M882.0,74.0 L620.0,74.0" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M620.0,98.0 L882.0,98.0" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M882.0,168.0 L620.0,168.0" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M1142.0,168.0 L1404.0,168.0" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M882.0,240.0 L620.0,240.0" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M1142.0,240.0 L1404.0,240.0" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M882.0,318.0 L620.0,318.0" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M1142.0,306.0 L1404.0,306.0" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M1404.0,330.0 L1142.0,330.0" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M620.0,456.0 L882.0,456.0" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M882.0,484.0 L620.0,484.0" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M1404.0,434.0 L1142.0,434.0" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M1142.0,496.0 L1404.0,496.0" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M1404.0,520.0 L1142.0,520.0" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M882.0,604.0 L620.0,604.0" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M1142.0,592.0 L1404.0,592.0" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M1404.0,616.0 L1142.0,616.0" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M882.0,684.0 L620.0,684.0" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M1142.0,684.0 L1404.0,684.0" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M882.0,750.0 L620.0,750.0" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M620.0,774.0 L882.0,774.0" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M1142.0,762.0 L1404.0,762.0" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M882.0,872.0 L620.0,872.0" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M882.0,946.0 L620.0,946.0" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M1142.0,934.0 L1404.0,934.0" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M1404.0,958.0 L1142.0,958.0" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M620.0,1018.0 L882.0,1018.0" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M882.0,1042.0 L620.0,1042.0" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M882.0,1112.0 L620.0,1112.0" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M620.0,1136.0 L882.0,1136.0" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M1142.0,1112.0 L1404.0,1112.0" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M1404.0,1136.0 L1142.0,1136.0" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M620.0,1228.0 L882.0,1228.0" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M882.0,1252.0 L620.0,1252.0" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<rect x="400" y="50" width="220" height="302" rx="16" fill="#fff" stroke="#1a1a1a" stroke-width="1.8"/><line x1="400" y1="86" x2="620" y2="86" stroke="#1a1a1a" stroke-width="1.3"/><text x="510.0" y="75.0" font-size="20" font-weight="500" text-anchor="middle" fill="#1a1a1a">2.0</text><text x="510.0" y="211.8" font-size="24" font-weight="500" text-anchor="middle" fill="#1a1a1a">查詢與</text><text x="510.0" y="243.0" font-size="24" font-weight="500" text-anchor="middle" fill="#1a1a1a">檢核課程</text>
+<rect x="400" y="400" width="220" height="406" rx="16" fill="#fff" stroke="#1a1a1a" stroke-width="1.8"/><line x1="400" y1="436" x2="620" y2="436" stroke="#1a1a1a" stroke-width="1.3"/><text x="510.0" y="425.0" font-size="20" font-weight="500" text-anchor="middle" fill="#1a1a1a">6.0</text><text x="510.0" y="629.4" font-size="24" font-weight="500" text-anchor="middle" fill="#1a1a1a">審查畢業學分</text>
+<rect x="400" y="846" width="220" height="216" rx="16" fill="#fff" stroke="#1a1a1a" stroke-width="1.8"/><line x1="400" y1="882" x2="620" y2="882" stroke="#1a1a1a" stroke-width="1.3"/><text x="510.0" y="871.0" font-size="20" font-weight="500" text-anchor="middle" fill="#1a1a1a">5.0</text><text x="510.0" y="964.8" font-size="24" font-weight="500" text-anchor="middle" fill="#1a1a1a">查詢教室與</text><text x="510.0" y="996.0" font-size="24" font-weight="500" text-anchor="middle" fill="#1a1a1a">趕課路線</text>
+<rect x="400" y="1096" width="220" height="206" rx="16" fill="#fff" stroke="#1a1a1a" stroke-width="1.8"/><line x1="400" y1="1132" x2="620" y2="1132" stroke="#1a1a1a" stroke-width="1.3"/><text x="510.0" y="1121.0" font-size="20" font-weight="500" text-anchor="middle" fill="#1a1a1a">1.0</text><text x="510.0" y="1225.4" font-size="24" font-weight="500" text-anchor="middle" fill="#1a1a1a">驗證身分</text>
+<rect x="1404" y="128" width="220" height="324" rx="16" fill="#fff" stroke="#1a1a1a" stroke-width="1.8"/><line x1="1404" y1="164" x2="1624" y2="164" stroke="#1a1a1a" stroke-width="1.3"/><text x="1514.0" y="153.0" font-size="20" font-weight="500" text-anchor="middle" fill="#1a1a1a">3.0</text><text x="1514.0" y="300.8" font-size="24" font-weight="500" text-anchor="middle" fill="#1a1a1a">預排課表與</text><text x="1514.0" y="332.0" font-size="24" font-weight="500" text-anchor="middle" fill="#1a1a1a">登記志願</text>
+<rect x="1404" y="480" width="220" height="326" rx="16" fill="#fff" stroke="#1a1a1a" stroke-width="1.8"/><line x1="1404" y1="516" x2="1624" y2="516" stroke="#1a1a1a" stroke-width="1.3"/><text x="1514.0" y="505.0" font-size="20" font-weight="500" text-anchor="middle" fill="#1a1a1a">4.0</text><text x="1514.0" y="653.8" font-size="24" font-weight="500" text-anchor="middle" fill="#1a1a1a">處理額滿候補</text><text x="1514.0" y="685.0" font-size="24" font-weight="500" text-anchor="middle" fill="#1a1a1a">與遞補</text>
+<rect x="1404" y="872" width="220" height="138" rx="16" fill="#fff" stroke="#1a1a1a" stroke-width="1.8"/><line x1="1404" y1="908" x2="1624" y2="908" stroke="#1a1a1a" stroke-width="1.3"/><text x="1514.0" y="897.0" font-size="20" font-weight="500" text-anchor="middle" fill="#1a1a1a">7.0</text><text x="1514.0" y="967.4" font-size="24" font-weight="500" text-anchor="middle" fill="#1a1a1a">維護開課資料</text>
+<rect x="1404" y="1052" width="220" height="138" rx="16" fill="#fff" stroke="#1a1a1a" stroke-width="1.8"/><line x1="1404" y1="1088" x2="1624" y2="1088" stroke="#1a1a1a" stroke-width="1.3"/><text x="1514.0" y="1077.0" font-size="20" font-weight="500" text-anchor="middle" fill="#1a1a1a">8.0</text><text x="1514.0" y="1147.4" font-size="24" font-weight="500" text-anchor="middle" fill="#1a1a1a">管理使用者帳號</text>
+<rect x="26" y="56" width="112" height="1122" fill="#9aa8b8"/><rect x="20" y="50" width="112" height="1122" fill="#e8eef5" stroke="#1a1a1a" stroke-width="1.8"/><line x1="108" y1="1172" x2="132" y2="1148" stroke="#1a1a1a" stroke-width="1.8"/><text x="76.0" y="604.1" font-size="23" font-weight="500" text-anchor="middle" fill="#1a1a1a">學</text><text x="76.0" y="634.0" font-size="23" font-weight="500" text-anchor="middle" fill="#1a1a1a">生</text>
+<rect x="26" y="1208" width="112" height="100" fill="#9aa8b8"/><rect x="20" y="1202" width="112" height="100" fill="#e8eef5" stroke="#1a1a1a" stroke-width="1.8"/><line x1="108" y1="1302" x2="132" y2="1278" stroke="#1a1a1a" stroke-width="1.8"/><text x="76.0" y="1245.1" font-size="23" font-weight="500" text-anchor="middle" fill="#1a1a1a">課程</text><text x="76.0" y="1275.0" font-size="23" font-weight="500" text-anchor="middle" fill="#1a1a1a">管理者</text>
+<rect x="1902" y="134" width="138" height="214" fill="#9aa8b8"/><rect x="1896" y="128" width="138" height="214" fill="#e8eef5" stroke="#1a1a1a" stroke-width="1.8"/><line x1="2010" y1="342" x2="2034" y2="318" stroke="#1a1a1a" stroke-width="1.8"/><text x="1965.0" y="243.1" font-size="23" font-weight="500" text-anchor="middle" fill="#1a1a1a">學生</text>
+<rect x="1902" y="382" width="138" height="184" fill="#9aa8b8"/><rect x="1896" y="376" width="138" height="184" fill="#e8eef5" stroke="#1a1a1a" stroke-width="1.8"/><text x="1965.0" y="461.1" font-size="23" font-weight="500" text-anchor="middle" fill="#1a1a1a">校方</text><text x="1965.0" y="491.0" font-size="23" font-weight="500" text-anchor="middle" fill="#1a1a1a">選課系統</text>
+<rect x="1902" y="600" width="138" height="212" fill="#9aa8b8"/><rect x="1896" y="594" width="138" height="212" fill="#e8eef5" stroke="#1a1a1a" stroke-width="1.8"/><line x1="2010" y1="806" x2="2034" y2="782" stroke="#1a1a1a" stroke-width="1.8"/><text x="1965.0" y="708.0" font-size="23" font-weight="500" text-anchor="middle" fill="#1a1a1a">學生</text>
+<rect x="1902" y="878" width="138" height="318" fill="#9aa8b8"/><rect x="1896" y="872" width="138" height="318" fill="#e8eef5" stroke="#1a1a1a" stroke-width="1.8"/><line x1="2010" y1="1190" x2="2034" y2="1166" stroke="#1a1a1a" stroke-width="1.8"/><text x="1965.0" y="1024.1" font-size="23" font-weight="500" text-anchor="middle" fill="#1a1a1a">課程</text><text x="1965.0" y="1054.0" font-size="23" font-weight="500" text-anchor="middle" fill="#1a1a1a">管理者</text>
+<rect x="882" y="63.0" width="260" height="46.0" fill="#fff"/><rect x="882" y="63.0" width="54" height="46.0" fill="#eee"/><path d="M1142,63.0 H882 V109.0 H1142" fill="none" stroke="#1a1a1a" stroke-width="1.8"/><line x1="936" y1="63.0" x2="936" y2="109.0" stroke="#1a1a1a" stroke-width="1.3"/><text x="909.0" y="93.0" font-size="20" font-weight="500" text-anchor="middle" fill="#1a1a1a">D5</text><text x="1039.0" y="93.3" font-size="21" font-weight="500" text-anchor="middle" fill="#1a1a1a">搜尋與收藏紀錄</text>
+<rect x="882" y="145.0" width="260" height="46.0" fill="#fff"/><rect x="882" y="145.0" width="54" height="46.0" fill="#eee"/><path d="M1142,145.0 H882 V191.0 H1142" fill="none" stroke="#1a1a1a" stroke-width="1.8"/><line x1="936" y1="145.0" x2="936" y2="191.0" stroke="#1a1a1a" stroke-width="1.3"/><line x1="891" y1="145.0" x2="891" y2="191.0" stroke="#1a1a1a" stroke-width="1.3"/><text x="913.5" y="175.0" font-size="20" font-weight="500" text-anchor="middle" fill="#1a1a1a">D6</text><text x="1039.0" y="175.3" font-size="21" font-weight="500" text-anchor="middle" fill="#1a1a1a">修課紀錄與畢業門檻</text>
+<rect x="882" y="217.0" width="260" height="46.0" fill="#fff"/><rect x="882" y="217.0" width="54" height="46.0" fill="#eee"/><path d="M1142,217.0 H882 V263.0 H1142" fill="none" stroke="#1a1a1a" stroke-width="1.8"/><line x1="936" y1="217.0" x2="936" y2="263.0" stroke="#1a1a1a" stroke-width="1.3"/><line x1="891" y1="217.0" x2="891" y2="263.0" stroke="#1a1a1a" stroke-width="1.3"/><text x="913.5" y="247.0" font-size="20" font-weight="500" text-anchor="middle" fill="#1a1a1a">D2</text><text x="1039.0" y="247.3" font-size="21" font-weight="500" text-anchor="middle" fill="#1a1a1a">開課課程</text>
+<rect x="882" y="295.0" width="260" height="46.0" fill="#fff"/><rect x="882" y="295.0" width="54" height="46.0" fill="#eee"/><path d="M1142,295.0 H882 V341.0 H1142" fill="none" stroke="#1a1a1a" stroke-width="1.8"/><line x1="936" y1="295.0" x2="936" y2="341.0" stroke="#1a1a1a" stroke-width="1.3"/><line x1="891" y1="295.0" x2="891" y2="341.0" stroke="#1a1a1a" stroke-width="1.3"/><text x="913.5" y="325.0" font-size="20" font-weight="500" text-anchor="middle" fill="#1a1a1a">D3</text><text x="1039.0" y="325.4" font-size="21" font-weight="500" text-anchor="middle" fill="#1a1a1a">預選課表與志願</text>
+<rect x="888" y="426" width="118.0" height="100" fill="#9aa8b8"/><rect x="882" y="420" width="118.0" height="100" fill="#e8eef5" stroke="#1a1a1a" stroke-width="1.8"/><text x="941.0" y="451.9" font-size="19" font-weight="500" text-anchor="middle" fill="#1a1a1a">e-Portfolio</text><text x="941.0" y="476.6" font-size="19" font-weight="500" text-anchor="middle" fill="#1a1a1a">學習歷程</text><text x="941.0" y="501.3" font-size="19" font-weight="500" text-anchor="middle" fill="#1a1a1a">系統</text>
+<rect x="1016.0" y="408" width="126.0" height="132" fill="#fff"/><rect x="1016.0" y="408" width="40" height="132" fill="#eee"/><path d="M1142,408 H1016.0 V540 H1142" fill="none" stroke="#1a1a1a" stroke-width="1.8"/><line x1="1056.0" y1="408" x2="1056.0" y2="540" stroke="#1a1a1a" stroke-width="1.3"/><text x="1036.0" y="481.0" font-size="20" font-weight="500" text-anchor="middle" fill="#1a1a1a">D4</text><text x="1099.0" y="468.3" font-size="19" font-weight="500" text-anchor="middle" fill="#1a1a1a">候補與</text><text x="1099.0" y="493.0" font-size="19" font-weight="500" text-anchor="middle" fill="#1a1a1a">通知紀錄</text>
+<rect x="882" y="581.0" width="260" height="46.0" fill="#fff"/><rect x="882" y="581.0" width="54" height="46.0" fill="#eee"/><path d="M1142,581.0 H882 V627.0 H1142" fill="none" stroke="#1a1a1a" stroke-width="1.8"/><line x1="936" y1="581.0" x2="936" y2="627.0" stroke="#1a1a1a" stroke-width="1.3"/><line x1="891" y1="581.0" x2="891" y2="627.0" stroke="#1a1a1a" stroke-width="1.3"/><text x="913.5" y="611.0" font-size="20" font-weight="500" text-anchor="middle" fill="#1a1a1a">D3</text><text x="1039.0" y="611.4" font-size="21" font-weight="500" text-anchor="middle" fill="#1a1a1a">預選課表與志願</text>
+<rect x="882" y="661.0" width="260" height="46.0" fill="#fff"/><rect x="882" y="661.0" width="54" height="46.0" fill="#eee"/><path d="M1142,661.0 H882 V707.0 H1142" fill="none" stroke="#1a1a1a" stroke-width="1.8"/><line x1="936" y1="661.0" x2="936" y2="707.0" stroke="#1a1a1a" stroke-width="1.3"/><line x1="891" y1="661.0" x2="891" y2="707.0" stroke="#1a1a1a" stroke-width="1.3"/><text x="913.5" y="691.0" font-size="20" font-weight="500" text-anchor="middle" fill="#1a1a1a">D2</text><text x="1039.0" y="691.4" font-size="21" font-weight="500" text-anchor="middle" fill="#1a1a1a">開課課程</text>
+<rect x="882" y="739.0" width="260" height="46.0" fill="#fff"/><rect x="882" y="739.0" width="54" height="46.0" fill="#eee"/><path d="M1142,739.0 H882 V785.0 H1142" fill="none" stroke="#1a1a1a" stroke-width="1.8"/><line x1="936" y1="739.0" x2="936" y2="785.0" stroke="#1a1a1a" stroke-width="1.3"/><line x1="891" y1="739.0" x2="891" y2="785.0" stroke="#1a1a1a" stroke-width="1.3"/><text x="913.5" y="769.0" font-size="20" font-weight="500" text-anchor="middle" fill="#1a1a1a">D6</text><text x="1039.0" y="769.4" font-size="21" font-weight="500" text-anchor="middle" fill="#1a1a1a">修課紀錄與畢業門檻</text>
+<rect x="882" y="849.0" width="260" height="46.0" fill="#fff"/><rect x="882" y="849.0" width="54" height="46.0" fill="#eee"/><path d="M1142,849.0 H882 V895.0 H1142" fill="none" stroke="#1a1a1a" stroke-width="1.8"/><line x1="936" y1="849.0" x2="936" y2="895.0" stroke="#1a1a1a" stroke-width="1.3"/><line x1="891" y1="849.0" x2="891" y2="895.0" stroke="#1a1a1a" stroke-width="1.3"/><text x="913.5" y="879.0" font-size="20" font-weight="500" text-anchor="middle" fill="#1a1a1a">D3</text><text x="1039.0" y="879.4" font-size="21" font-weight="500" text-anchor="middle" fill="#1a1a1a">預選課表與志願</text>
+<rect x="882" y="923.0" width="260" height="46.0" fill="#fff"/><rect x="882" y="923.0" width="54" height="46.0" fill="#eee"/><path d="M1142,923.0 H882 V969.0 H1142" fill="none" stroke="#1a1a1a" stroke-width="1.8"/><line x1="936" y1="923.0" x2="936" y2="969.0" stroke="#1a1a1a" stroke-width="1.3"/><line x1="891" y1="923.0" x2="891" y2="969.0" stroke="#1a1a1a" stroke-width="1.3"/><text x="913.5" y="953.0" font-size="20" font-weight="500" text-anchor="middle" fill="#1a1a1a">D2</text><text x="1039.0" y="953.4" font-size="21" font-weight="500" text-anchor="middle" fill="#1a1a1a">開課課程</text>
+<rect x="888" y="1006" width="260" height="60" fill="#9aa8b8"/><rect x="882" y="1000" width="260" height="60" fill="#e8eef5" stroke="#1a1a1a" stroke-width="1.8"/><text x="1012.0" y="1037.7" font-size="22" font-weight="500" text-anchor="middle" fill="#1a1a1a">校園 GIS 圖資系統</text>
+<rect x="882" y="1101.0" width="260" height="46.0" fill="#fff"/><rect x="882" y="1101.0" width="54" height="46.0" fill="#eee"/><path d="M1142,1101.0 H882 V1147.0 H1142" fill="none" stroke="#1a1a1a" stroke-width="1.8"/><line x1="936" y1="1101.0" x2="936" y2="1147.0" stroke="#1a1a1a" stroke-width="1.3"/><text x="909.0" y="1131.0" font-size="20" font-weight="500" text-anchor="middle" fill="#1a1a1a">D1</text><text x="1039.0" y="1131.3" font-size="21" font-weight="500" text-anchor="middle" fill="#1a1a1a">使用者帳號</text>
+<rect x="888" y="1216" width="260" height="60" fill="#9aa8b8"/><rect x="882" y="1210" width="260" height="60" fill="#e8eef5" stroke="#1a1a1a" stroke-width="1.8"/><text x="1012.0" y="1247.7" font-size="22" font-weight="500" text-anchor="middle" fill="#1a1a1a">校園 SSO 認證伺服器</text>
+<rect x="1180" y="1216" width="854" height="92" fill="#fafafa" stroke="#999" stroke-dasharray="4 3"/><text x="1194.0" y="1241.2" font-size="15" font-weight="700" text-anchor="start" fill="#1a1a1a">圖例（Gane &amp; Sarson 符號）</text>
+<rect x="1202" y="1264" width="70" height="34" fill="#9aa8b8"/><rect x="1196" y="1258" width="70" height="34" fill="#e8eef5" stroke="#1a1a1a" stroke-width="1.8"/><line x1="1242" y1="1292" x2="1266" y2="1268" stroke="#1a1a1a" stroke-width="1.8"/><text x="1231.0" y="1279.7" font-size="13.5" font-weight="500" text-anchor="middle" fill="#1a1a1a">外部實體</text>
+<text x="1282.0" y="1272.7" font-size="13.5" font-weight="400" text-anchor="start" fill="#1a1a1a">系統範圍外的人或系統</text>
+<text x="1282.0" y="1291.7" font-size="13.5" font-weight="400" text-anchor="start" fill="#1a1a1a">斜線：重複畫出</text>
+<rect x="1430" y="1250" width="80" height="46" rx="16" fill="#fff" stroke="#1a1a1a" stroke-width="1.8"/><line x1="1430" y1="1267" x2="1510" y2="1267" stroke="#1a1a1a" stroke-width="1.3"/><text x="1470.0" y="1263.0" font-size="13" font-weight="500" text-anchor="middle" fill="#1a1a1a">2.0</text><text x="1470.0" y="1286.2" font-size="13.5" font-weight="500" text-anchor="middle" fill="#1a1a1a">處理程序</text>
+<text x="1522.0" y="1272.7" font-size="13.5" font-weight="400" text-anchor="start" fill="#1a1a1a">上格為編號</text>
+<text x="1522.0" y="1291.7" font-size="13.5" font-weight="400" text-anchor="start" fill="#1a1a1a">下格為動詞片語</text>
+<rect x="1632" y="1258" width="100" height="32" fill="#fff"/><rect x="1632" y="1258" width="32" height="32" fill="#eee"/><path d="M1732,1258 H1632 V1290 H1732" fill="none" stroke="#1a1a1a" stroke-width="1.8"/><line x1="1664" y1="1258" x2="1664" y2="1290" stroke="#1a1a1a" stroke-width="1.3"/><line x1="1641" y1="1258" x2="1641" y2="1290" stroke="#1a1a1a" stroke-width="1.3"/><text x="1652.5" y="1278.5" font-size="13" font-weight="500" text-anchor="middle" fill="#1a1a1a">D1</text><text x="1698.0" y="1278.7" font-size="13.5" font-weight="500" text-anchor="middle" fill="#1a1a1a">資料儲存</text>
+<text x="1742.0" y="1272.7" font-size="13.5" font-weight="400" text-anchor="start" fill="#1a1a1a">左格為編號</text>
+<text x="1742.0" y="1291.7" font-size="13.5" font-weight="400" text-anchor="start" fill="#1a1a1a">多一條直線：重複畫出</text>
+<path d="M1896,1266 H2016" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="1896.0" y="1291.7" font-size="13.5" font-weight="400" text-anchor="start" fill="#1a1a1a">資料流（箭頭為流向）</text>
+<text x="269.0" y="185.0" font-size="20" font-weight="400" text-anchor="middle" fill="#1a1a1a">查詢條件</text>
+<text x="269.0" y="219.0" font-size="20" font-weight="400" text-anchor="middle" fill="#1a1a1a">課程清單與衝堂／先修標示</text>
+<text x="269.0" y="587.0" font-size="20" font-weight="400" text-anchor="middle" fill="#1a1a1a">畢業審查請求</text>
+<text x="269.0" y="621.0" font-size="20" font-weight="400" text-anchor="middle" fill="#1a1a1a">學分缺額分析</text>
+<text x="269.0" y="939.0" font-size="20" font-weight="400" text-anchor="middle" fill="#1a1a1a">查詢的教室代碼</text>
+<text x="269.0" y="973.0" font-size="20" font-weight="400" text-anchor="middle" fill="#1a1a1a">教室位置與步行時間</text>
+<text x="269.0" y="1111.0" font-size="20" font-weight="400" text-anchor="middle" fill="#1a1a1a">學生登入請求</text>
+<text x="269.0" y="1145.0" font-size="20" font-weight="400" text-anchor="middle" fill="#1a1a1a">登入結果與預設系所</text>
+<text x="269.0" y="1227.0" font-size="20" font-weight="400" text-anchor="middle" fill="#1a1a1a">管理者登入請求</text>
+<text x="269.0" y="1261.0" font-size="20" font-weight="400" text-anchor="middle" fill="#1a1a1a">管理者登入結果</text>
+<text x="1760.0" y="211.0" font-size="20" font-weight="400" text-anchor="middle" fill="#1a1a1a">預選、志願序與排課條件</text>
+<text x="1760.0" y="245.0" font-size="20" font-weight="400" text-anchor="middle" fill="#1a1a1a">課表、排課方案與分發結果</text>
+<text x="1760.0" y="677.0" font-size="20" font-weight="400" text-anchor="middle" fill="#1a1a1a">候補申請</text>
+<text x="1760.0" y="711.0" font-size="20" font-weight="400" text-anchor="middle" fill="#1a1a1a">候補順位與遞補通知</text>
+<text x="1760.0" y="927.0" font-size="20" font-weight="400" text-anchor="middle" fill="#1a1a1a">課程檔案與單筆異動</text>
+<text x="1760.0" y="961.0" font-size="20" font-weight="400" text-anchor="middle" fill="#1a1a1a">匯入差異與失敗明細</text>
+<text x="1760.0" y="1105.0" font-size="20" font-weight="400" text-anchor="middle" fill="#1a1a1a">帳號異動</text>
+<text x="1760.0" y="1139.0" font-size="20" font-weight="400" text-anchor="middle" fill="#1a1a1a">帳號清單與臨時密碼</text>
+<text x="1760.0" y="395.0" font-size="20" font-weight="400" text-anchor="middle" fill="#1a1a1a">志願登記資料</text>
+<text x="1760.0" y="429.0" font-size="20" font-weight="400" text-anchor="middle" fill="#1a1a1a">分發結果</text>
+<text x="1760.0" y="497.0" font-size="20" font-weight="400" text-anchor="middle" fill="#1a1a1a">退選釋出名額</text>
+<text x="1760.0" y="531.0" font-size="20" font-weight="400" text-anchor="middle" fill="#1a1a1a">遞補加選資料</text>
+<text x="751.0" y="67.0" font-size="20" font-weight="400" text-anchor="middle" fill="#1a1a1a">最近搜尋與收藏</text>
+<text x="751.0" y="122.0" font-size="20" font-weight="400" text-anchor="middle" fill="#1a1a1a">搜尋條件與收藏課程</text>
+<text x="751.0" y="161.0" font-size="20" font-weight="400" text-anchor="middle" fill="#1a1a1a">已及格科目</text>
+<text x="1273.0" y="161.0" font-size="20" font-weight="400" text-anchor="middle" fill="#1a1a1a">已及格科目與畢業門檻</text>
+<text x="751.0" y="233.0" font-size="20" font-weight="400" text-anchor="middle" fill="#1a1a1a">課程資料與名額</text>
+<text x="1273.0" y="233.0" font-size="20" font-weight="400" text-anchor="middle" fill="#1a1a1a">課程時段、學分與名額</text>
+<text x="751.0" y="311.0" font-size="20" font-weight="400" text-anchor="middle" fill="#1a1a1a">已排課程時段</text>
+<text x="1273.0" y="299.0" font-size="20" font-weight="400" text-anchor="middle" fill="#1a1a1a">目前課表與志願序</text>
+<text x="1273.0" y="354.0" font-size="20" font-weight="400" text-anchor="middle" fill="#1a1a1a">更新後的課表與志願序</text>
+<text x="751.0" y="449.0" font-size="20" font-weight="400" text-anchor="middle" fill="#1a1a1a">學號</text>
+<text x="751.0" y="508.0" font-size="20" font-weight="400" text-anchor="middle" fill="#1a1a1a">歷年修課紀錄與畢業門檻</text>
+<text x="1273.0" y="427.0" font-size="20" font-weight="400" text-anchor="middle" fill="#1a1a1a">分發結果通知</text>
+<text x="1273.0" y="489.0" font-size="20" font-weight="400" text-anchor="middle" fill="#1a1a1a">候補順位</text>
+<text x="1273.0" y="544.0" font-size="20" font-weight="400" text-anchor="middle" fill="#1a1a1a">候補登記與遞補通知</text>
+<text x="751.0" y="597.0" font-size="20" font-weight="400" text-anchor="middle" fill="#1a1a1a">本學期課表</text>
+<text x="1273.0" y="585.0" font-size="20" font-weight="400" text-anchor="middle" fill="#1a1a1a">目前課表與學分</text>
+<text x="1273.0" y="640.0" font-size="20" font-weight="400" text-anchor="middle" fill="#1a1a1a">遞補的課程</text>
+<text x="751.0" y="677.0" font-size="20" font-weight="400" text-anchor="middle" fill="#1a1a1a">課程學分與類別</text>
+<text x="1273.0" y="677.0" font-size="20" font-weight="400" text-anchor="middle" fill="#1a1a1a">課程時段與名額</text>
+<text x="751.0" y="743.0" font-size="20" font-weight="400" text-anchor="middle" fill="#1a1a1a">已修學分與畢業門檻</text>
+<text x="751.0" y="798.0" font-size="20" font-weight="400" text-anchor="middle" fill="#1a1a1a">更新的修課紀錄與門檻</text>
+<text x="1273.0" y="755.0" font-size="20" font-weight="400" text-anchor="middle" fill="#1a1a1a">已及格科目</text>
+<text x="751.0" y="865.0" font-size="20" font-weight="400" text-anchor="middle" fill="#1a1a1a">當日課程順序</text>
+<text x="751.0" y="939.0" font-size="20" font-weight="400" text-anchor="middle" fill="#1a1a1a">上課時間與教室</text>
+<text x="1273.0" y="927.0" font-size="20" font-weight="400" text-anchor="middle" fill="#1a1a1a">現有課程</text>
+<text x="1273.0" y="982.0" font-size="20" font-weight="400" text-anchor="middle" fill="#1a1a1a">新增、修改與刪除的課程</text>
+<text x="751.0" y="1011.0" font-size="20" font-weight="400" text-anchor="middle" fill="#1a1a1a">起點與終點教室</text>
+<text x="751.0" y="1066.0" font-size="20" font-weight="400" text-anchor="middle" fill="#1a1a1a">教室座標與步道</text>
+<text x="751.0" y="1105.0" font-size="20" font-weight="400" text-anchor="middle" fill="#1a1a1a">帳號、角色與密碼雜湊</text>
+<text x="751.0" y="1160.0" font-size="20" font-weight="400" text-anchor="middle" fill="#1a1a1a">最後登入時間</text>
+<text x="1273.0" y="1105.0" font-size="20" font-weight="400" text-anchor="middle" fill="#1a1a1a">現有帳號</text>
+<text x="1273.0" y="1160.0" font-size="20" font-weight="400" text-anchor="middle" fill="#1a1a1a">帳號、角色與密碼異動</text>
+<text x="751.0" y="1221.0" font-size="20" font-weight="400" text-anchor="middle" fill="#1a1a1a">授權請求（PKCE）</text>
+<text x="751.0" y="1276.0" font-size="20" font-weight="400" text-anchor="middle" fill="#1a1a1a">存取權杖（JWT）</text></svg>

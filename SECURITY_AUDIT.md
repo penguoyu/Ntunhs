@@ -2,7 +2,7 @@
 
 - 專案：北護課程通 NTUNHS Course Master（第 5 組）
 - 儲存庫：<https://github.com/penguoyu/Ntunhs>
-- 檢測日期：2026-12-21 重新檢測（初次檢測 2026-12-14）
+- 檢測日期：2026-12-23 重新檢測（初次檢測 2026-12-14，第二次 2026-12-21）
 - 證明文件（含截圖）：[docs/第5組_原始碼檢測與弱點掃描證明.pdf](docs/第5組_原始碼檢測與弱點掃描證明.pdf)
 - 結論：**無 Critical、High、Medium 風險 issue；原始碼中無硬編碼金鑰或憑證**
 
@@ -30,15 +30,21 @@ npm audit
 #   javascript、typescript、html、dockerfile、yaml/github-actions、generic/secrets）
 semgrep scan --metrics=off --config <規則資料夾> --exclude node_modules --exclude dist .
 
+# 網站弱點：先用 Docker 映像相同的設定在本機啟動，再掃 localhost
+npm run build && npx serve@14.2.8 -s dist -l 3000 -c ../serve.json
+mkdir -p zap-report   # 報告資料夾要先建立，ZAP 不會自動建
+zap.sh -cmd -config rules.domxss.browserid=chrome-headless -autorun scripts/zap-plan.yaml   # DOM XSS 規則需要瀏覽器
+
 # 硬編碼金鑰：目前檔案與完整歷史
 gitleaks dir . --redact
 gitleaks git . --redact
 ```
 
-GitHub 上的自動掃描（每次 push、PR 與每週一）：
+GitHub 上的自動掃描，有中風險以上的問題就失敗：
 
-- `.github/workflows/codeql.yml`：CodeQL security-extended 查詢組
-- `.github/workflows/security-scan.yml`：`npm audit --audit-level=moderate` 與 gitleaks（含完整歷史），有中風險以上就失敗
+- `.github/workflows/codeql.yml`：CodeQL security-extended 查詢組（每次 push、PR 與每週一）
+- `.github/workflows/security-scan.yml`：npm audit、Semgrep、OWASP ZAP（只掃 CI 主機上的 localhost）、gitleaks（含完整歷史），另外也跑型別檢查、測試與打包（PR 與每週一）
+- `.github/workflows/deploy-pages.yml`：`main` 更新時先執行上面兩個檢查，全部通過才部署到 GitHub Pages；沒過就停止，線上維持前一個版本
 - `.github/dependabot.yml`：npm、GitHub Actions、Docker 每週安全更新
 
 ## 3. 發現的問題與修正
@@ -113,6 +119,24 @@ CodeQL 在 Pull Request 上只回報「這次改動到的程式碼」，所以 P
 
 GitHub Pages 不能自訂標頭，打包時把 CSP 寫進 `index.html` 的 `<meta>`。`<meta>` 無法設定 `frame-ancestors`、也不能送出 `X-Frame-Options`，所以直接掃 GitHub Pages 網址仍會看到兩項中風險（Anti-clickjacking、CSP 缺 frame-ancestors），這是平台限制；正式上線應使用 Docker 映像或能自訂標頭的主機。
 
+### 3.7 2026-12-23 重新檢測
+
+12/21 之後合併了 PR #36～#40（系所與學程、一鍵自動排課、README）。main（646a62e）以相同的 483 條規則重新掃描為 0 筆。
+
+ZAP 在本機部署環境重新掃描為 High 0、Medium 0、Low 0。這次的主動掃描多跑了 DOM XSS 規則（40026，以 headless Chromium 執行）：它會逐一點擊頁面上的元件，跑滿計畫設定的 15 分鐘上限，沒有發現；原始碼端的 DOM XSS 另由 CodeQL 檢查，同樣為 0。
+
+同一天修改總檢查找到的問題時，新寫的程式在合併前掃到 15 筆，已修正後才送出：
+
+| 規則 | 嚴重度 | 位置 | 修正 |
+|---|---|---|---|
+| `javascript.lang.security.audit.detect-non-literal-regexp` | WARNING | `src/__tests__/App.test.tsx`（測試程式） | 改用寫死的正規表示式 |
+| `typescript.react.best-practice.react-props-spreading` | INFO ×14 | `src/components/CourseFormModal.tsx` | 表單欄位改為逐一指定 `value` 與 `onChange` |
+
+人工檢視另外調整兩處（掃描工具沒有回報）：
+
+- 登入失敗時，帳號不存在與密碼錯誤改用同一句訊息，避免用錯誤訊息試出哪些帳號存在；停權訊息只在密碼正確後才顯示。
+- 部署流程改成等本文件列出的掃描與測試都通過才發布，之前掃描與部署是各自執行。
+
 ## 4. 修正後的掃描紀錄
 
 ```text
@@ -120,20 +144,20 @@ $ npm audit
 found 0 vulnerabilities
 
 $ semgrep scan --metrics=off --config <規則> --exclude node_modules --exclude dist .
-Ran 483 rules on 97 files: 0 findings.
+Ran 483 rules on 134 files: 0 findings.
 
-$ zap.sh -cmd -autorun scripts/zap-plan.yaml   # 目標 http://localhost:3000/
+$ zap.sh -cmd -config rules.domxss.browserid=chrome-headless -autorun scripts/zap-plan.yaml   # 目標 http://localhost:3000/
 High 0、Medium 0、Low 0、Informational 1（Modern Web Application）
 
 $ gitleaks dir . --redact
 INF no leaks found
 
 $ gitleaks git . --redact
-INF 63 commits scanned.
+INF 88 commits scanned.
 INF no leaks found
 ```
 
-GitHub Actions：CodeQL 完整掃描（javascript-typescript、python、actions）critical=0、high=0、medium=0、low=0；型別檢查與建置、npm audit、Semgrep、gitleaks 全部通過。
+GitHub Actions：CodeQL 完整掃描（javascript-typescript、python、actions）critical=0、high=0、medium=0、low=0；型別檢查、測試與建置、npm audit、Semgrep、OWASP ZAP、gitleaks 全部通過。
 
 ## 5. 仍需注意的設計限制
 

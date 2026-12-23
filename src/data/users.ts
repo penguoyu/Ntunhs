@@ -88,7 +88,7 @@ export const INITIAL_USERS: UserAccount[] = [
 /**
  * 示範帳號共用密碼：不寫在原始碼，於建置時由環境變數 VITE_DEMO_PASSWORD 提供
  * （本機放在 .env.local；GitHub Pages 由 Repository secret DEMO_PASSWORD 帶入）。
- * 未設定時，示範帳號只能用「快速登入」，無法用密碼登入。
+ * 未設定時，示範帳號只能用「快速角色體驗」登入，無法用密碼登入。
  * 注意：這是純前端專題，驗證只在瀏覽器執行，正式上線必須改由後端驗證。
  */
 export const DEMO_PASSWORD: string = (import.meta.env.VITE_DEMO_PASSWORD ?? '').trim();

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Course, StudentProfile } from '../types';
+import { Course, ShowToast, StudentProfile } from '../types';
 import { SEMESTER_CODE } from '../data/semester';
 import { AuditCategoryKey } from '../data/graduation';
 import { buildAudit } from '../lib/audit';
@@ -22,7 +22,7 @@ interface GraduationAuditProps {
   /** 預選清單 */
   cartCourses: Course[];
   onFilterMissingCourses: () => void;
-  showToast: (msg: string) => void;
+  showToast: ShowToast;
 }
 
 export const GraduationAudit: React.FC<GraduationAuditProps> = ({
@@ -42,7 +42,7 @@ export const GraduationAudit: React.FC<GraduationAuditProps> = ({
   const handleDownloadPDF = () => {
     const w = window.open('', '_blank');
     if (!w) {
-      showToast('瀏覽器擋住了新視窗，請允許彈出視窗後再試一次');
+      showToast('瀏覽器擋住了新視窗，請允許彈出視窗後再試一次', 'error');
       return;
     }
     // 用 DOM API 組出核算單：所有資料都以 textContent 寫入，不拼接 HTML 字串，避免 XSS
@@ -110,7 +110,12 @@ export const GraduationAudit: React.FC<GraduationAuditProps> = ({
   };
 
   return (
-    <div className="flex flex-col w-full max-w-3xl mx-auto pb-16">
+    <div className="flex flex-col w-full max-w-3xl mx-auto">
+      <div className="mb-4">
+        <h1 className="text-xl font-semibold text-on-surface">畢業審查</h1>
+        <p className="text-xs text-text-muted mt-0.5">依目前課表即時計算畢業學分缺額；已取得的學分、GPA 與排名為模擬資料。</p>
+      </div>
+
       {/* Student Profile Identity Card */}
       <div className="relative overflow-hidden bg-primary-container text-white rounded-2xl p-5 sm:p-6 shadow-md mb-6">
         <div className="absolute -right-6 -bottom-6 w-32 h-32 rounded-full bg-surface-tint/30 pointer-events-none blur-xl"></div>
@@ -138,9 +143,10 @@ export const GraduationAudit: React.FC<GraduationAuditProps> = ({
           </div>
 
           <button
-            onClick={() => showToast(`已重新整理成績資料（${SEMESTER_CODE}）`)}
+            onClick={() => showToast('已依目前課表重新計算學分（模擬資料，尚未串接 e-Portfolio）', 'info')}
             className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white active:scale-95 transition shrink-0"
-            aria-label="更新學分資料"
+            aria-label="重新同步學分"
+            title="重新同步學分"
           >
             <span className="material-symbols-outlined text-[1.25rem]">sync</span>
           </button>
@@ -159,7 +165,7 @@ export const GraduationAudit: React.FC<GraduationAuditProps> = ({
             </span>
           </div>
           <div className="flex flex-col">
-            <span className="text-[0.6875rem] text-on-primary-container">畢業班排名</span>
+            <span className="text-[0.6875rem] text-on-primary-container">班排名</span>
             <span className="font-semibold text-sm sm:text-base text-white mt-0.5">{student.rank}</span>
           </div>
         </div>
@@ -168,10 +174,10 @@ export const GraduationAudit: React.FC<GraduationAuditProps> = ({
       {/* Total Credit Progress Card */}
       <div className="bg-surface-card rounded-2xl p-5 sm:p-6 shadow-sm border border-border-subtle flex flex-col gap-4 mb-6">
         <div className="flex items-center justify-between pb-2 border-b border-border-subtle">
-          <div className="flex items-center gap-1.5 text-primary font-semibold text-base">
+          <h2 className="flex items-center gap-1.5 text-primary font-semibold text-base">
             <span className="material-symbols-outlined text-[1.375rem]">donut_large</span>
             <span>總修業學分進度</span>
-          </div>
+          </h2>
           <span className="text-xs text-text-muted font-medium">畢業門檻 {audit.total} 學分</span>
         </div>
 
@@ -179,7 +185,7 @@ export const GraduationAudit: React.FC<GraduationAuditProps> = ({
           {/* 圓環：外圈為已取得 + 本學期修習中，內層為已取得 */}
           <div className="relative w-32 h-32 shrink-0 flex items-center justify-center">
             <svg className="w-full h-full -rotate-90" viewBox="0 0 100 100" aria-hidden>
-              <circle cx="50" cy="50" r="40" fill="transparent" stroke="#E2E8F0" strokeWidth="10" />
+              <circle cx="50" cy="50" r="40" fill="transparent" className="stroke-border-subtle" strokeWidth="10" />
               <circle
                 cx="50"
                 cy="50"
@@ -260,10 +266,10 @@ export const GraduationAudit: React.FC<GraduationAuditProps> = ({
       {/* 各類別學分 */}
       <div className="bg-surface-card rounded-2xl p-5 sm:p-6 shadow-sm border border-border-subtle flex flex-col gap-4 mb-6">
         <div className="flex items-center justify-between pb-2 border-b border-border-subtle">
-          <div className="flex items-center gap-1.5 text-primary font-semibold text-base">
+          <h2 className="flex items-center gap-1.5 text-primary font-semibold text-base">
             <span className="material-symbols-outlined text-[1.25rem]">bar_chart</span>
             <span>各類別學分</span>
-          </div>
+          </h2>
           <span className="text-xs text-text-muted">修習中的課來自目前課表</span>
         </div>
 
@@ -290,7 +296,7 @@ export const GraduationAudit: React.FC<GraduationAuditProps> = ({
                           ? 'text-on-secondary-container bg-secondary-container'
                           : cat.missing === 0
                             ? 'text-primary bg-primary-fixed'
-                            : 'text-conflict-danger bg-error-container'
+                            : 'text-on-error-container bg-error-container'
                       }`}
                     >
                       {done ? '已修畢' : cat.missing === 0 ? '本學期通過後修畢' : `尚缺 ${cat.missing} 學分`}
@@ -348,7 +354,7 @@ export const GraduationAudit: React.FC<GraduationAuditProps> = ({
               <div className="flex items-center gap-2">
                 <span
                   className={`text-[0.6875rem] font-semibold px-2 py-0.5 rounded-full ${
-                    sdgDone ? 'text-emerald-800 bg-emerald-100' : 'text-conflict-danger bg-error-container'
+                    sdgDone ? 'text-emerald-800 bg-emerald-100' : 'text-on-error-container bg-error-container'
                   }`}
                 >
                   {sdgDone ? '已達標' : `尚缺 ${audit.sdgRequired - audit.sdgCount} 項`}
@@ -376,10 +382,10 @@ export const GraduationAudit: React.FC<GraduationAuditProps> = ({
       {/* 先修條件：依預選清單與已及格科目即時檢核 */}
       <div className="bg-surface-card rounded-2xl p-5 sm:p-6 shadow-sm border border-border-subtle flex flex-col gap-4 mb-6">
         <div className="flex items-center justify-between pb-2 border-b border-border-subtle">
-          <div className="flex items-center gap-1.5 text-primary font-semibold text-base">
+          <h2 className="flex items-center gap-1.5 text-primary font-semibold text-base">
             <span className="material-symbols-outlined text-[1.25rem]">account_tree</span>
             <span>預選課程的先修條件</span>
-          </div>
+          </h2>
         </div>
 
         {prereqCourses.length === 0 ? (
@@ -442,7 +448,7 @@ export const GraduationAudit: React.FC<GraduationAuditProps> = ({
           className="w-full py-3 bg-surface-card hover:bg-surface-container text-primary font-medium text-xs sm:text-sm rounded-xl border border-border-subtle flex items-center justify-center gap-2 shadow-xs active:scale-[0.98] transition"
         >
           <span className="material-symbols-outlined text-[1.125rem]">download</span>
-          <span>下載完整歷年成績與學分核算單 (PDF)</span>
+          <span>下載學分核算單（PDF）</span>
         </button>
       </div>
     </div>

@@ -3,6 +3,7 @@ import { CalendarPlus, Check, TriangleAlert, Users, X } from 'lucide-react';
 import { Course } from '../types';
 import { SharedSchedule, resolveShared } from '../lib/shareSchedule';
 import { findConflicts, formatCourseTime, slotsOf } from '../lib/schedule';
+import { useEscape } from './useEscape';
 import { Timetable } from './CourseSelection';
 
 interface Props {
@@ -29,6 +30,7 @@ export const SharedScheduleModal: React.FC<Props> = ({
   onViewCourseDetail,
   onClose,
 }) => {
+  useEscape(onClose);
   const { schedule, cart, missing } = useMemo(() => resolveShared(shared, courses), [shared, courses]);
   const all = [...schedule, ...cart];
   const mine = useMemo(

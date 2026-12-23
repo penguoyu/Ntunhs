@@ -1,7 +1,8 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import { CalendarDays, X } from 'lucide-react';
 import { Course } from '../types';
 import { formatCourseTime } from '../lib/schedule';
+import { useEscape } from './useEscape';
 import { hasExtractedTopics, weekLabel, weeklyRowsOf } from '../lib/weeklyPlan';
 
 interface WeeklyPlanModalProps {
@@ -23,16 +24,7 @@ export const WeeklyPlanModal: React.FC<WeeklyPlanModalProps> = ({ course, onClos
   const teachers = course.teacher.split(/[、,，]/).filter(Boolean);
   const teacherShort = teachers.length > 1 ? `${teachers[0]} 等` : course.teacher;
 
-  // 疊在課程詳情上面：Esc 只關這一層
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return;
-      e.stopImmediatePropagation();
-      onClose();
-    };
-    window.addEventListener('keydown', onKey, true);
-    return () => window.removeEventListener('keydown', onKey, true);
-  }, [onClose]);
+  useEscape(onClose);
 
   return (
     <div className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center p-0 sm:p-4" role="dialog" aria-modal="true" aria-label="每週上課進度">
@@ -44,10 +36,10 @@ export const WeeklyPlanModal: React.FC<WeeklyPlanModalProps> = ({ course, onClos
               <CalendarDays size={20} />
             </div>
             <div className="min-w-0">
-              <h3 className="font-semibold text-base sm:text-lg text-primary flex items-center gap-2 flex-wrap">
+              <h2 className="font-semibold text-base sm:text-lg text-primary flex items-center gap-2 flex-wrap">
                 每週上課進度
                 <span className="px-2 py-0.5 rounded-full bg-surface-container text-[0.6875rem] font-medium text-text-secondary">模擬</span>
-              </h3>
+              </h2>
               <p className="text-xs text-text-muted truncate">
                 {course.name} ・ {course.teacher} ・ {formatCourseTime(course)}
               </p>

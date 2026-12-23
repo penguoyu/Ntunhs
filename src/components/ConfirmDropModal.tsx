@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { TriangleAlert } from 'lucide-react';
 import { Course } from '../types';
 import { formatCourseTime } from '../lib/schedule';
+import { useEscape } from './useEscape';
 
 /** 退選前再確認一次，避免誤按 */
 export const ConfirmDropModal: React.FC<{
@@ -10,15 +11,9 @@ export const ConfirmDropModal: React.FC<{
   onCancel: () => void;
 }> = ({ course, onConfirm, onCancel }) => {
   const cancelRef = useRef<HTMLButtonElement>(null);
-  const cancel = useRef(onCancel);
-  cancel.current = onCancel;
   // 預設焦點放在「取消」，按 Esc 也是取消
-  useEffect(() => {
-    cancelRef.current?.focus();
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && cancel.current();
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, []);
+  useEffect(() => cancelRef.current?.focus(), []);
+  useEscape(onCancel);
 
   return (
     <div

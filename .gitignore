@@ -8,3 +8,4 @@ coverage/
 !.env.example
 bun.lock
 zap-report/
+__pycache__/

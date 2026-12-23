@@ -2,6 +2,7 @@ import React from 'react';
 import { CircleCheck, CircleX } from 'lucide-react';
 import { Course } from '../types';
 import { formatCourseTime } from '../lib/schedule';
+import { useEscape } from './useEscape';
 
 export interface BackfillResult {
   course: Course;
@@ -12,6 +13,7 @@ export interface BackfillResult {
 
 /** FR-07 自動遞補結果通知（模擬） */
 export const BackfillResultModal: React.FC<{ result: BackfillResult; onClose: () => void }> = ({ result, onClose }) => {
+  useEscape(onClose);
   const { course, accepted, reason } = result;
   return (
     <div className="fixed inset-0 z-[60] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="候補遞補結果">
