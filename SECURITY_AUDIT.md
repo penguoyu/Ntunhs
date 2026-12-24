@@ -2,7 +2,7 @@
 
 - 專案：北護課程通 NTUNHS Course Master（第 5 組）
 - 儲存庫：<https://github.com/penguoyu/Ntunhs>
-- 檢測日期：2026-12-23 重新檢測（初次檢測 2026-12-14，第二次 2026-12-21）
+- 檢測日期：2026-12-24 重新檢測（初次檢測 2026-12-14，之後 2026-12-21、2026-12-23 各重新檢測一次）
 - 證明文件（含截圖）：[docs/第5組_原始碼檢測與弱點掃描證明.pdf](docs/第5組_原始碼檢測與弱點掃描證明.pdf)
 - 結論：**無 Critical、High、Medium 風險 issue；原始碼中無硬編碼金鑰或憑證**
 
@@ -32,8 +32,9 @@ semgrep scan --metrics=off --config <規則資料夾> --exclude node_modules --e
 
 # 網站弱點：先用 Docker 映像相同的設定在本機啟動，再掃 localhost
 npm run build && npx serve@14.2.8 -s dist -l 3000 -c ../serve.json
-mkdir -p zap-report   # 報告資料夾要先建立，ZAP 不會自動建
-zap.sh -cmd -config rules.domxss.browserid=chrome-headless -autorun scripts/zap-plan.yaml   # DOM XSS 規則需要瀏覽器
+mkdir -p scripts/zap-report   # 報告寫在計畫檔旁邊；資料夾要先建立，ZAP 不會自動建
+# 計畫檔要給完整路徑，因為 zap.sh 會切換到自己的資料夾；DOM XSS 規則需要瀏覽器
+zap.sh -cmd -config rules.domxss.browserid=chrome-headless -autorun "$PWD/scripts/zap-plan.yaml"
 
 # 硬編碼金鑰：目前檔案與完整歷史
 gitleaks dir . --redact
@@ -137,6 +138,18 @@ ZAP 在本機部署環境重新掃描為 High 0、Medium 0、Low 0。這次的�
 - 登入失敗時，帳號不存在與密碼錯誤改用同一句訊息，避免用錯誤訊息試出哪些帳號存在；停權訊息只在密碼正確後才顯示。
 - 部署流程改成等本文件列出的掃描與測試都通過才發布，之前掃描與部署是各自執行。
 
+### 3.8 2026-12-24 重新檢測
+
+12/23 之後合併了三個改到程式的 PR：#42 修正電腦上「手機版」預覽框的版面，#43 把教室地圖改成新版樣式，#45 調整學思樓、教學大樓、親仁樓之間的步行路線。PR #43 合併後以相同的工具與規則掃描 main（ffb9c5b），中、高風險為 0，另有 2 筆低風險，已在 PR #45 修正：
+
+| 規則 | 嚴重度 | 位置 | 修正 |
+|---|---|---|---|
+| `typescript.react.best-practice.react-props-spreading` | INFO ×2 | `src/components/CampusMapSvg.tsx` | 大樓圖形的 `fill`、`stroke`、`strokeWidth` 改為逐一指定，畫面不變 |
+
+PR #45 合併後的 main（b2f0278）重新掃描為 0 筆，結果見第 4 節。ZAP 同樣加上 DOM XSS 規則，跑滿計畫設定的 15 分鐘上限，沒有發現。
+
+另外更正第 2 節的 ZAP 指令：原本用相對路徑指定計畫檔，照做會找不到檔案。
+
 ## 4. 修正後的掃描紀錄
 
 ```text
@@ -146,14 +159,14 @@ found 0 vulnerabilities
 $ semgrep scan --metrics=off --config <規則> --exclude node_modules --exclude dist .
 Ran 483 rules on 134 files: 0 findings.
 
-$ zap.sh -cmd -config rules.domxss.browserid=chrome-headless -autorun scripts/zap-plan.yaml   # 目標 http://localhost:3000/
+$ zap.sh -cmd -config rules.domxss.browserid=chrome-headless -autorun "$PWD/scripts/zap-plan.yaml"   # 目標 http://localhost:3000/
 High 0、Medium 0、Low 0、Informational 1（Modern Web Application）
 
 $ gitleaks dir . --redact
 INF no leaks found
 
 $ gitleaks git . --redact
-INF 88 commits scanned.
+INF 91 commits scanned.
 INF no leaks found
 ```
 
