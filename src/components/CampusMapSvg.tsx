@@ -3,8 +3,10 @@ import {
   CAMPUS_BUILDINGS,
   CAMPUS_GATES,
   CampusBuilding,
+  PASSAGES,
   Point,
   ROUTE_LABEL,
+  VERTICAL_LABELS,
   WalkRoute,
   doorSegments,
   pathSegments,
@@ -51,19 +53,11 @@ const GRASS =
 /** 只當背景、不列入路線計算的校內道路 */
 const EXTRA_ROADS = [
   { d: 'M1436,592 L1530,556 Q1628,560 1634,644 Q1632,728 1520,772', w: 22 },
-  { d: 'M1012,650 Q1016,640 1044,652', w: 12 },
   { d: 'M1309,622 L1322,660', w: 12 },
   { d: 'M1376,780 L1398,836', w: 12 },
   { d: 'M1430,712 L1494,734', w: 12 },
   { d: 'M1227,700 Q1232,640 1272,640 Q1306,650 1310,740 Q1326,820 1304,851', w: 11 },
   { d: 'M398,697 L498,716', w: 12 },
-];
-
-/** 直書路名：逐字排在道路上 */
-const VERTICAL_LABELS = [
-  { text: ['晨', '映', '大', '道'], x: 733, y: 660, dx: -5, dy: 38, size: 25, rot: 7 },
-  { text: ['椰', '林', '大', '道'], x: 1452, y: 632, dx: 14, dy: 36, size: 25, rot: -20 },
-  { text: ['石', '牌', '路', '二', '段', '1', '3', '0', '巷'], x: 270, y: 756, dx: -0.9, dy: 24, size: 19, rot: 0 },
 ];
 
 const STREET_LABELS = [
@@ -101,19 +95,16 @@ const roundedPath = (points: Point[], radius: number) => {
 const Building: React.FC<{ b: CampusBuilding; state?: 'target' | 'other' }> = ({ b, state }) => {
   const active = state === 'target' ? C.target : C.link;
   const kind = b.code ? 'room' : 'other';
-  const box = {
-    fill: state ? active : `var(--map-${kind})`,
-    stroke: state ? active : `var(--map-${kind}-line)`,
-    strokeWidth: 2.5,
-  };
+  const fill = state ? active : `var(--map-${kind})`;
+  const stroke = state ? active : `var(--map-${kind}-line)`;
   const { x, y, rot, lines, size } = b.label;
   const lineHeight = size * 1.15;
   return (
     <g>
       {'points' in b.shape ? (
-        <path d={roundedPath(b.shape.points, 12)} {...box} />
+        <path d={roundedPath(b.shape.points, 12)} fill={fill} stroke={stroke} strokeWidth={2.5} />
       ) : (
-        <circle cx={b.shape.cx} cy={b.shape.cy} r={b.shape.r} {...box} />
+        <circle cx={b.shape.cx} cy={b.shape.cy} r={b.shape.r} fill={fill} stroke={stroke} strokeWidth={2.5} />
       )}
       <text
         transform={`translate(${x} ${y}) rotate(${rot})`}
@@ -161,10 +152,10 @@ export const CampusMapSvg: React.FC<CampusMapSvgProps> = ({ targetNo, otherNo, r
         {/* 校內道路與步道 */}
         <g fill="none" stroke={C.road} strokeLinecap="round" strokeLinejoin="round">
           {EXTRA_ROADS.map(r => <path key={r.d} d={r.d} strokeWidth={r.w} />)}
-          {segments.map((s, i) => (
+          {segments.filter(s => !s.inside).map((s, i) => (
             <line key={i} x1={s.from.x} y1={s.from.y} x2={s.to.x} y2={s.to.y} strokeWidth={s.road === '椰林大道' ? 46 : s.main ? 34 : 13} />
           ))}
-          {doorSegments().map((s, i) => (
+          {doorSegments().filter(s => !s.passage).map((s, i) => (
             <line key={i} x1={s.from.x} y1={s.from.y} x2={s.to.x} y2={s.to.y} strokeWidth="12" />
           ))}
           <path d="M1548,868 L1572,950" strokeWidth="46" />
@@ -204,6 +195,14 @@ export const CampusMapSvg: React.FC<CampusMapSvgProps> = ({ targetNo, otherNo, r
         />
         <path d="M1206,776 Q1258,728 1320,738" fill="none" stroke="var(--map-room-line)" strokeWidth="16" />
         <path d="M1204,777 Q1258,728 1322,738" fill="none" stroke={C.road} strokeWidth="12" />
+
+        {/* 大樓之間的通道：顏色和大樓一樣，看得出兩棟是相通的 */}
+        {PASSAGES.map(({ node, from, to }) => (
+          <g key={node}>
+            <line x1={from.x} y1={from.y} x2={to.x} y2={to.y} stroke="var(--map-room-line)" strokeWidth="19" />
+            <line x1={from.x} y1={from.y} x2={to.x} y2={to.y} stroke="var(--map-room)" strokeWidth="14" />
+          </g>
+        ))}
 
         {CAMPUS_BUILDINGS.map(b => (
           <Building key={b.no} b={b} state={b.no === targetNo ? 'target' : b.no === otherNo ? 'other' : undefined} />

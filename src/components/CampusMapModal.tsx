@@ -25,6 +25,9 @@ const periodText = (periods: number[]) =>
     .map(r => (r.length === 1 ? `${r[0]}` : `${r[0]}-${r[r.length - 1]}`))
     .join('、')} 節`;
 
+/** 上下樓時間四捨五入；總時間是無條件進位，這裡也進位的話會出現「3 分鐘（含上下樓 3 分鐘）」 */
+const stairMinutes = (minutes: number) => (minutes > 0 ? Math.max(1, Math.round(minutes)) : 0);
+
 const LEVEL_STYLE = {
   late: { box: 'bg-red-50 border-red-200 text-red-800', badge: 'bg-red-100 text-red-700', label: '來不及' },
   tight: { box: 'bg-amber-50 border-amber-200 text-amber-900', badge: 'bg-amber-100 text-amber-800', label: '很趕' },
@@ -74,7 +77,7 @@ export const CampusMapModal: React.FC<CampusMapModalProps> = ({ course, plannedC
         ]
       : [
           `離開 ${route.from.room}：${route.from.floor > 1 ? `從 ${floorLabel(route.from.floor)} 下到 1 樓，` : ''}由${route.from.building.name}出口出來。`,
-          `${route.roads.length ? `沿${route.roads.join('、')}` : ''}步行約 ${route.meters} 公尺，抵達 ${route.to.building.no} 號${route.to.building.name}。`,
+          `${route.via.join('，')}步行約 ${route.meters} 公尺，抵達 ${route.to.building.no} 號${route.to.building.name}。`,
           `進入 ${route.to.building.name}${route.to.floor > 1 ? `，上到 ${floorLabel(route.to.floor)}` : ''}，找到 ${route.to.room}。`,
         ]
     : [];
@@ -197,7 +200,7 @@ export const CampusMapModal: React.FC<CampusMapModalProps> = ({ course, plannedC
                             <div className="flex items-center justify-center gap-2 text-[0.6875rem] font-medium text-secondary">
                               <ArrowDown size={14} />
                               {route
-                                ? `預估步行 ${route.minutes} 分鐘（含上下樓 ${Math.ceil(route.verticalMinutes)} 分鐘）・下課 ${active.gap} 分鐘`
+                                ? `預估步行 ${route.minutes} 分鐘（含上下樓 ${stairMinutes(route.verticalMinutes)} 分鐘）・下課 ${active.gap} 分鐘`
                                 : `下課 ${active.gap} 分鐘・教室未排定，無法估算`}
                             </div>
                           )}
