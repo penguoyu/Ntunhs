@@ -54,6 +54,48 @@
 }
 
 /* ------------------------------------------------------------------ */
+/* 手機預覽框：桌機上切換「手機版」時，內容只有 430px 寬，               */
+/* 但 sm:、md: 這些斷點看的是瀏覽器視窗寬度，會套成桌機版面而擠在一起。  */
+/* 所以 .phone-preview 裡面不套用斷點，排版和真正的手機一樣。            */
+/* 對話框（.fixed）是相對整個視窗顯示，仍然依視窗寬度排版。              */
+/* ------------------------------------------------------------------ */
+@custom-variant sm {
+  @media (width >= 40rem) {
+    &:not(:where(.phone-preview :not(.fixed, .fixed *))) {
+      @slot;
+    }
+  }
+}
+@custom-variant md {
+  @media (width >= 48rem) {
+    &:not(:where(.phone-preview :not(.fixed, .fixed *))) {
+      @slot;
+    }
+  }
+}
+@custom-variant lg {
+  @media (width >= 64rem) {
+    &:not(:where(.phone-preview :not(.fixed, .fixed *))) {
+      @slot;
+    }
+  }
+}
+@custom-variant xl {
+  @media (width >= 80rem) {
+    &:not(:where(.phone-preview :not(.fixed, .fixed *))) {
+      @slot;
+    }
+  }
+}
+@custom-variant 2xl {
+  @media (width >= 96rem) {
+    &:not(:where(.phone-preview :not(.fixed, .fixed *))) {
+      @slot;
+    }
+  }
+}
+
+/* ------------------------------------------------------------------ */
 /* 深色模式：<html class="dark">（設定見 src/lib/display.ts）            */
 /* 介面顏色都來自上方的色彩變數，深色模式只要換掉變數值                */
 /* ------------------------------------------------------------------ */

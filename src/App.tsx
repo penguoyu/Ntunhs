@@ -231,10 +231,17 @@ export default function App() {
   // 從畢業審查跳到選課頁時要預先套用的修別篩選；手動切換分頁時清除
   const [pendingCategory, setPendingCategory] = useState<'全部' | '通識'>('全部');
 
+  // 手機預覽框有自己的捲軸，換頁時和視窗一起回到頂端
+  const frameRef = useRef<HTMLDivElement>(null);
+  const scrollToTop = () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (frameRef.current) frameRef.current.scrollTop = 0;
+  };
+
   const goToTab = (tab: ActiveTab) => {
     setPendingCategory('全部');
     setCurrentTab(normalizeTab(tab));
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    scrollToTop();
   };
 
   // Auth & Role handling
@@ -499,10 +506,11 @@ export default function App() {
       }`}
     >
       <div
-        className={`w-full flex flex-col min-h-screen ${
+        ref={frameRef}
+        className={`w-full flex flex-col ${
           deviceMode === 'mobile'
-            ? 'max-w-[430px] bg-surface rounded-none sm:rounded-[36px] shadow-2xl overflow-y-auto sm:max-h-[92vh] border-0 sm:border-[8px] sm:border-slate-800 relative'
-            : 'max-w-full'
+            ? 'phone-preview max-w-[430px] min-h-screen sm:min-h-0 sm:h-[calc(100vh-3rem)] bg-surface rounded-none sm:rounded-[36px] shadow-2xl overflow-y-auto border-0 sm:border-[8px] sm:border-slate-800 relative'
+            : 'max-w-full min-h-screen'
         }`}
       >
         {/* Main Header */}
@@ -617,7 +625,7 @@ export default function App() {
                 setPendingCategory('通識');
                 setCurrentTab('search-courses');
                 showToast('已套用「通識」篩選，列出可補足缺額的課程');
-                window.scrollTo({ top: 0, behavior: 'smooth' });
+                scrollToTop();
               }}
               showToast={showToast}
             />
