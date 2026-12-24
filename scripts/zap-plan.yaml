@@ -1,5 +1,5 @@
 # OWASP ZAP 自動化計畫：只掃描自己啟動的本機網站（npm run build 後以 serve 加上 serve.json 啟動在 localhost:3000）
-# 執行：mkdir -p zap-report && zap.sh -cmd -autorun scripts/zap-plan.yaml
+# 執行：mkdir -p scripts/zap-report && zap.sh -cmd -autorun "$PWD/scripts/zap-plan.yaml"（要給完整路徑；報告寫在 scripts/zap-report/）
 env:
   contexts:
     - name: local

@@ -101,19 +101,16 @@ const roundedPath = (points: Point[], radius: number) => {
 const Building: React.FC<{ b: CampusBuilding; state?: 'target' | 'other' }> = ({ b, state }) => {
   const active = state === 'target' ? C.target : C.link;
   const kind = b.code ? 'room' : 'other';
-  const box = {
-    fill: state ? active : `var(--map-${kind})`,
-    stroke: state ? active : `var(--map-${kind}-line)`,
-    strokeWidth: 2.5,
-  };
+  const fill = state ? active : `var(--map-${kind})`;
+  const stroke = state ? active : `var(--map-${kind}-line)`;
   const { x, y, rot, lines, size } = b.label;
   const lineHeight = size * 1.15;
   return (
     <g>
       {'points' in b.shape ? (
-        <path d={roundedPath(b.shape.points, 12)} {...box} />
+        <path d={roundedPath(b.shape.points, 12)} fill={fill} stroke={stroke} strokeWidth={2.5} />
       ) : (
-        <circle cx={b.shape.cx} cy={b.shape.cy} r={b.shape.r} {...box} />
+        <circle cx={b.shape.cx} cy={b.shape.cy} r={b.shape.r} fill={fill} stroke={stroke} strokeWidth={2.5} />
       )}
       <text
         transform={`translate(${x} ${y}) rotate(${rot})`}
