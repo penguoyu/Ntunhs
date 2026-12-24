@@ -70,13 +70,15 @@ export const CAMPUS_BUILDINGS: CampusBuilding[] = [
     no: 5, name: '教學大樓', en: 'Teaching Bldg.', code: 'G',
     shape: { points: pts([1044, 637], [1327, 522], [1350, 580], [1068, 694]) },
     label: { x: 1197, y: 608, rot: -21.8, lines: ['5 教學大樓 (G)'], size: 34 },
-    doors: [{ x: 1113, y: 675, node: 'c1' }],
+    // 南側接圖書館，西端有通道直通學思樓
+    doors: [{ x: 1113, y: 675, node: 'c1' }, { x: 1102, y: 613, node: 'k1' }],
   },
   {
     no: 6, name: '學思樓', en: 'Pondering Bldg.', code: 'F',
     shape: { points: pts([779, 481], [1040, 517], [1024, 632], [763, 593]) },
     label: { x: 902, y: 556, rot: 8, lines: ['6 學思樓 (F)'], size: 38 },
-    doors: [{ x: 772, y: 530, node: 'n0' }],
+    // 東側有通道直通教學大樓，東南角接樓前步道，西側面晨映大道
+    doors: [{ x: 1028, y: 603, node: 'k1' }, { x: 1004, y: 629, node: 'h1' }, { x: 772, y: 530, node: 'n0' }],
   },
   {
     no: 7, name: '體育館', en: 'Gymnasium',
@@ -155,6 +157,8 @@ const NODES: Record<string, Point> = {
   // 椰林大道
   p1: { x: 1494, y: 734 },
   p2: { x: 1436, y: 592 },
+  // 學思樓與教學大樓之間的通道
+  k1: { x: 1065, y: 608 },
   // 學思樓前步道、柳韻曲橋旁步道
   h1: { x: 1012, y: 650 },
   h2: { x: 1060, y: 714 },
@@ -183,6 +187,7 @@ export const PATHS: { a: string; b: string; road: string }[] = [
   { a: 's3', b: 'p1', road: '椰林大道' },
   { a: 'p1', b: 'p2', road: '椰林大道' },
   { a: 'n1', b: 'h1', road: '學思樓前步道' },
+  { a: 'k1', b: 'h1', road: '學思樓前步道' },
   { a: 'h1', b: 'h2', road: '學思樓前步道' },
   { a: 'h2', b: 'c1', road: '學思樓前步道' },
   { a: 'c1', b: 'r1', road: '柳韻曲橋旁步道' },
@@ -320,6 +325,7 @@ export const walkRoute = (from: RoomInfo, to: RoomInfo): WalkRoute => {
   for (const a of from.building.doors)
     for (const b of to.building.doors) {
       const via = shortestPath(a.node, b.node);
+      if (via[0] !== a.node) continue; // 這組出入口之間沒有路
       const line = [{ x: a.x, y: a.y }, ...via.map(k => NODES[k]), { x: b.x, y: b.y }];
       const len = line.slice(1).reduce((sum, p, i) => sum + dist(line[i], p), 0);
       if (len < px) {
@@ -403,7 +409,7 @@ export const routeLabelSpot = (route: WalkRoute): Point | null => {
       p.x - w / 2 < LABEL_AREA.left || p.x + w / 2 > LABEL_AREA.right || p.y - h / 2 < LABEL_AREA.top || p.y + h / 2 > LABEL_AREA.bottom;
     return names * 2 + pinned * 2 + covered * 60 + dist(p, anchor) + (outside ? 1e6 : 0);
   };
-  const shifts = [[0, 46], [0, -46], [0, 72], [0, -72], [w / 2 + 24, 0], [-w / 2 - 24, 0], [w / 2 + 10, 40], [-w / 2 - 10, 40], [w / 2 + 10, -40], [-w / 2 - 10, -40]];
+  const shifts = [[0, 46], [0, -46], [0, 72], [0, -72], [w / 2 + 24, 0], [-w / 2 - 24, 0], [w / 2 + 10, 56], [-w / 2 - 10, 56], [w / 2 + 10, -56], [-w / 2 - 10, -56]];
   const spots = legs.flatMap(l => shifts.map(([dx, dy]) => ({ x: l.mid.x + dx, y: l.mid.y + dy })));
   return spots.reduce((best, p) => (cost(p) < cost(best) ? p : best));
 };
