@@ -77,7 +77,7 @@ export const CampusMapModal: React.FC<CampusMapModalProps> = ({ course, plannedC
         ]
       : [
           `離開 ${route.from.room}：${route.from.floor > 1 ? `從 ${floorLabel(route.from.floor)} 下到 1 樓，` : ''}由${route.from.building.name}出口出來。`,
-          `${route.roads.length ? `沿${route.roads.join('、')}` : ''}步行約 ${route.meters} 公尺，抵達 ${route.to.building.no} 號${route.to.building.name}。`,
+          `${route.via.join('，')}步行約 ${route.meters} 公尺，抵達 ${route.to.building.no} 號${route.to.building.name}。`,
           `進入 ${route.to.building.name}${route.to.floor > 1 ? `，上到 ${floorLabel(route.to.floor)}` : ''}，找到 ${route.to.room}。`,
         ]
     : [];

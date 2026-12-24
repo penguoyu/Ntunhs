@@ -3,8 +3,10 @@ import {
   CAMPUS_BUILDINGS,
   CAMPUS_GATES,
   CampusBuilding,
+  PASSAGES,
   Point,
   ROUTE_LABEL,
+  VERTICAL_LABELS,
   WalkRoute,
   doorSegments,
   pathSegments,
@@ -56,13 +58,6 @@ const EXTRA_ROADS = [
   { d: 'M1430,712 L1494,734', w: 12 },
   { d: 'M1227,700 Q1232,640 1272,640 Q1306,650 1310,740 Q1326,820 1304,851', w: 11 },
   { d: 'M398,697 L498,716', w: 12 },
-];
-
-/** 直書路名：逐字排在道路上 */
-const VERTICAL_LABELS = [
-  { text: ['晨', '映', '大', '道'], x: 733, y: 660, dx: -5, dy: 38, size: 25, rot: 7 },
-  { text: ['椰', '林', '大', '道'], x: 1452, y: 632, dx: 14, dy: 36, size: 25, rot: -20 },
-  { text: ['石', '牌', '路', '二', '段', '1', '3', '0', '巷'], x: 270, y: 756, dx: -0.9, dy: 24, size: 19, rot: 0 },
 ];
 
 const STREET_LABELS = [
@@ -157,10 +152,10 @@ export const CampusMapSvg: React.FC<CampusMapSvgProps> = ({ targetNo, otherNo, r
         {/* 校內道路與步道 */}
         <g fill="none" stroke={C.road} strokeLinecap="round" strokeLinejoin="round">
           {EXTRA_ROADS.map(r => <path key={r.d} d={r.d} strokeWidth={r.w} />)}
-          {segments.map((s, i) => (
+          {segments.filter(s => !s.inside).map((s, i) => (
             <line key={i} x1={s.from.x} y1={s.from.y} x2={s.to.x} y2={s.to.y} strokeWidth={s.road === '椰林大道' ? 46 : s.main ? 34 : 13} />
           ))}
-          {doorSegments().map((s, i) => (
+          {doorSegments().filter(s => !s.passage).map((s, i) => (
             <line key={i} x1={s.from.x} y1={s.from.y} x2={s.to.x} y2={s.to.y} strokeWidth="12" />
           ))}
           <path d="M1548,868 L1572,950" strokeWidth="46" />
@@ -200,6 +195,14 @@ export const CampusMapSvg: React.FC<CampusMapSvgProps> = ({ targetNo, otherNo, r
         />
         <path d="M1206,776 Q1258,728 1320,738" fill="none" stroke="var(--map-room-line)" strokeWidth="16" />
         <path d="M1204,777 Q1258,728 1322,738" fill="none" stroke={C.road} strokeWidth="12" />
+
+        {/* 大樓之間的通道：顏色和大樓一樣，看得出兩棟是相通的 */}
+        {PASSAGES.map(({ node, from, to }) => (
+          <g key={node}>
+            <line x1={from.x} y1={from.y} x2={to.x} y2={to.y} stroke="var(--map-room-line)" strokeWidth="19" />
+            <line x1={from.x} y1={from.y} x2={to.x} y2={to.y} stroke="var(--map-room)" strokeWidth="14" />
+          </g>
+        ))}
 
         {CAMPUS_BUILDINGS.map(b => (
           <Building key={b.no} b={b} state={b.no === targetNo ? 'target' : b.no === otherNo ? 'other' : undefined} />

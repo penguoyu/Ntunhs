@@ -45,7 +45,8 @@ export const CAMPUS_BUILDINGS: CampusBuilding[] = [
     no: 1, name: '親仁樓', en: 'Benevolence Bldg.', code: 'B',
     shape: { points: pts([1352, 520], [1570, 432], [1612, 470], [1648, 538], [1620, 551], [1588, 518], [1545, 514], [1385, 577]) },
     label: { x: 1478, y: 510, rot: -21.8, lines: ['1 親仁樓 (B)'], size: 34 },
-    doors: [{ x: 1457, y: 552, node: 'p2' }],
+    // 南側面椰林大道，西側有通道直通教學大樓
+    doors: [{ x: 1457, y: 552, node: 'p2' }, { x: 1371, y: 554, node: 'k2' }],
   },
   {
     no: 2, name: '行政大樓', en: 'Administration Bldg.',
@@ -69,9 +70,10 @@ export const CAMPUS_BUILDINGS: CampusBuilding[] = [
   {
     no: 5, name: '教學大樓', en: 'Teaching Bldg.', code: 'G',
     shape: { points: pts([1044, 637], [1327, 522], [1350, 580], [1068, 694]) },
-    label: { x: 1197, y: 608, rot: -21.8, lines: ['5 教學大樓 (G)'], size: 34 },
-    // 南側接圖書館，西端有通道直通學思樓
-    doors: [{ x: 1113, y: 675, node: 'c1' }, { x: 1102, y: 613, node: 'k1' }],
+    // 名稱略偏南側，北側留給穿過大樓的路線
+    label: { x: 1199, y: 612.6, rot: -21.8, lines: ['5 教學大樓 (G)'], size: 34 },
+    // 南側接圖書館，西端有通道直通學思樓，東端有通道直通親仁樓
+    doors: [{ x: 1113, y: 675, node: 'c1' }, { x: 1102, y: 613, node: 'k1' }, { x: 1298, y: 543, node: 'k2' }],
   },
   {
     no: 6, name: '學思樓', en: 'Pondering Bldg.', code: 'F',
@@ -142,6 +144,13 @@ export const CAMPUS_GATES = [
   { name: '3 號門', x: 388, y: 694, dir: 98, lx: 308, ly: 686, rot: 0 },
 ];
 
+/** 直書路名：逐字排在道路上 */
+export const VERTICAL_LABELS = [
+  { text: ['晨', '映', '大', '道'], x: 733, y: 660, dx: -5, dy: 38, size: 25, rot: 7 },
+  { text: ['椰', '林', '大', '道'], x: 1452, y: 632, dx: 14, dy: 36, size: 25, rot: -20 },
+  { text: ['石', '牌', '路', '二', '段', '1', '3', '0', '巷'], x: 270, y: 756, dx: -0.9, dy: 24, size: 19, rot: 0 },
+];
+
 /** 校內步道節點與路段（都落在地圖畫出的道路上） */
 const NODES: Record<string, Point> = {
   // 晨映大道（北到南）
@@ -157,8 +166,11 @@ const NODES: Record<string, Point> = {
   // 椰林大道
   p1: { x: 1494, y: 734 },
   p2: { x: 1436, y: 592 },
-  // 學思樓與教學大樓之間的通道
+  // 學思樓—教學大樓—親仁樓：兩段通道，中間穿過教學大樓
   k1: { x: 1065, y: 608 },
+  gw: { x: 1120, y: 615.5 },
+  ge: { x: 1298, y: 543 },
+  k2: { x: 1338, y: 549 },
   // 學思樓前步道、柳韻曲橋旁步道
   h1: { x: 1012, y: 650 },
   h2: { x: 1060, y: 714 },
@@ -176,7 +188,8 @@ const NODES: Record<string, Point> = {
   w3: { x: 464, y: 1002 },
 };
 
-export const PATHS: { a: string; b: string; road: string }[] = [
+/** 路段；inside 表示走在大樓裡面，road 是那棟大樓的名稱 */
+export const PATHS: { a: string; b: string; road: string; inside?: boolean }[] = [
   { a: 'g2', b: 'n0', road: '晨映大道' },
   { a: 'n0', b: 'n1', road: '晨映大道' },
   { a: 'n1', b: 'n2', road: '晨映大道' },
@@ -188,6 +201,9 @@ export const PATHS: { a: string; b: string; road: string }[] = [
   { a: 'p1', b: 'p2', road: '椰林大道' },
   { a: 'n1', b: 'h1', road: '學思樓前步道' },
   { a: 'k1', b: 'h1', road: '學思樓前步道' },
+  { a: 'k1', b: 'gw', road: '教學大樓', inside: true },
+  { a: 'gw', b: 'ge', road: '教學大樓', inside: true },
+  { a: 'ge', b: 'k2', road: '教學大樓', inside: true },
   { a: 'h1', b: 'h2', road: '學思樓前步道' },
   { a: 'h2', b: 'c1', road: '學思樓前步道' },
   { a: 'c1', b: 'r1', road: '柳韻曲橋旁步道' },
@@ -207,11 +223,20 @@ export const PATHS: { a: string; b: string; road: string }[] = [
 const MAIN_ROADS = new Set(['晨映大道', '熾陽大道', '椰林大道', '西側步道', '蘭心樓旁步道']);
 
 export const pathSegments = () =>
-  PATHS.map(p => ({ from: NODES[p.a], to: NODES[p.b], road: p.road, main: MAIN_ROADS.has(p.road) }));
+  PATHS.map(p => ({ from: NODES[p.a], to: NODES[p.b], road: p.road, main: MAIN_ROADS.has(p.road), inside: !!p.inside }));
+
+/** 兩棟大樓之間的通道；兩端都畫進大樓一點，接縫才不會露出來 */
+export const PASSAGES: { node: string; from: Point; to: Point }[] = [
+  { node: 'k1', from: { x: 1020, y: 602 }, to: { x: 1120, y: 615.5 } },
+  { node: 'k2', from: { x: 1320, y: 546.5 }, to: { x: 1380, y: 555 } },
+];
+const isPassage = (node: string) => PASSAGES.some(p => p.node === node);
 
 /** 大樓出入口到步道的短通道 */
 export const doorSegments = () =>
-  CAMPUS_BUILDINGS.filter(b => b.code).flatMap(b => b.doors.map(d => ({ from: { x: d.x, y: d.y }, to: NODES[d.node] })));
+  CAMPUS_BUILDINGS.filter(b => b.code).flatMap(b =>
+    b.doors.map(d => ({ from: { x: d.x, y: d.y }, to: NODES[d.node], passage: isPassage(d.node) }))
+  );
 
 const BUILDING_MAP = new Map(CAMPUS_BUILDINGS.filter(b => b.code).map(b => [b.code!, b]));
 
@@ -288,7 +313,20 @@ const shortestPath = (from: string, to: string): string[] => {
   return path;
 };
 
-const roadOf = (a: string, b: string) => PATHS.find(e => (e.a === a && e.b === b) || (e.a === b && e.b === a))?.road;
+/** 把經過的節點說成文字，例如「沿晨映大道、學思樓前步道」「穿過教學大樓」 */
+const describe = (nodes: string[]): string[] => {
+  if (nodes.length === 1) return isPassage(nodes[0]) ? ['經兩棟之間的通道'] : [];
+  const legs = nodes.slice(1).flatMap((n, i) => PATHS.filter(e => (e.a === n && e.b === nodes[i]) || (e.b === n && e.a === nodes[i])));
+  const text: string[] = [];
+  legs
+    .filter((e, i) => e.road !== legs[i - 1]?.road)
+    .forEach((e, i, all) => {
+      if (e.inside) text.push(`穿過${e.road}`);
+      else if (i > 0 && !all[i - 1].inside) text[text.length - 1] += `、${e.road}`;
+      else text.push(`沿${e.road}`);
+    });
+  return text;
+};
 
 export interface WalkRoute {
   from: RoomInfo;
@@ -301,8 +339,8 @@ export interface WalkRoute {
   minutes: number;
   /** 地圖上畫路線用的折線點 */
   points: Point[];
-  /** 依序經過的道路名稱 */
-  roads: string[];
+  /** 依序怎麼走，例如「沿學思樓前步道」「穿過教學大樓」 */
+  via: string[];
 }
 
 export const walkRoute = (from: RoomInfo, to: RoomInfo): WalkRoute => {
@@ -315,7 +353,7 @@ export const walkRoute = (from: RoomInfo, to: RoomInfo): WalkRoute => {
       verticalMinutes,
       minutes: Math.max(1, Math.ceil(40 / WALK_SPEED + verticalMinutes)),
       points: [from.building.doors[0]],
-      roads: [],
+      via: [],
     };
   }
   // 大樓可能有好幾個出入口，取走起來最短的一組
@@ -335,11 +373,6 @@ export const walkRoute = (from: RoomInfo, to: RoomInfo): WalkRoute => {
       }
     }
   const meters = Math.round((px * METERS_PER_PX) / 10) * 10;
-  const roads: string[] = [];
-  for (let i = 1; i < nodes.length; i++) {
-    const r = roadOf(nodes[i - 1], nodes[i]);
-    if (r && roads[roads.length - 1] !== r) roads.push(r);
-  }
   const verticalMinutes = (Math.abs(from.floor - 1) + Math.abs(to.floor - 1)) * MIN_PER_FLOOR;
   return {
     from,
@@ -348,30 +381,44 @@ export const walkRoute = (from: RoomInfo, to: RoomInfo): WalkRoute => {
     verticalMinutes,
     minutes: Math.max(1, Math.ceil(meters / WALK_SPEED + verticalMinutes)),
     points,
-    roads,
+    via: describe(nodes),
   };
 };
 
 /** 「步行約 ○ 公尺」標籤的大小（地圖座標） */
 export const ROUTE_LABEL = { w: 236, h: 54 };
 
-interface Box {
-  x: number;
-  y: number;
-  w: number;
-  h: number;
-}
+/** 線段上每隔一小段取一點，用來估計標籤會蓋住多少東西 */
+const pointsAlong = (a: Point, b: Point): Point[] => {
+  const n = Math.max(1, Math.round(dist(a, b) / 10));
+  return Array.from({ length: n + 1 }, (_, i) => ({ x: a.x + ((b.x - a.x) * i) / n, y: a.y + ((b.y - a.y) * i) / n }));
+};
 
-const overlapArea = (a: Box, b: Box) =>
-  Math.max(0, (a.w + b.w) / 2 - Math.abs(a.x - b.x)) * Math.max(0, (a.h + b.h) / 2 - Math.abs(a.y - b.y));
+/** 大樓外牆 */
+const wallPoints = ({ shape }: CampusBuilding): Point[] =>
+  'points' in shape
+    ? shape.points.flatMap((p, i) => pointsAlong(p, shape.points[(i + 1) % shape.points.length]))
+    : Array.from({ length: 48 }, (_, i) => (i * Math.PI) / 24).map(t => ({
+        x: shape.cx + shape.r * Math.cos(t),
+        y: shape.cy + shape.r * Math.sin(t),
+      }));
 
-/** 大樓名稱在地圖上占的範圍（中文字寬算 1、英數與符號算 0.6） */
-export const buildingTextBox = ({ label }: CampusBuilding): Box => {
-  const width = Math.max(...label.lines.map(l => [...l].reduce((sum, ch) => sum + (ch > '\u2e7f' ? 1 : 0.6), 0))) * label.size;
-  const height = label.lines.length * label.size * 1.15;
-  const cos = Math.abs(Math.cos((label.rot * Math.PI) / 180));
-  const sin = Math.abs(Math.sin((label.rot * Math.PI) / 180));
-  return { x: label.x, y: label.y, w: width * cos + height * sin, h: width * sin + height * cos };
+/** 大樓名稱在地圖上占的範圍：名稱是斜的，沿著每行字取點，比用一個大方框估準確 */
+export const buildingTextPoints = ({ label: { x, y, rot, lines, size } }: CampusBuilding): Point[] => {
+  const cos = Math.cos((rot * Math.PI) / 180);
+  const sin = Math.sin((rot * Math.PI) / 180);
+  return lines.flatMap((line, i) => {
+    // 中文字寬算 1、英數與符號算 0.45
+    const width = [...line].reduce((sum, ch) => sum + (ch > '\u2e7f' ? 1 : 0.45), 0) * size;
+    const row = (i - (lines.length - 1) / 2) * size * 1.15;
+    const n = Math.ceil((width / size) * 2);
+    return Array.from({ length: n + 1 }, (_, k) => width * (k / n - 0.5)).flatMap(along =>
+      [-0.5, 0, 0.5].map(v => {
+        const across = row + v * size;
+        return { x: x + along * cos - across * sin, y: y + along * sin + across * cos };
+      })
+    );
+  });
 };
 
 /** 目標標記的位置：大樓的右上角 */
@@ -386,7 +433,14 @@ export const pinOf = ({ shape }: CampusBuilding): Point => {
 /** 手機上看得到的地圖範圍，標籤要放在裡面 */
 const LABEL_AREA = { left: 250, right: 1735, top: 246, bottom: 1230 };
 
-/** 步行標籤的位置：靠近最長的一段路，並避開大樓名稱、目標標記和路線本身 */
+const around = ({ x, y }: Point, r: number): Point[] => [[0, 0], [-r, 0], [r, 0], [0, -r], [0, r]].map(([dx, dy]) => ({ x: x + dx, y: y + dy }));
+const NAMES = [
+  ...CAMPUS_BUILDINGS.flatMap(buildingTextPoints),
+  ...VERTICAL_LABELS.flatMap(l => l.text.flatMap((_, i) => around({ x: l.x + l.dx * i, y: l.y + l.dy * i }, l.size / 2))),
+];
+const WALLS = CAMPUS_BUILDINGS.flatMap(wallPoints);
+
+/** 步行標籤的位置：靠近最長的一段路，不蓋住大樓名稱、直書路名、目標標記和路線，也盡量不壓到大樓 */
 export const routeLabelSpot = (route: WalkRoute): Point | null => {
   const legs = route.points.slice(1).map((b, i) => {
     const a = route.points[i];
@@ -394,20 +448,14 @@ export const routeLabelSpot = (route: WalkRoute): Point | null => {
   });
   if (!legs.length) return null;
   const anchor = legs.reduce((best, l) => (l.len > best.len ? l : best)).mid;
-  const samples = legs.flatMap(({ a, b, len }) => {
-    const n = Math.max(1, Math.round(len / 10));
-    return Array.from({ length: n + 1 }, (_, i) => ({ x: a.x + ((b.x - a.x) * i) / n, y: a.y + ((b.y - a.y) * i) / n }));
-  });
+  const pins = [route.from, route.to].flatMap(r => around(pinOf(r.building), 20));
+  const keepClear = [...NAMES, ...pins, ...legs.flatMap(l => pointsAlong(l.a, l.b))];
   const { w, h } = ROUTE_LABEL;
-  const pins = [route.from, route.to].map(r => ({ ...pinOf(r.building), w: 40, h: 40 }));
   const cost = (p: Point) => {
-    const box = { ...p, w: w + 8, h: h + 8 };
-    const names = CAMPUS_BUILDINGS.reduce((sum, b) => sum + overlapArea(box, buildingTextBox(b)), 0);
-    const pinned = pins.reduce((sum, b) => sum + overlapArea(box, b), 0);
-    const covered = samples.filter(s => Math.abs(s.x - p.x) < box.w / 2 && Math.abs(s.y - p.y) < box.h / 2).length;
+    const covered = (list: Point[]) => list.filter(q => Math.abs(q.x - p.x) < w / 2 + 4 && Math.abs(q.y - p.y) < h / 2 + 4).length;
     const outside =
       p.x - w / 2 < LABEL_AREA.left || p.x + w / 2 > LABEL_AREA.right || p.y - h / 2 < LABEL_AREA.top || p.y + h / 2 > LABEL_AREA.bottom;
-    return names * 2 + pinned * 2 + covered * 60 + dist(p, anchor) + (outside ? 1e6 : 0);
+    return covered(keepClear) * 60 + covered(WALLS) * 8 + dist(p, anchor) + (outside ? 1e6 : 0);
   };
   const shifts = [[0, 46], [0, -46], [0, 72], [0, -72], [w / 2 + 24, 0], [-w / 2 - 24, 0], [w / 2 + 10, 56], [-w / 2 - 10, 56], [w / 2 + 10, -56], [-w / 2 - 10, -56]];
   const spots = legs.flatMap(l => shifts.map(([dx, dy]) => ({ x: l.mid.x + dx, y: l.mid.y + dy })));
