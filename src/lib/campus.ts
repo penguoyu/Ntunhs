@@ -9,6 +9,11 @@ import { PERIOD_TIMES, slotRuns, slotsOf } from './schedule';
  * 正式上線時應改由校園 GIS 系統 API 取得座標與路徑。
  */
 
+export interface Point {
+  x: number;
+  y: number;
+}
+
 export interface CampusBuilding {
   /** 校本部地圖上的編號 */
   no: number;
@@ -18,16 +23,15 @@ export interface CampusBuilding {
   code?: string;
   /** 字首對應是推測的（學校網站沒有寫明） */
   codeInferred?: boolean;
-  /** 中心點、寬高與旋轉角度（地圖上的大樓多半斜放） */
-  cx: number;
-  cy: number;
-  w: number;
-  h: number;
-  rot: number;
-  round?: boolean;
-  /** 出入口位置 */
-  door: { x: number; y: number };
+  /** 外形：依序的頂點，或圓形（中心與半徑） */
+  shape: { points: Point[] } | { cx: number; cy: number; r: number };
+  /** 地圖上的文字：位置、傾斜角度、分行內容 */
+  label: Point & { rot: number; lines: string[]; size: number };
+  /** 出入口位置，以及接到哪個步道節點 */
+  doors: (Point & { node: string })[];
 }
+
+const pts = (...xy: [number, number][]): Point[] => xy.map(([x, y]) => ({ x, y }));
 
 /** 地圖像素換算公尺（以校本部東西寬約 600 公尺估算） */
 const METERS_PER_PX = 0.33;
@@ -37,20 +41,91 @@ const WALK_SPEED = 70;
 const MIN_PER_FLOOR = 0.35;
 
 export const CAMPUS_BUILDINGS: CampusBuilding[] = [
-  { no: 1, name: '親仁樓', en: 'Benevolence Bldg.', code: 'B', cx: 1500, cy: 505, w: 280, h: 95, rot: -17, door: { x: 1450, y: 560 } },
-  { no: 2, name: '行政大樓', en: 'Administration Bldg.', cx: 1375, cy: 705, w: 165, h: 170, rot: -17, door: { x: 1455, y: 720 } },
-  { no: 3, name: '科技大樓', en: 'Science & Technology Bldg.', code: 'S', cx: 1310, cy: 900, w: 330, h: 75, rot: -17, door: { x: 1300, y: 940 } },
-  { no: 4, name: '圖書館', en: 'Library', code: 'L', cx: 1130, cy: 790, w: 170, h: 170, rot: 0, round: true, door: { x: 1150, y: 870 } },
-  { no: 5, name: '教學大樓', en: 'Teaching Bldg.', code: 'G', cx: 1190, cy: 625, w: 300, h: 70, rot: -17, door: { x: 1130, y: 665 } },
-  { no: 6, name: '學思樓', en: 'Pondering Bldg.', code: 'F', cx: 900, cy: 560, w: 270, h: 110, rot: 6, door: { x: 880, y: 615 } },
-  { no: 7, name: '體育館', en: 'Gymnasium', cx: 632, cy: 600, w: 155, h: 130, rot: 3, round: true, door: { x: 712, y: 610 } },
-  { no: 8, name: '明倫館', en: 'Ming-Lun Hall', cx: 618, cy: 710, w: 150, h: 100, rot: 3, door: { x: 700, y: 720 } },
-  { no: 9, name: '蕙質樓', en: 'Hui-Chih Bldg.', cx: 590, cy: 812, w: 160, h: 60, rot: 3, door: { x: 680, y: 815 } },
-  { no: 10, name: '學生餐廳', en: 'Restaurant', cx: 538, cy: 875, w: 85, h: 70, rot: 3, door: { x: 590, y: 880 } },
-  { no: 11, name: '蘭心樓', en: 'Lan-Hsin Bldg.', cx: 575, cy: 958, w: 165, h: 60, rot: 3, door: { x: 665, y: 960 } },
-  { no: 12, name: '爾雅樓', en: 'Elegance Bldg.', cx: 475, cy: 640, w: 135, h: 95, rot: 3, door: { x: 478, y: 690 } },
-  { no: 13, name: '水療中心', en: 'Hydrotherapy Center', cx: 388, cy: 785, w: 170, h: 150, rot: 3, door: { x: 476, y: 790 } },
-  { no: 14, name: '樂育樓', en: 'Inspiration Bldg.', code: 'I', cx: 368, cy: 975, w: 150, h: 60, rot: 3, door: { x: 446, y: 990 } },
+  {
+    no: 1, name: '親仁樓', en: 'Benevolence Bldg.', code: 'B',
+    shape: { points: pts([1352, 520], [1570, 432], [1612, 470], [1648, 538], [1620, 551], [1588, 518], [1545, 514], [1385, 577]) },
+    label: { x: 1478, y: 510, rot: -21.8, lines: ['1 親仁樓 (B)'], size: 34 },
+    doors: [{ x: 1457, y: 552, node: 'p2' }],
+  },
+  {
+    no: 2, name: '行政大樓', en: 'Administration Bldg.',
+    shape: { points: pts([1288, 658], [1397, 613], [1453, 754], [1343, 798]) },
+    label: { x: 1370, y: 706, rot: -21.8, lines: ['2', '行政大樓'], size: 27 },
+    doors: [{ x: 1430, y: 712, node: 'p1' }],
+  },
+  {
+    no: 3, name: '科技大樓', en: 'Science & Technology Bldg.', code: 'S',
+    shape: { points: pts([1163, 924], [1444, 811], [1467, 868], [1186, 981]) },
+    label: { x: 1315, y: 896, rot: -21.8, lines: ['3 科技大樓 (S)'], size: 34 },
+    // 南側面熾陽大道、北側接柳韻曲橋步道、西側接圖書館通道
+    doors: [{ x: 1326, y: 924, node: 's2' }, { x: 1309, y: 866, node: 'r3' }, { x: 1213, y: 905, node: 'c3' }],
+  },
+  {
+    no: 4, name: '圖書館', en: 'Library', code: 'L',
+    shape: { cx: 1132, cy: 795, r: 82 },
+    label: { x: 1132, y: 795, rot: 0, lines: ['4 圖書館', '(L)'], size: 33 },
+    doors: [{ x: 1136, y: 714, node: 'c1' }, { x: 1180, y: 861, node: 'c3' }],
+  },
+  {
+    no: 5, name: '教學大樓', en: 'Teaching Bldg.', code: 'G',
+    shape: { points: pts([1044, 637], [1327, 522], [1350, 580], [1068, 694]) },
+    label: { x: 1197, y: 608, rot: -21.8, lines: ['5 教學大樓 (G)'], size: 34 },
+    doors: [{ x: 1113, y: 675, node: 'c1' }],
+  },
+  {
+    no: 6, name: '學思樓', en: 'Pondering Bldg.', code: 'F',
+    shape: { points: pts([779, 481], [1040, 517], [1024, 632], [763, 593]) },
+    label: { x: 902, y: 556, rot: 8, lines: ['6 學思樓 (F)'], size: 38 },
+    doors: [{ x: 772, y: 530, node: 'n0' }],
+  },
+  {
+    no: 7, name: '體育館', en: 'Gymnasium',
+    shape: { cx: 632, cy: 606, r: 77 },
+    label: { x: 634, y: 602, rot: 6, lines: ['7 體育館'], size: 28 },
+    doors: [{ x: 708, y: 616, node: 'n1' }],
+  },
+  {
+    no: 8, name: '明倫館', en: 'Ming-Lun Hall',
+    shape: { points: pts([552, 654], [701, 674], [688, 766], [539, 746]) },
+    label: { x: 620, y: 710, rot: 8, lines: ['8 明倫館'], size: 28 },
+    doors: [{ x: 694, y: 722, node: 'n2' }],
+  },
+  {
+    no: 9, name: '蕙質樓', en: 'Hui-Chih Bldg.',
+    shape: { points: pts([517, 780], [682, 803], [675, 852], [510, 829]) },
+    label: { x: 596, y: 816, rot: 8, lines: ['9 宿舍-蕙質樓'], size: 23 },
+    doors: [{ x: 678, y: 828, node: 'n2' }],
+  },
+  {
+    no: 10, name: '學生餐廳', en: 'Restaurant',
+    shape: { points: pts([508, 832], [590, 843], [579, 924], [497, 913]) },
+    label: { x: 543, y: 878, rot: 8, lines: ['10', '學生', '餐廳'], size: 21 },
+    doors: [{ x: 502, y: 872, node: 'w1' }],
+  },
+  {
+    no: 11, name: '蘭心樓', en: 'Lan-Hsin Bldg.',
+    shape: { points: pts([497, 920], [662, 943], [655, 993], [490, 970]) },
+    label: { x: 576, y: 957, rot: 8, lines: ['11 宿舍-蘭心樓'], size: 23 },
+    doors: [{ x: 658, y: 968, node: 'n3' }],
+  },
+  {
+    no: 12, name: '爾雅樓', en: 'Elegance Bldg.',
+    shape: { points: pts([406, 640], [489, 583], [548, 591], [533, 703], [400, 685]) },
+    label: { x: 474, y: 654, rot: 8, lines: ['12', '宿舍-爾雅樓'], size: 23 },
+    doors: [{ x: 531, y: 702, node: 'w2' }],
+  },
+  {
+    no: 13, name: '水療中心', en: 'Hydrotherapy Center',
+    shape: { points: pts([316, 700], [478, 722], [457, 871], [295, 849]) },
+    label: { x: 387, y: 786, rot: 8, lines: ['13', '水療中心'], size: 29 },
+    doors: [{ x: 468, y: 792, node: 'w1' }],
+  },
+  {
+    no: 14, name: '樂育樓', en: 'Inspiration Bldg.', code: 'I',
+    shape: { points: pts([359, 889], [455, 902], [440, 1014], [286, 993], [292, 947], [351, 954]) },
+    label: { x: 377, y: 963, rot: 8, lines: ['14', '樂育樓 (I)'], size: 29 },
+    doors: [{ x: 443, y: 990, node: 'w3' }],
+  },
 ];
 
 /** 不在校本部的教室代碼（例如 C 開頭是城區部文教大樓） */
@@ -58,32 +133,48 @@ export const OFF_CAMPUS: Record<string, string> = {
   C: '城區部 文教大樓',
 };
 
+/** 校門：三角形位置與指向（度，0 為朝上），文字位置與傾斜角度 */
 export const CAMPUS_GATES = [
-  { name: '明德門（1 號門）', x: 1572, y: 900, lx: 1572, ly: 945, anchor: 'middle' as const },
-  { name: '石牌門（2 號門）', x: 758, y: 462, lx: 774, ly: 470, anchor: 'start' as const },
-  { name: '3 號門', x: 372, y: 690, lx: 356, ly: 698, anchor: 'end' as const },
+  { name: '明德門 (1 號門)', x: 1564, y: 948, dir: -20, lx: 1584, ly: 959, rot: -21 },
+  { name: '石牌門 (2 號門)', x: 764, y: 424, dir: 0, lx: 784, ly: 432, rot: 8 },
+  { name: '3 號門', x: 388, y: 694, dir: 98, lx: 308, ly: 686, rot: 0 },
 ];
 
-/** 校內步道節點與路段（依地圖上的道路描繪） */
-const NODES: Record<string, { x: number; y: number }> = {
-  g2: { x: 755, y: 470 },
-  n1: { x: 742, y: 620 },
-  n2: { x: 727, y: 790 },
-  n3: { x: 707, y: 1020 },
-  s1: { x: 1000, y: 990 },
-  s2: { x: 1290, y: 940 },
-  s3: { x: 1560, y: 890 },
-  p1: { x: 1490, y: 720 },
-  p2: { x: 1445, y: 565 },
-  h1: { x: 1050, y: 700 },
-  h2: { x: 1320, y: 650 },
-  w1: { x: 482, y: 770 },
-  w2: { x: 478, y: 690 },
-  w3: { x: 470, y: 1015 },
+/** 校內步道節點與路段（都落在地圖畫出的道路上） */
+const NODES: Record<string, Point> = {
+  // 晨映大道（北到南）
+  g2: { x: 761, y: 455 },
+  n0: { x: 751, y: 530 },
+  n1: { x: 741, y: 604 },
+  n2: { x: 715, y: 800 },
+  n3: { x: 685, y: 1031 },
+  // 熾陽大道（西到東）
+  s1: { x: 1010, y: 1074 },
+  s2: { x: 1338, y: 952 },
+  s3: { x: 1548, y: 868 },
+  // 椰林大道
+  p1: { x: 1494, y: 734 },
+  p2: { x: 1436, y: 592 },
+  // 學思樓前步道、柳韻曲橋旁步道
+  h1: { x: 1012, y: 650 },
+  h2: { x: 1060, y: 714 },
+  c1: { x: 1123, y: 699 },
+  r1: { x: 1229, y: 648 },
+  r2: { x: 1227, y: 748 },
+  r3: { x: 1304, y: 851 },
+  r4: { x: 1250, y: 813 },
+  e1: { x: 1309, y: 622 },
+  // 圖書館與科技大樓間的通道
+  c3: { x: 1205, y: 890 },
+  // 西側步道
+  w1: { x: 490, y: 769 },
+  w2: { x: 498, y: 716 },
+  w3: { x: 464, y: 1002 },
 };
 
 export const PATHS: { a: string; b: string; road: string }[] = [
-  { a: 'g2', b: 'n1', road: '晨映大道' },
+  { a: 'g2', b: 'n0', road: '晨映大道' },
+  { a: 'n0', b: 'n1', road: '晨映大道' },
   { a: 'n1', b: 'n2', road: '晨映大道' },
   { a: 'n2', b: 'n3', road: '晨映大道' },
   { a: 'n3', b: 's1', road: '熾陽大道' },
@@ -92,15 +183,30 @@ export const PATHS: { a: string; b: string; road: string }[] = [
   { a: 's3', b: 'p1', road: '椰林大道' },
   { a: 'p1', b: 'p2', road: '椰林大道' },
   { a: 'n1', b: 'h1', road: '學思樓前步道' },
-  { a: 'h1', b: 'h2', road: '柳韻曲橋旁步道' },
-  { a: 'h2', b: 'p2', road: '柳韻曲橋旁步道' },
-  { a: 'n2', b: 'w1', road: '綠杏綠廊' },
+  { a: 'h1', b: 'h2', road: '學思樓前步道' },
+  { a: 'h2', b: 'c1', road: '學思樓前步道' },
+  { a: 'c1', b: 'r1', road: '柳韻曲橋旁步道' },
+  { a: 'r1', b: 'r2', road: '柳韻曲橋旁步道' },
+  { a: 'r2', b: 'r4', road: '柳韻曲橋旁步道' },
+  { a: 'r4', b: 'r3', road: '柳韻曲橋旁步道' },
+  { a: 'r3', b: 'c3', road: '柳韻曲橋旁步道' },
+  { a: 'r1', b: 'e1', road: '柳韻曲橋旁步道' },
+  { a: 'e1', b: 'p2', road: '柳韻曲橋旁步道' },
+  { a: 'n2', b: 'w1', road: '蘊杏綠廊' },
   { a: 'w1', b: 'w2', road: '西側步道' },
   { a: 'w1', b: 'w3', road: '西側步道' },
   { a: 'w3', b: 'n3', road: '蘭心樓旁步道' },
 ];
 
-export const pathSegments = () => PATHS.map(p => ({ from: NODES[p.a], to: NODES[p.b], road: p.road }));
+/** 主要道路（畫得較寬）；其他為校內步道 */
+const MAIN_ROADS = new Set(['晨映大道', '熾陽大道', '椰林大道', '西側步道', '蘭心樓旁步道']);
+
+export const pathSegments = () =>
+  PATHS.map(p => ({ from: NODES[p.a], to: NODES[p.b], road: p.road, main: MAIN_ROADS.has(p.road) }));
+
+/** 大樓出入口到步道的短通道 */
+export const doorSegments = () =>
+  CAMPUS_BUILDINGS.filter(b => b.code).flatMap(b => b.doors.map(d => ({ from: { x: d.x, y: d.y }, to: NODES[d.node] })));
 
 const BUILDING_MAP = new Map(CAMPUS_BUILDINGS.filter(b => b.code).map(b => [b.code!, b]));
 
@@ -149,11 +255,7 @@ export const parseRooms = (room?: string): RoomInfo[] =>
 /** 不在校本部的教室，回傳所在校區說明 */
 export const offCampusOf = (room?: string): string | null => OFF_CAMPUS[firstRoom(room)[0] ?? ''] ?? null;
 
-const dist = (a: { x: number; y: number }, b: { x: number; y: number }) => Math.hypot(a.x - b.x, a.y - b.y);
-
-/** 離建築出入口最近的步道節點 */
-const nearestNode = (p: { x: number; y: number }) =>
-  Object.keys(NODES).reduce((best, k) => (dist(NODES[k], p) < dist(NODES[best], p) ? k : best), 'n1');
+const dist = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
 
 /** 在步道網路上找最短路徑（Dijkstra，節點很少直接暴力算） */
 const shortestPath = (from: string, to: string): string[] => {
@@ -193,7 +295,7 @@ export interface WalkRoute {
   /** 總預估分鐘（無條件進位） */
   minutes: number;
   /** 地圖上畫路線用的折線點 */
-  points: { x: number; y: number }[];
+  points: Point[];
   /** 依序經過的道路名稱 */
   roads: string[];
 }
@@ -207,15 +309,25 @@ export const walkRoute = (from: RoomInfo, to: RoomInfo): WalkRoute => {
       meters: 40,
       verticalMinutes,
       minutes: Math.max(1, Math.ceil(40 / WALK_SPEED + verticalMinutes)),
-      points: [from.building.door],
+      points: [from.building.doors[0]],
       roads: [],
     };
   }
-  const a = from.building.door;
-  const b = to.building.door;
-  const nodes = shortestPath(nearestNode(a), nearestNode(b));
-  const points = [a, ...nodes.map(k => NODES[k]), b];
-  const px = points.slice(1).reduce((sum, p, i) => sum + dist(points[i], p), 0);
+  // 大樓可能有好幾個出入口，取走起來最短的一組
+  let px = Infinity;
+  let points: Point[] = [];
+  let nodes: string[] = [];
+  for (const a of from.building.doors)
+    for (const b of to.building.doors) {
+      const via = shortestPath(a.node, b.node);
+      const line = [{ x: a.x, y: a.y }, ...via.map(k => NODES[k]), { x: b.x, y: b.y }];
+      const len = line.slice(1).reduce((sum, p, i) => sum + dist(line[i], p), 0);
+      if (len < px) {
+        px = len;
+        points = line;
+        nodes = via;
+      }
+    }
   const meters = Math.round((px * METERS_PER_PX) / 10) * 10;
   const roads: string[] = [];
   for (let i = 1; i < nodes.length; i++) {
@@ -232,6 +344,68 @@ export const walkRoute = (from: RoomInfo, to: RoomInfo): WalkRoute => {
     points,
     roads,
   };
+};
+
+/** 「步行約 ○ 公尺」標籤的大小（地圖座標） */
+export const ROUTE_LABEL = { w: 236, h: 54 };
+
+interface Box {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+const overlapArea = (a: Box, b: Box) =>
+  Math.max(0, (a.w + b.w) / 2 - Math.abs(a.x - b.x)) * Math.max(0, (a.h + b.h) / 2 - Math.abs(a.y - b.y));
+
+/** 大樓名稱在地圖上占的範圍（中文字寬算 1、英數與符號算 0.6） */
+export const buildingTextBox = ({ label }: CampusBuilding): Box => {
+  const width = Math.max(...label.lines.map(l => [...l].reduce((sum, ch) => sum + (ch > '\u2e7f' ? 1 : 0.6), 0))) * label.size;
+  const height = label.lines.length * label.size * 1.15;
+  const cos = Math.abs(Math.cos((label.rot * Math.PI) / 180));
+  const sin = Math.abs(Math.sin((label.rot * Math.PI) / 180));
+  return { x: label.x, y: label.y, w: width * cos + height * sin, h: width * sin + height * cos };
+};
+
+/** 目標標記的位置：大樓的右上角 */
+export const pinOf = ({ shape }: CampusBuilding): Point => {
+  const corner =
+    'points' in shape
+      ? shape.points.reduce((a, b) => (b.x - b.y > a.x - a.y ? b : a))
+      : { x: shape.cx + shape.r * 0.7, y: shape.cy - shape.r * 0.7 };
+  return { x: corner.x - 6, y: corner.y + 6 };
+};
+
+/** 手機上看得到的地圖範圍，標籤要放在裡面 */
+const LABEL_AREA = { left: 250, right: 1735, top: 246, bottom: 1230 };
+
+/** 步行標籤的位置：靠近最長的一段路，並避開大樓名稱、目標標記和路線本身 */
+export const routeLabelSpot = (route: WalkRoute): Point | null => {
+  const legs = route.points.slice(1).map((b, i) => {
+    const a = route.points[i];
+    return { a, b, len: dist(a, b), mid: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 } };
+  });
+  if (!legs.length) return null;
+  const anchor = legs.reduce((best, l) => (l.len > best.len ? l : best)).mid;
+  const samples = legs.flatMap(({ a, b, len }) => {
+    const n = Math.max(1, Math.round(len / 10));
+    return Array.from({ length: n + 1 }, (_, i) => ({ x: a.x + ((b.x - a.x) * i) / n, y: a.y + ((b.y - a.y) * i) / n }));
+  });
+  const { w, h } = ROUTE_LABEL;
+  const pins = [route.from, route.to].map(r => ({ ...pinOf(r.building), w: 40, h: 40 }));
+  const cost = (p: Point) => {
+    const box = { ...p, w: w + 8, h: h + 8 };
+    const names = CAMPUS_BUILDINGS.reduce((sum, b) => sum + overlapArea(box, buildingTextBox(b)), 0);
+    const pinned = pins.reduce((sum, b) => sum + overlapArea(box, b), 0);
+    const covered = samples.filter(s => Math.abs(s.x - p.x) < box.w / 2 && Math.abs(s.y - p.y) < box.h / 2).length;
+    const outside =
+      p.x - w / 2 < LABEL_AREA.left || p.x + w / 2 > LABEL_AREA.right || p.y - h / 2 < LABEL_AREA.top || p.y + h / 2 > LABEL_AREA.bottom;
+    return names * 2 + pinned * 2 + covered * 60 + dist(p, anchor) + (outside ? 1e6 : 0);
+  };
+  const shifts = [[0, 46], [0, -46], [0, 72], [0, -72], [w / 2 + 24, 0], [-w / 2 - 24, 0], [w / 2 + 10, 40], [-w / 2 - 10, 40], [w / 2 + 10, -40], [-w / 2 - 10, -40]];
+  const spots = legs.flatMap(l => shifts.map(([dx, dy]) => ({ x: l.mid.x + dx, y: l.mid.y + dy })));
+  return spots.reduce((best, p) => (cost(p) < cost(best) ? p : best));
 };
 
 const toMinutes = (hhmm: string) => {
