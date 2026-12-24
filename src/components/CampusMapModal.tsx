@@ -82,7 +82,7 @@ export const CampusMapModal: React.FC<CampusMapModalProps> = ({ course, plannedC
   return (
     <div className="fixed inset-0 z-[60] flex items-center justify-center p-0 sm:p-4" role="dialog" aria-modal="true" aria-label="教室位置地圖">
       <div className="absolute inset-0 bg-black/50" onClick={onClose} />
-      <div className="relative w-full max-w-5xl max-h-[100vh] sm:max-h-[92vh] overflow-y-auto bg-surface-card sm:rounded-2xl shadow-2xl">
+      <div className="relative w-full max-w-6xl max-h-[100vh] sm:max-h-[92vh] overflow-y-auto bg-surface-card sm:rounded-2xl shadow-2xl">
         {/* 標題 */}
         <div className="sticky top-0 z-10 bg-surface-card flex items-start gap-3 px-4 sm:px-6 py-4 border-b border-border-subtle">
           <div className="w-10 h-10 rounded-xl bg-primary text-white flex items-center justify-center shrink-0">
@@ -127,14 +127,14 @@ export const CampusMapModal: React.FC<CampusMapModalProps> = ({ course, plannedC
             )}
           </div>
         ) : (
-          <div className="grid lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+          <div className="grid lg:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)]">
             {/* 左：地圖 */}
             <div className="p-4 sm:p-5 lg:border-r border-border-subtle">
-              <div className="flex items-center justify-between text-[0.6875rem] text-text-muted mb-2">
+              <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[0.6875rem] text-text-muted mb-2">
                 <span className="font-semibold text-text-secondary">校本部平面圖（依學校校本部地圖簡化）</span>
-                <span className="flex items-center gap-3">
-                  <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-sm bg-primary" />目標教室</span>
-                  {otherNo && <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-sm bg-secondary" />{arriving ? '前一堂' : '下一堂'}</span>}
+                <span className="flex items-center gap-3 whitespace-nowrap">
+                  <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-sm campus-swatch-target" />目標教室</span>
+                  {otherNo && <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-sm campus-swatch-other" />{arriving ? '前一堂' : '下一堂'}</span>}
                 </span>
               </div>
               <CampusMapSvg targetNo={targetNo} otherNo={otherNo} route={route} label={`校本部地圖，標示 ${target.room}`} />
@@ -246,7 +246,7 @@ export const CampusMapModal: React.FC<CampusMapModalProps> = ({ course, plannedC
         )}
 
         <div className="sticky bottom-0 bg-surface-card border-t border-border-subtle px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
-          <span className="text-[0.6875rem] text-text-muted min-w-0"><span className="sm:hidden">來源：校本部地圖</span><span className="hidden sm:inline">資料來源：學校校本部地圖（2024.10.15）＋ 您的課表與預選清單</span></span>
+          <span className="text-[0.6875rem] text-text-muted min-w-0"><span className="hidden min-[360px]:inline sm:hidden">來源：校本部地圖</span><span className="hidden sm:inline">資料來源：學校校本部地圖（2024.10.15）＋ 您的課表與預選清單</span></span>
           <div className="flex items-center gap-2 shrink-0">
           {mapsHref && target && (
             <a

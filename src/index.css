@@ -342,3 +342,47 @@ html:not(.icons-ready) .material-symbols-outlined {
 .dark .text-primary-container { color: #a9d0ff; }
 .dark .text-primary-fixed { color: #d6e8ff; }
 .dark .text-primary-fixed-dim { color: #e0edff; }
+
+/* ------------------------------------------------------------------ */
+/* 校本部地圖配色（CampusMapSvg）                                       */
+/* ------------------------------------------------------------------ */
+:root {
+  --map-bg: #f9f8f3;
+  --map-road: #d5cdba;
+  --map-road-edge: #ffffff;
+  --map-grass: #eaf3dc;
+  --map-field: #c7e3b0;
+  --map-field-line: #f4faec;
+  --map-water: #b1dcef;
+  --map-text: #1e2b3c;
+  --map-room: #ffffff;
+  --map-room-line: #8592c4;
+  --map-room-text: #12284b;
+  --map-other: #e3efe4;
+  --map-other-line: #b3d4bd;
+  --map-other-text: #1f3a52;
+  --map-gate: #b3142f;
+  --map-target: #00355f;
+  --map-link: #006b5f;
+}
+.dark {
+  --map-bg: #121c2f;
+  --map-road: #3d485c;
+  --map-road-edge: #1d2a3f;
+  --map-grass: #1b2f33;
+  --map-field: #2c4d3f;
+  --map-field-line: #54796a;
+  --map-water: #2a5876;
+  --map-text: #dbe3ef;
+  --map-room: #dfe7f3;
+  --map-room-line: #9fb0d6;
+  --map-room-text: #12284b;
+  --map-other: #2a3f49;
+  --map-other-line: #466070;
+  --map-other-text: #ccd9e2;
+  --map-gate: #ff8c94;
+  --map-target: #2f7cc4;
+  --map-link: #12907f;
+}
+.campus-swatch-target { background-color: var(--map-target); }
+.campus-swatch-other { background-color: var(--map-link); }
