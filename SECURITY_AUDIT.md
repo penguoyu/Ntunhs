@@ -2,7 +2,7 @@
 
 - 專案：北護課程通 NTUNHS Course Master（第 5 組）
 - 儲存庫：<https://github.com/penguoyu/Ntunhs>
-- 檢測日期：2026-12-24 重新檢測（初次檢測 2026-12-14，之後 2026-12-21、2026-12-23 各重新檢測一次）
+- 檢測日期：2026-12-25 重新檢測（初次檢測 2026-12-14，之後 2026-12-21、2026-12-23、2026-12-24 各重新檢測一次）
 - 證明文件（含截圖）：[docs/第5組_原始碼檢測與弱點掃描證明.pdf](docs/第5組_原始碼檢測與弱點掃描證明.pdf)
 - 結論：**無 Critical、High、Medium 風險 issue；原始碼中無硬編碼金鑰或憑證**
 
@@ -146,9 +146,13 @@ ZAP 在本機部署環境重新掃描為 High 0、Medium 0、Low 0。這次的�
 |---|---|---|---|
 | `typescript.react.best-practice.react-props-spreading` | INFO ×2 | `src/components/CampusMapSvg.tsx` | 大樓圖形的 `fill`、`stroke`、`strokeWidth` 改為逐一指定，畫面不變 |
 
-PR #45 合併後的 main（b2f0278）重新掃描為 0 筆，結果見第 4 節。ZAP 同樣加上 DOM XSS 規則，跑滿計畫設定的 15 分鐘上限，沒有發現。
+PR #45 合併後的 main（b2f0278）重新掃描為 0 筆。ZAP 同樣加上 DOM XSS 規則，跑滿計畫設定的 15 分鐘上限，沒有發現。
 
 另外更正第 2 節的 ZAP 指令：原本用相對路徑指定計畫檔，照做會找不到檔案。
+
+### 3.9 2026-12-25 重新檢測
+
+12/24 的檢測之後，儲存庫只更新了檢測文件，網站程式、套件與設定檔都沒有改動。繳交前在最新的 main（f2d58bf）以相同的工具與規則把全部檢測重新執行一次，結果與前一次相同，沒有新的發現，結果見第 4 節。ZAP 同樣加上 DOM XSS 規則，跑滿計畫設定的 15 分鐘上限，沒有發現。
 
 ## 4. 修正後的掃描紀錄
 
@@ -166,7 +170,7 @@ $ gitleaks dir . --redact
 INF no leaks found
 
 $ gitleaks git . --redact
-INF 91 commits scanned.
+INF 92 commits scanned.
 INF no leaks found
 ```
 
